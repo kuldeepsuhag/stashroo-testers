@@ -1,1 +1,1 @@
-grace|1796122408|add / Step 3  Logging an expense for today
+grace|1796122500|add / Step 3  Logging a split dinner
