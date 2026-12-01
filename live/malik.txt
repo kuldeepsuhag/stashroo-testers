@@ -1,1 +1,1 @@
-malik|1796157333|add / Step 3  Logging an expense with the keypad
+malik|1796157365|add / Step 3  Logging a yesterday expense
