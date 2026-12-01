@@ -1,1 +1,1 @@
-clara|1796158961|setup / Step 1 · Setting up the app
+clara|1796159115|bills / Step 1 · Adding bills in setup
