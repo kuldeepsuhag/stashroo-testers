@@ -101,10 +101,16 @@ jobs:
         run: |
           if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
           npm install -g --silent @anthropic-ai/claude-code
-          claude -p "Read lead/LEAD.md and do it. RUN=$RUN MODE=$MODE DATE=$(date +%Y-%m-%d). Write only lead/out/decisions.json and lead/out/log.md." \
-            --model "$LEAD_MODEL" --max-turns 150 --output-format json \
-            --allowedTools "Read(lead/**),Read(app/**),Write(./lead/out/**),Edit(./lead/out/**)" \
-            > lead-output.json 2> lead-errors.txt || true
+          # The lead works in its own folder: its brief, the reports and a copy of the app. It can
+          # write only there (acceptEdits is limited to the working folder), never to these scripts.
+          W="$RUNNER_TEMP/lead-work"; rm -rf "$W"; mkdir -p "$W/lead"
+          cp -r lead/LEAD.md lead/context lead/out "$W/lead/"
+          rsync -a --exclude .git --exclude node_modules app/ "$W/app/"
+          ( cd "$W" && claude -p "Read lead/LEAD.md and do it. RUN=$RUN MODE=$MODE DATE=$(date +%Y-%m-%d). Write only lead/out/decisions.json and lead/out/log.md." \
+              --model "$LEAD_MODEL" --max-turns 150 --output-format json --permission-mode acceptEdits \
+              --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "Bash,WebFetch,WebSearch" \
+              > "$GITHUB_WORKSPACE/lead-output.json" 2> "$GITHUB_WORKSPACE/lead-errors.txt" ) || true
+          mkdir -p lead/out && cp -f "$W"/lead/out/decisions.json "$W"/lead/out/log.md lead/out/ 2>/dev/null || true
           STATUS=$(python3 scripts/agent_status.py lead-output.json lead-errors.txt lead 2>&1 | tail -1 || true)
           echo "::notice::Lead agent: $STATUS"
           # Blocked tool calls: tool name and path only, never text (this log is public)
@@ -157,9 +163,11 @@ jobs:
           cp lead/out/fix.json app/lead-fix.json; cp lead/DEV.md app/lead-DEV.md
           cd app && git switch -q -c "lead/fix-$RUN" && npm ci --silent
           claude -p "Read lead-DEV.md and do it for the problems in lead-fix.json." \
-            --model "$DEV_MODEL" --max-turns 250 --output-format json \
+            --model "$DEV_MODEL" --max-turns 250 --output-format json --permission-mode acceptEdits \
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx jest:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)" \
+            --disallowedTools "WebFetch,WebSearch" \
             > ../dev-output.json 2> ../dev-errors.txt || true
+          python3 -c 'import json; d=json.load(open("../dev-output.json")); d=d[-1] if isinstance(d,list) else d; [print("::notice::Developer was not allowed:", x.get("tool_name"), str((x.get("tool_input") or {}).get("file_path") or (x.get("tool_input") or {}).get("command") or "")[:80]) for x in d.get("permission_denials",[])]' 2>/dev/null || true
           cd .. && echo "::notice::Developer agent: $(python3 scripts/agent_status.py dev-output.json dev-errors.txt dev 2>&1 | tail -1 || true)"
       - name: Check the fix again, open the PR, rerun the testers on it
         if: env.MODE == 'review' && steps.fix.outputs.count != '0'
