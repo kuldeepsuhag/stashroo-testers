@@ -1,0 +1,47 @@
+# When an Agent testers run ends, copies its encrypted results (only the
+# results-* artifacts: reports and screenshots, encrypted with results_public.pem)
+# to the `results` branch under runs/<run id>/, with the run's job outcomes.
+# Decrypt with scripts/collect-branch.sh and the private key.
+name: Save tester results
+on:
+  workflow_run:
+    workflows: [Agent testers]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+concurrency: { group: results-branch, cancel-in-progress: false }
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Download the encrypted results
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          pattern: results-*
+          path: incoming
+        continue-on-error: true
+      - name: Commit them to the results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" --paginate \
+            -q '.jobs[] | "\(.name)\t\(.conclusion)"' > jobs.tsv || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin results >/dev/null; then
+            git fetch origin results && git switch results
+          else
+            git switch --orphan results && git rm -rqf . || true
+          fi
+          mkdir -p "runs/$RUN_ID"
+          [ -d incoming ] && cp -r incoming/. "runs/$RUN_ID/" || true
+          mv jobs.tsv "runs/$RUN_ID/jobs.tsv"
+          echo "$CONCLUSION" > "runs/$RUN_ID/conclusion.txt"
+          git add runs && git commit -qm "Results of run $RUN_ID ($CONCLUSION)" && git push origin results

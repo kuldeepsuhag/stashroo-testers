@@ -1,0 +1,23 @@
+# Starts the AI testers when stashroo-run.env changes on main, so a run can be
+# started by a commit (from a phone, or by Claude) as well as from the Actions tab.
+name: Start Stashroo testers
+on:
+  push:
+    branches: [main]
+    paths: [stashroo-run.env]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the Agent testers workflow
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -a; . ./stashroo-run.env; set +a
+          gh workflow run agent-testers.yml --ref main \
+            -f source_repo="$SOURCE_REPO" -f ref="$REF" -f app_id="$APP_ID" -f brief="$BRIEF" \
+            -f android_personas="$ANDROID_PERSONAS" -f ios_personas="$IOS_PERSONAS" -f model="$MODEL"
+          echo "Started: $RUN_NOTE"

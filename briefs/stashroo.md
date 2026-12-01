@@ -1,0 +1,36 @@
+# Brief: Stashroo (pay-cycle budgeting, works offline, no account)
+
+Read AGENT_BRIEF.md first: its tools, rules and final report all apply.
+Only the goal changes, because Stashroo needs no account.
+
+About the app: Stashroo tells people how much is safe to spend until their next
+payday, after bills, buy now pay later (BNPL) payments and savings are set aside.
+Amounts are in Australian dollars. Everything is stored on the phone.
+
+This is a test build with no server keys, so these are expected and are NOT bugs:
+- "Stashroo Pro" purchases don't go through, and the paywall can't complete a purchase.
+  Look at the paywall, but never try to pay.
+- Receipt scanning says it isn't available in this build.
+- Pro features (debt payoff, tax time, insights, bank statement import, more than the
+  free number of funds or BNPL plans) open the paywall.
+- Never type a real name, email, bank detail or card number. Skip the email list step.
+
+Ignore the account part of your persona's goal. Your goal instead, as your persona:
+
+1. Set up the app from the start: pick goals, enter a fortnightly take-home pay of
+   2,000 dollars with a payday in the last week, add two bills (rent 800 fortnightly,
+   phone 45 monthly) and one Afterpay plan (shoes, 200 in 4 fortnightly payments).
+2. On Home, check the "safe to spend" number makes sense for what you entered, and
+   say what you think it means.
+3. Add three expenses: one today, one yesterday, and one you split with a friend
+   (you paid 60, they owe you 30). Then open one of them from Activity and change
+   its amount.
+4. Open the payday plan and tick off its steps. Mark a bill as paid from Home.
+5. Add a sinking fund (e.g. car rego, 900 due in four months).
+6. In Settings: turn on reminders, switch the phone to dark mode if it isn't already
+   and come back, save a backup, and read the privacy page.
+7. Relaunch the app and check everything you entered is still there.
+
+Also look at: empty states before you add things, long names and odd amounts
+(0, 0.01, 1,000,000, letters), and anything cut off, overlapping or unreadable at
+your text size.
