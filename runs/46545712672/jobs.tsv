@@ -1,0 +1,6 @@
+plan	success
+build-android	failure
+build-ios	failure
+web	skipped
+ios	skipped
+android	skipped
