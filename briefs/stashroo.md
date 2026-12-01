@@ -44,12 +44,12 @@ Before you write the final report: `report | Step 7 · Writing the report`.
 
 <!-- lead:focus -->
 Focus this round (set by the lead): spend extra actions on these, as your persona:
-- On a small phone with large text, split a A$60 dinner with a friend who owes A$30, save it, then reopen it and change the amount
-- On a phone with the largest text, start an expense, press Back, and see whether you can get back to what you typed
-- Save a backup, then cancel at the share screen, and check what Settings says; then save one properly and check again
-- From a fresh install, set up the app with a fortnightly pay and a payday in the last week, with the keyboard open, until you reach Home
-- At large text, scroll to the bottom of Welcome, Goals, Add bill, Add fund, Activity and the Payday plan and check you can read and tap the last item
-- Check safe-to-spend by hand after adding expenses, try amounts like 0, 0.01 and a long name, look at the empty Activity and Bills screens, then close and reopen the app and confirm everything is still
+- At 100%, 130% and the largest text, type A$12.50 on the Add expense keypad quickly with no pauses, save it, and check Activity shows exactly 12.50
+- On a small phone with large text, split a A$60 dinner with a friend who owes A$30, save it, reopen it from Activity and change the amount to 70
+- At the largest text, open Home and read every 'Log again' chip and every 'Coming up' row in full
+- After adding three expenses, compare the safe-to-spend number on Home with the figure on the Payday plan and work out which is right by hand
+- Open Settings, turn Reminders on, and read what the 'Share anonymous usage' switch says before you touch it
+- Look at the empty Activity and Bills screens, try amounts like 0, 0.01 and 1,000,000 and a very long name, then close and reopen the app and confirm everything entered is still there
 <!-- /lead:focus -->
 
 Also look at: empty states before you add things, long names and odd amounts
