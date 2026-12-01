@@ -28,6 +28,12 @@
   ],
   "history": [
     {
+      "when": "1 Dec, 23:14",
+      "title": "Lead check of fixes \u00b7 5 fix now, 1 next",
+      "score": 6.4,
+      "reports": 43
+    },
+    {
       "when": "1 Dec, 22:36",
       "title": "Lead check of fixes \u00b7 5 fix now, 8 next",
       "score": 6.4,
@@ -68,12 +74,6 @@
       "title": "All six phones \u00b7 date strip",
       "score": 5.2,
       "reports": 57
-    },
-    {
-      "when": "1 Dec, 15:05",
-      "title": "Android \u00b7 after first fixes",
-      "score": 6.3,
-      "reports": 26
     }
   ]
 }
