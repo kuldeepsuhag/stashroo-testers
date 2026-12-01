@@ -20,6 +20,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
+      - name: Check the secrets before spending anything
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+          HAS_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE != '' }}
+          HAS_CLAUDE: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          set -a; . ./stashroo-run.env; set +a
+          ok=true
+          [ "$HAS_PASSPHRASE" = true ] && echo "ARTIFACT_PASSPHRASE: set" || { echo "::error::ARTIFACT_PASSPHRASE secret is missing"; ok=false; }
+          [ "$HAS_CLAUDE" = true ] && echo "Claude key: set" || { echo "::error::ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN) secret is missing"; ok=false; }
+          if [ -z "$SOURCE_REPO_TOKEN" ]; then echo "::error::SOURCE_REPO_TOKEN secret is missing"; ok=false
+          elif git ls-remote "https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/${SOURCE_REPO}.git" HEAD >/dev/null 2>&1; then echo "SOURCE_REPO_TOKEN: can read $SOURCE_REPO"
+          else echo "::error::SOURCE_REPO_TOKEN can't read $SOURCE_REPO (wrong repo selected, Contents not Read-only, or expired)"; ok=false; fi
+          $ok
       - name: Start the Agent testers workflow
         id: start
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -52,7 +66,7 @@ jobs:
             gh run download "$RUN_ID" -n "$art" -D "incoming/$art" || true
           done
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" --paginate \
-            -q '.jobs[] | "\(.name)\t\(.conclusion)"' > jobs.tsv || true
+            -q '.jobs[] | "\(.name)\t\(.conclusion)\t\([.steps[] | select(.conclusion == "failure") | .name] | join(", "))"' > jobs.tsv || true
           gh run view "$RUN_ID" --json conclusion -q .conclusion > conclusion.txt || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

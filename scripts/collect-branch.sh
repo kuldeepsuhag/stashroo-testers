@@ -6,7 +6,7 @@ set -euo pipefail
 RUN=$1
 PRIV=${2:-$HOME/.mobile-agent-testers/kuldeepsuhag_stashroo-testers.pem}
 OUT=runs/$RUN
-git fetch -q origin results
+git fetch -q origin +results:refs/remotes/origin/results
 rm -rf "$OUT/enc"; mkdir -p "$OUT/enc"
 git archive origin/results "runs/$RUN" | tar -x -C "$OUT/enc" --strip-components=2
 cp "$OUT/enc/jobs.tsv" "$OUT/enc/conclusion.txt" "$OUT/" 2>/dev/null || true
