@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stashroo test office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+/* VOICE: friendly control room; plain words, every number from GitHub's own job data.
+   IDEA: a team board: each AI tester is a person at a desk with a phone, and their little scene acts out the job's real step.
+   PICTURE: the row of tester cards, each with a live mini scene; above it a three-step run tracker.
+   COLOUR and TYPE: Stashroo green for done, blue for working, amber for "needs you"; Android green and iPhone blue rooms; Manrope.
+   LAYOUT: status line, run tracker, tester cards by platform, then "needs you" and past scores; one column on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0d1426);--card:light-dark(#ffffff,#16203a);--soft:light-dark(#eef1f8,#1d2946);--line:light-dark(#dde3ef,#2a3757);
+--ink:light-dark(#121a2c,#eef2fb);--muted:light-dark(#5b6782,#9aa8c7);
+--run:light-dark(#2563eb,#5aa2ff);--ok:light-dark(#16935c,#3ecf8e);--wait:light-dark(#b7791f,#ffc53d);--bad:light-dark(#d12c2c,#ff6b6b);
+--and:#2fae74;--ios:#3a7bd5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#3ecf8e,#1f7a4d);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+h1{font-size:clamp(22px,3vw,30px);margin:0;line-height:1.1}
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+.live{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}70%{box-shadow:0 0 0 9px transparent}}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;font:700 14px Manrope,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--run);outline-offset:2px}
+.run{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,24px)}
+.runTop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.runTitle{font-size:clamp(20px,2.6vw,26px);font-weight:800;line-height:1.2;text-wrap:balance}
+.runMeta{color:var(--muted);font-size:14px;margin-top:4px}
+.eta{text-align:right}
+.eta b{display:block;font-size:clamp(26px,4vw,36px);line-height:1;font-weight:800}
+.eta span{color:var(--muted);font-size:13px}
+.bar{height:10px;border-radius:99px;background:var(--soft);margin:18px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--run),#7cc4ff);border-radius:99px;transition:width .8s}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stage{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--soft)}
+.stage .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--line);color:var(--muted)}
+.stage.cur .n{background:var(--run);color:#fff}.stage.done .n{background:var(--ok);color:#fff}
+.stage b{display:block;font-size:14px}.stage span{font-size:12px;color:var(--muted)}
+.group{margin-top:28px}
+.ghead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ghead i{width:12px;height:12px;border-radius:4px}
+.ghead small{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card.off{opacity:.55}
+.scene{height:132px}
+.scene svg{width:100%;height:100%;display:block}
+.body{padding:12px 14px 14px;display:grid;gap:8px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.who b{font-size:17px}
+.chip{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.chip.run{background:color-mix(in srgb,var(--run) 16%,transparent);color:var(--run)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.chip.wait{background:color-mix(in srgb,var(--wait) 18%,transparent);color:var(--wait)}
+.chip.off{background:var(--soft);color:var(--muted)}
+.dev{font-size:13px;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:12px;background:var(--soft);border-radius:8px;padding:2px 8px}
+.steps{display:flex;gap:4px}
+.steps i{flex:1;height:6px;border-radius:99px;background:var(--soft)}
+.steps i.d{background:var(--ok)}.steps i.c{background:var(--run);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.45}}
+.now{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.now span:last-child{color:var(--muted);white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.todo{display:grid;gap:8px}
+.todo div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.todo .ic{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--wait) 22%,transparent);color:var(--wait);display:grid;place-items:center;font-weight:800}
+.todo b{font-size:14px;display:block}.todo span span{font-size:13px;color:var(--muted)}
+.hist{display:grid;gap:10px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;align-items:center}
+.hrow .l{font-size:13px}.hrow .l small{display:block;color:var(--muted)}
+.hrow .track{grid-column:1/-1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.hrow .track i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.hrow .s{font-weight:800;text-align:right}
+details{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+details p{color:var(--muted);margin:10px 0 0;max-width:70ch}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+.note a{color:var(--ink)}
+@media(max-width:760px){.stages{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.eta{text-align:left}}
+.tap{animation:tap .9s ease-in-out infinite}
+@keyframes tap{50%{transform:translate(4px,-3px)}}
+.type{animation:type .35s ease-in-out infinite alternate}
+@keyframes type{to{transform:translateY(-2px)}}
+.walk{animation:walk 3.2s ease-in-out infinite alternate}
+@keyframes walk{to{transform:translateX(46px)}}
+.flick{animation:flick 1.2s steps(2) infinite}
+@keyframes flick{50%{opacity:.35}}
+.spin{animation:spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float{animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.fly{animation:fly 2s ease-in infinite}
+@keyframes fly{0%{transform:translate(0,0);opacity:1}100%{transform:translate(40px,-34px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tap,.type,.walk,.flick,.spin,.float,.fly,.steps i.c,.dot.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">S</div><div><h1>Stashroo test office</h1><div class="live"><span class="dot" id="dot"></span><span id="liveText">Connecting to GitHub…</span></div></div></div>
+    <button class="btn" id="refresh">Refresh now</button>
+  </header>
+
+  <section class="run" aria-live="polite">
+    <div class="runTop">
+      <div><div class="runTitle" id="runTitle">Loading the latest run…</div><div class="runMeta" id="runMeta"></div></div>
+      <div class="eta"><b id="etaBig">–</b><span id="etaSmall"></span></div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="stages">
+      <div class="stage" id="st1"><div class="n">1</div><div><b>Build the app</b><span id="st1t">Android and iPhone apps are compiled</span></div></div>
+      <div class="stage" id="st2"><div class="n">2</div><div><b>Test on phones</b><span id="st2t">Each tester uses the app like a real person</span></div></div>
+      <div class="stage" id="st3"><div class="n">3</div><div><b>Reports ready</b><span id="st3t">Reports are sealed (encrypted) for you</span></div></div>
+    </div>
+  </section>
+
+  <section class="group"><div class="ghead"><i style="background:var(--and)"></i><h2 style="margin:0">Android testers</h2><small id="andCount"></small></div><div class="cards" id="andCards"></div></section>
+  <section class="group"><div class="ghead"><i style="background:var(--ios)"></i><h2 style="margin:0">iPhone testers</h2><small id="iosCount"></small></div><div class="cards" id="iosCards"></div></section>
+
+  <div class="two">
+    <section class="panel"><h2>Needs you</h2><div class="todo" id="todo"></div></section>
+    <section class="panel"><h2>Past scores</h2><div class="hist" id="hist"></div></section>
+  </div>
+
+  <details><summary>How a run works</summary>
+    <p>1. GitHub builds the Android and iPhone apps from the Stashroo code. 2. Each tester gets a phone (an emulator or simulator) set up their way: text size, dark mode, language. Claude then uses the app as that person for about 70 taps and writes a report. 3. Reports are encrypted, so only you can open them. This page reads GitHub's public job status every few minutes. It shows who's working, never what they found.</p>
+  </details>
+  <p class="note">Live from <a href="https://github.com/kuldeepsuhag/stashroo-testers/actions">github.com/kuldeepsuhag/stashroo-testers</a>. <span id="rate"></span></p>
+</div>
+
+<script>
+{
+const REPO='kuldeepsuhag/stashroo-testers',API='https://api.github.com/repos/'+REPO,RAW='https://raw.githubusercontent.com/'+REPO+'/main/stashroo-run.env';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+const TEAM=[
+  {id:'anna',os:'android',shirt:'#ff8fab',hair:'#5b3a29',device:'Nexus 5 · Android 11',tags:['Small phone','Text 130%','Light','English (UK)']},
+  {id:'grace',os:'android',shirt:'#ffd166',hair:'#cfcfcf',device:'Pixel 7 · Android 14',tags:['Text 200%','High contrast','Light']},
+  {id:'malik',os:'android',shirt:'#06d6a0',hair:'#1b1b1b',device:'Pixel 7 · Android 14',tags:['Dark mode','Text 100%']},
+  {id:'clara',os:'ios',shirt:'#c77dff',hair:'#a0522d',device:'iPhone SE · iOS 18',tags:['Small phone','Large text','French']},
+  {id:'noah',os:'ios',shirt:'#4cc9f0',hair:'#3b2a20',device:'iPhone 16 Pro Max · iOS 18',tags:['XXXL text','Light']},
+  {id:'sven',os:'ios',shirt:'#f8961e',hair:'#f1d36b',device:'iPhone SE · iOS 18',tags:['Biggest text','Dark','Swedish','Reduce motion']}];
+const EXTRA_SHIRTS=['#ef476f','#a3e635','#f472b6','#facc15'];
+
+/* Five stages a tester goes through, matched from GitHub's step names. */
+const STAGES=['Waiting','Getting ready','Starting the phone','Testing the app','Sealing the report'];
+function stageOf(job){
+  if(!job)return -1;
+  if(job.status==='queued'||job.status==='waiting'||job.status==='pending')return 0;
+  if(job.status==='completed')return 5;
+  const s=(job.step||'').toLowerCase();
+  if(/^agent$|emulator \+ agent/.test(s))return 3;
+  if(/^simulator$/.test(s))return 2;
+  if(/encrypt|upload|restore the workflow|complete job|post run/.test(s))return 4;
+  return 1;
+}
+/* The little scene for each stage. */
+function scene(p,stage,job){
+  const room=p.os==='ios'?'#dbe7fb':'#d8f3e6',wall=p.os==='ios'?'#3a7bd5':'#2fae74';
+  const failed=job&&job.status==='completed'&&job.conclusion!=='success';
+  const person=(x,y)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="36" rx="13" ry="4" fill="#000" opacity=".15"/><rect x="-10" y="6" width="20" height="30" rx="9" fill="${p.shirt}"/><circle cx="0" cy="-3" r="10" fill="#f1c7a6"/><path d="M-10 -4a10 10 0 0 1 20 0z" fill="${p.hair}"/></g>`;
+  const desk=`<rect x="70" y="70" width="110" height="10" rx="3" fill="#cbb79a"/><rect x="76" y="80" width="6" height="30" fill="#a08b6e"/><rect x="168" y="80" width="6" height="30" fill="#a08b6e"/>`;
+  const monitor=(cls='')=>`<rect x="122" y="34" width="44" height="30" rx="4" fill="#1c2235"/><rect x="126" y="38" width="36" height="22" rx="2" fill="#6fd3ff" class="${cls}"/><rect x="141" y="64" width="6" height="6" fill="#1c2235"/>`;
+  const phone=(cls='',inner='')=>`<g transform="translate(92,44)"><rect width="18" height="28" rx="4" fill="#0b0f1c"/><rect x="2" y="3" width="14" height="21" rx="2" fill="#9be7ff" class="${cls}"/>${inner}</g>`;
+  let s=`<svg viewBox="0 0 260 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="260" height="132" fill="${room}"/><rect width="260" height="16" fill="${wall}" opacity=".85"/><rect x="18" y="26" width="34" height="24" rx="3" fill="#fff" opacity=".5"/><circle cx="232" cy="96" r="12" fill="#3ecf8e"/><rect x="226" y="104" width="12" height="12" rx="2" fill="#9a6b4a"/>`;
+  if(stage===-1){
+    s+=desk+monitor()+phone()+`<rect x="34" y="96" width="30" height="8" rx="3" fill="#8a93a6"/><text x="130" y="124" text-anchor="middle" font-size="11" fill="#5b6782" font-family="Manrope">Not in this run</text>`;
+  }else if(stage===0){
+    s+=desk+monitor()+phone()+person(36,62)+`<g class="float"><circle cx="58" cy="40" r="11" fill="#fff"/><circle cx="58" cy="40" r="8" fill="none" stroke="#b7791f" stroke-width="2"/><path d="M58 35v5l3 2" stroke="#b7791f" stroke-width="2" fill="none"/></g>`;
+  }else if(stage===1){
+    s+=desk+monitor()+phone()+`<g class="walk">${person(26,62)}<rect x="34" y="72" width="16" height="12" rx="2" fill="#d9a066"/></g>`;
+  }else if(stage===2){
+    s+=desk+monitor()+phone('',`<circle cx="9" cy="14" r="5" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="20 12" class="spin"/>`)+person(60,58);
+  }else if(stage===3){
+    s+=desk+monitor('flick')+phone('flick')+person(64,56)+`<circle class="tap" cx="86" cy="60" r="5" fill="#f1c7a6"/><g class="float"><rect x="30" y="20" width="44" height="18" rx="9" fill="#fff"/><text x="52" y="33" text-anchor="middle" font-size="10" font-family="Manrope" font-weight="800" fill="#2563eb">tap tap</text></g>`;
+  }else if(stage===4){
+    s+=desk+monitor()+phone()+`<g class="type">${person(144,58)}</g><g class="fly"><rect x="168" y="44" width="16" height="20" rx="2" fill="#fff" stroke="#9aa8c7"/><path d="M171 50h10M171 54h10M171 58h7" stroke="#9aa8c7"/></g><g transform="translate(206,26)"><rect width="22" height="18" rx="3" fill="#1f7a4d"/><path d="M5 0v-4a6 6 0 0 1 12 0v4" stroke="#1f7a4d" stroke-width="3" fill="none"/></g>`;
+  }else{
+    s+=desk+monitor()+phone()+person(60,58)+(failed?`<circle cx="78" cy="38" r="11" fill="#d12c2c"/><text x="78" y="43" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">!</text>`:`<g class="float"><circle cx="78" cy="38" r="11" fill="#16935c"/><path d="M72 38l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`);
+  }
+  return s+'</svg>';
+}
+
+let notes={waiting:[],history:[]},env={},sha=null,runId=null,checks=[],jobs=[],nextPoll=0,polls=0,rateLeft=null;
+const mins=(a,b)=>Math.max(0,Math.round(((b?new Date(b):new Date())-new Date(a))/60000));
+const nameOf=n=>{const m=(n||'').match(/^(android|ios) \((\w+)/);return m?{os:m[1],id:m[2]}:null};
+
+async function gh(path){
+  const r=await fetch(API+path,{headers:{Accept:'application/vnd.github+json'}});
+  rateLeft=+r.headers.get('x-ratelimit-remaining');
+  if(!r.ok)throw Object.assign(new Error('GitHub said '+r.status),{reset:+r.headers.get('x-ratelimit-reset')});
+  return r.json();
+}
+function readEnv(t){const o={};for(const l of t.split('\n')){const m=l.match(/^([A-Z_]+)=(.*)$/);if(m)o[m[1]]=m[2].replace(/^"|"$/g,'')}return o}
+
+async function poll(){
+  try{
+    polls++;
+    const busy=jobs.some(j=>j.status!=='completed');
+    // The newest run comes from the last change to stashroo-run.env. Re-checked every 4th poll, or when idle.
+    if(!sha||polls%4===1||!busy){
+      try{env=readEnv(await (await fetch(RAW+'?t='+Date.now())).text())}catch{}
+      const c=await gh('/commits?path=stashroo-run.env&per_page=1');
+      if(c[0]?.sha!==sha){sha=c[0]?.sha;runId=null;jobs=[]}
+    }
+    if(!runId||polls%4===1){
+      checks=(await gh(`/commits/${sha}/check-runs?per_page=100`)).check_runs||[];
+      const r=checks.find(c=>/^(android|ios) \(|^build-/.test(c.name));
+      runId=r?.details_url?.match(/runs\/(\d+)/)?.[1]||null;
+    }
+    if(runId){
+      const j=await gh(`/actions/runs/${runId}/jobs?per_page=50`);
+      jobs=(j.jobs||[]).map(x=>({name:x.name,status:x.status,conclusion:x.conclusion,started:x.started_at,done:x.completed_at,step:(x.steps||[]).find(s=>s.status==='in_progress')?.name||''}));
+    }
+    const active=jobs.some(j=>j.status!=='completed')||checks.some(c=>c.name==='run'&&c.status!=='completed');
+    $('dot').className='dot'+(active?' on':'');
+    $('liveText').textContent=(active?'Live':'Idle')+' · updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    nextPoll=Date.now()+(active?(rateLeft!==null&&rateLeft<10?600000:150000):600000);
+  }catch(e){
+    $('dot').className='dot';
+    const wait=e.reset?Math.max(60,e.reset-Date.now()/1000):120;
+    $('liveText').textContent=rateLeft===0?`GitHub's hourly limit reached: back in ${Math.ceil(wait/60)} min`:`Can't reach GitHub right now. Trying again soon.`;
+    nextPoll=Date.now()+wait*1000;
+  }
+  render();
+}
+
+function render(){
+  const inRun=new Map();for(const j of jobs){const n=nameOf(j.name);if(n&&j.conclusion!=='skipped')inRun.set(n.id,j)}
+  for(const [id,j] of inRun)if(!TEAM.find(p=>p.id===id)){const n=nameOf(j.name);const bits=j.name.split(',').map(s=>s.trim());TEAM.push({id,os:n.os,shirt:EXTRA_SHIRTS[TEAM.length%4],hair:'#4a3728',device:bits.find(b=>/iPhone|iPad|Pixel|Nexus/.test(b))||n.os,tags:['Template tester']})}
+  const card=p=>{
+    const j=inRun.get(p.id),st=j?stageOf(j):-1;
+    const chip=!j?['off','Off this run']:st===5?(j.conclusion==='success'?['ok','Done']:['bad','Stopped']):st===0?['wait','Waiting']:['run','Working'];
+    const nowText=!j?'Not in this run':st===5?(j.conclusion==='success'?`Finished in ${mins(j.started,j.done)} min`:'Stopped early'):STAGES[st];
+    const time=j&&j.started&&st>0&&st<5?mins(j.started)+' min':'';
+    const bars=[1,2,3,4].map(i=>`<i class="${st>i?'d':st===i?'c':''}"></i>`).join('');
+    return `<article class="card${j?'':' off'}"><div class="scene">${scene(p,st,j)}</div><div class="body">
+      <div class="who"><b>${esc(cap(p.id))}</b><span class="chip ${chip[0]}">${chip[1]}</span></div>
+      <div class="dev">${esc(p.device)}</div>
+      <div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+      <div class="steps" aria-hidden="true">${bars}</div>
+      <div class="now"><span>${esc(nowText)}</span><span>${time}</span></div></div></article>`};
+  for(const os of ['android','ios']){
+    const ppl=TEAM.filter(p=>p.os===os).sort((a,b)=>inRun.has(b.id)-inRun.has(a.id));
+    $(os==='ios'?'iosCards':'andCards').innerHTML=ppl.map(card).join('');
+    const n=ppl.filter(p=>inRun.has(p.id)).length;
+    $(os==='ios'?'iosCount':'andCount').textContent=n?`${n} in this run`:'none in this run';
+  }
+  const builds=jobs.filter(j=>/^build-/.test(j.name)&&j.conclusion!=='skipped');
+  const testers=[...inRun.values()];
+  const coord=checks.find(c=>c.name==='run');
+  const bDone=builds.length>0&&builds.every(b=>b.status==='completed');
+  const tDone=testers.length>0&&testers.every(t=>t.status==='completed');
+  const allDone=bDone&&tDone&&(!coord||coord.status==='completed');
+  const cur=!jobs.length?0:!bDone?1:!tDone?2:allDone?4:3;
+  ['st1','st2','st3'].forEach((id,i)=>$(id).className='stage'+(cur>i+1?' done':cur===i+1?' cur':''));
+  const who=testers.map(t=>cap(nameOf(t.name).id));
+  $('runTitle').textContent=env.RUN_NOTE||'Latest test run';
+  $('runMeta').textContent=[env.REF?`Branch: ${env.REF}`:'',who.length?`Testers: ${who.join(', ')}`:'',env.MODEL?`Model: ${env.MODEL}`:''].filter(Boolean).join(' · ');
+  $('st1t').textContent=builds.length?builds.map(b=>`${b.name==='build-ios'?'iPhone':'Android'} ${b.status==='completed'?(b.conclusion==='success'?'built':'failed'):'building'}`).join(', '):'Android and iPhone apps are compiled';
+  const tWorking=testers.filter(t=>t.status!=='completed').length,tOk=testers.filter(t=>t.conclusion==='success').length;
+  $('st2t').textContent=testers.length?`${tOk} done, ${tWorking} working`:'Each tester uses the app like a real person';
+  $('st3t').textContent=allDone?'Ready: ask Claude to read them':cur===3?'Sealing and saving the reports':'Reports are sealed (encrypted) for you';
+  // Progress and time left. Typical: Android build 10 min, iPhone build 25, each tester about 25.
+  const start=jobs.map(j=>j.started).filter(Boolean).sort()[0];
+  const BUILD=builds.some(b=>b.name==='build-ios')?25:10,TEST=25,TOTAL=BUILD+TEST+2;
+  let done=0;
+  if(allDone)done=TOTAL;else if(start){if(!bDone)done=Math.min(BUILD-1,mins(start));else{const ts=testers.map(t=>t.started).filter(Boolean).sort()[0];done=BUILD+Math.min(TEST-1,ts?mins(ts):0)}}
+  $('barFill').style.width=(jobs.length?Math.round(done/TOTAL*100):0)+'%';
+  $('etaBig').textContent=!jobs.length?'–':allDone?'Done':`~${Math.max(1,TOTAL-done)} min`;
+  $('etaSmall').textContent=!jobs.length?'no run yet':allDone?`took ${start?mins(start,jobs.map(j=>j.done).filter(Boolean).sort().pop()):'?'} min`:'left (estimate)';
+  $('todo').innerHTML=notes.waiting.map(w=>`<div><span class="ic">!</span><span><b>${esc(w.title)}</b><span>${esc(w.detail)}</span></span></div>`).join('')||'<p class="note">Nothing needs you right now.</p>';
+  $('hist').innerHTML=notes.history.map(h=>`<div class="hrow"><div class="l">${esc(h.title)}<small>${esc(h.when)} · ${esc(h.reports)} reports</small></div><div class="s">${esc(h.score)}</div><div class="track"><i style="width:${Number(h.score)*10}%"></i></div></div>`).join('');
+  $('rate').textContent=rateLeft!==null?`GitHub lets this page check ${rateLeft} more times this hour.`:'';
+}
+
+$('refresh').addEventListener('click',()=>{nextPoll=Date.now()+60000;poll()});
+setInterval(()=>{if(Date.now()>=nextPoll){nextPoll=Date.now()+60000;poll()}else render()},15000);
+fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n}).catch(()=>{}).finally(()=>{render();poll()});
+}
+</script>
+</body>
+</html>
