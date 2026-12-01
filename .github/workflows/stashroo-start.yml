@@ -46,7 +46,7 @@ jobs:
           set -a; . ./stashroo-run.env; set +a
           SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           gh workflow run agent-testers.yml --ref main \
-            -f source_repo="$SOURCE_REPO" -f ref="$REF" -f app_id="$APP_ID" -f brief="$BRIEF" \
+            -f source_repo="$SOURCE_REPO" -f ref="$REF" -f app_dir="$APP_DIR" -f app_id="$APP_ID" -f brief="$BRIEF" \
             -f android_personas="$ANDROID_PERSONAS" -f ios_personas="$IOS_PERSONAS" -f model="$MODEL"
           for i in $(seq 1 30); do
             sleep 5
