@@ -1,1 +1,1 @@
-clara|1796130131|add / Step 3 · Logging an expense with the keypad
+clara|1796130330|activity / Step 3 · Editing an expense from Activity
