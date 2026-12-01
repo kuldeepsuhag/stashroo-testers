@@ -22,8 +22,8 @@ PATTERNS = [
 ]
 PROBLEMS = {
     "usage_limit": ("warning", "stopped on a Claude usage limit",
-                    "Your plan's usage limit was reached. Wait for the reset, then run fewer personas at once "
-                    "(android_personas, ios_personas)."),
+                    "Your plan's usage limit was reached. The loop pauses and resume.yml starts it again after the "
+                    "reset (it checks every 30 minutes)."),
     "auth": ("error", "could not sign in to the model API",
              "The token or key was refused. Set it again with: gh secret set {secret}"),
     "credit": ("error", "found no API credit",
@@ -98,6 +98,12 @@ def main(argv):
         sys.exit(__doc__)
     persona = re.sub(r"[^\w.-]", "", argv[3]) or "agent"
     status, details = classify(argv[1], argv[2])
+    if os.environ.get("AGENT_STATUS_FILE"):   # the bare status, for the scripts that pause on a usage limit
+        try:
+            with open(os.environ["AGENT_STATUS_FILE"], "w", encoding="utf-8") as f:
+                f.write(status)
+        except OSError:
+            pass
     line = f"{persona}: {describe(status, details)}"
     if os.environ.get("GITHUB_ACTIONS") != "true":
         print(("WARNING: " if status in PROBLEMS else "") + line)

@@ -95,5 +95,16 @@ jobs:
           # stashroo-run.env: read it from the commit this run started on.
           set -a; . <(git show "$GITHUB_SHA:stashroo-run.env"); set +a
           [ "${LEAD:-on}" = off ] && { echo "Lead agent is off (LEAD=off)"; exit 0; }
+          ID="${{ steps.start.outputs.id }}"
+          C=$(gh run view "$ID" --json conclusion -q .conclusion || true)
+          [ "$C" = cancelled ] && { echo "The tester run was cancelled: no lead review." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          # A tester stopped on the Claude usage limit: its results are half done, so pause the
+          # loop and run this round again after the reset (resume.yml), instead of a lead review.
+          if gh run view "$ID" --log 2>/dev/null | grep -q "usage limit was reached"; then
+            git fetch -q origin main && git switch -q -f main && git reset -q --hard origin/main
+            bash scripts/pause.sh testers
+            echo "Paused: a tester hit the Claude usage limit. This round runs again after the reset." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh workflow run lead.yml --ref main -f run_id="${{ steps.start.outputs.id }}" -f mode="${LEAD_MODE:-review}" -f pr="${LEAD_PR:-}"
           echo "Lead agent started (${LEAD_MODE:-review})" | tee -a "$GITHUB_STEP_SUMMARY"

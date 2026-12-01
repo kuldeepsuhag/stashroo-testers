@@ -110,7 +110,9 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LEAD_MODEL: ${{ vars.LEAD_MODEL || 'sonnet' }}
+          PAUSE_TOKEN: ${{ github.token }}
         run: |
+          PT="$PAUSE_TOKEN"; unset PAUSE_TOKEN   # only for scripts/pause.sh, never seen by the agent
           if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
           npm install -g --silent @anthropic-ai/claude-code
           # The lead works in its own folder: its brief, the reports and a copy of the app. It can
@@ -123,8 +125,9 @@ jobs:
               --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "Bash,WebFetch,WebSearch" \
               > "$GITHUB_WORKSPACE/lead-output.json" 2> "$GITHUB_WORKSPACE/lead-errors.txt" ) || true
           mkdir -p lead/out && cp -f "$W"/lead/out/decisions.json "$W"/lead/out/log.md lead/out/ 2>/dev/null || true
-          STATUS=$(python3 scripts/agent_status.py lead-output.json lead-errors.txt lead 2>&1 | tail -1 || true)
+          STATUS=$(AGENT_STATUS_FILE=/tmp/lead-status python3 scripts/agent_status.py lead-output.json lead-errors.txt lead 2>&1 | tail -1 || true)
           echo "::notice::Lead agent: $STATUS"
+          if [ "$(cat /tmp/lead-status 2>/dev/null)" = usage_limit ]; then GH_TOKEN="$PT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR"; exit 1; fi
           # Blocked tool calls: tool name and path only, never text (this log is public)
           python3 -c 'import json; d=json.load(open("lead-output.json")); d=d[-1] if isinstance(d,list) else d; [print("::notice::Lead was not allowed:", x.get("tool_name"), str((x.get("tool_input") or {}).get("file_path") or (x.get("tool_input") or {}).get("path") or "")[:120]) for x in d.get("permission_denials",[])]' 2>/dev/null || true
           ls -la lead/out/ || true
@@ -150,7 +153,8 @@ jobs:
           run_agent() { ( cd "$W" && claude -p "$1" --model "$2" --max-turns 120 --output-format json --permission-mode acceptEdits \
               --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "Bash,WebFetch,WebSearch" \
               > "$GITHUB_WORKSPACE/$3-output.json" 2> "$GITHUB_WORKSPACE/$3-errors.txt" ) || true
-            echo "::notice::$3: $(python3 scripts/agent_status.py "$3-output.json" "$3-errors.txt" "$3" 2>&1 | tail -1 || true)"; }
+            echo "::notice::$3: $(AGENT_STATUS_FILE=/tmp/$3-status python3 scripts/agent_status.py "$3-output.json" "$3-errors.txt" "$3" 2>&1 | tail -1 || true)"
+            if [ "$(cat /tmp/$3-status 2>/dev/null)" = usage_limit ]; then GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR"; exit 1; fi; }
           run_agent "Read lead/PM.md and do it. RUN=$RUN ROUND=$ROUND. Write only lead/out/plan.json and lead/out/discussion.md." "$PM_MODEL" pm
           LIVE_TOKEN="$LT" PERSONA=lead bash scripts/live.sh say "report | Discussing the plan with the project manager" || true
           if [ -s "$W/lead/out/plan.json" ]; then
@@ -230,7 +234,12 @@ jobs:
               --disallowedTools "WebFetch,WebSearch" \
               > ../dev-output.json 2> ../dev-errors.txt || true
             python3 -c 'import json; d=json.load(open("../dev-output.json")); d=d[-1] if isinstance(d,list) else d; [print("::notice::Developer was not allowed:", x.get("tool_name"), str((x.get("tool_input") or {}).get("file_path") or (x.get("tool_input") or {}).get("command") or "")[:80]) for x in d.get("permission_denials",[])]' 2>/dev/null || true
-            echo "::notice::Developer, package $((i + 1)) of $N ($NAME): $(cd .. && python3 scripts/agent_status.py dev-output.json dev-errors.txt dev 2>&1 | tail -1 || true)"
+            echo "::notice::Developer, package $((i + 1)) of $N ($NAME): $(cd .. && AGENT_STATUS_FILE=/tmp/dev-status python3 scripts/agent_status.py dev-output.json dev-errors.txt dev 2>&1 | tail -1 || true)"
+            if [ "$(cat /tmp/dev-status 2>/dev/null)" = usage_limit ]; then
+              # Pause: after the reset the lead job runs again for this round and redoes the packages
+              # (no token for the app repo is given to this step, so nothing half-done is pushed)
+              (cd .. && GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR"); exit 1
+            fi
             { echo "### Package $((i + 1)): $NAME"; cat lead-fix-summary.md 2>/dev/null || echo "No notes."; echo; } >> ../dev-summary-all.md
             rm -f lead-fix.json lead-fix-summary.md
             git add -A -- . ':!lead-DEV.md' && { git diff --cached --quiet || git commit -qm "Lead fixes, package $((i + 1)) of $N: $NAME (run $RUN)

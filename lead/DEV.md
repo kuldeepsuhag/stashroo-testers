@@ -13,6 +13,8 @@ Rules:
 - Add or update a Jest test for any logic you change (src/domain, src/lib, src/services).
 - Run and pass all three before you stop: `npx tsc --noEmit`, `npx eslint src`, `npx jest`.
 - If a problem can't be fixed safely, leave it, and say why.
+- Change files with the Edit and Write tools only. Shell commands are limited to the checks
+  above (tsc, eslint, jest) and git diff/status: sed, python or other edits will be refused.
 - Don't commit or push: the workflow does that after checking your work again.
 
 Finally write `lead-fix-summary.md`: one line per issue, `#<n> fixed: what changed` or

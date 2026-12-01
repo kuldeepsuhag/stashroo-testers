@@ -94,16 +94,12 @@ with the scenario id. Then, with the actions left, explore freely.
 - **S34 · First-launch tour and Activity actions**: Run the Home tour on a fresh install. In Activity look at the import and share buttons. Add an expense of 100000. Expect: The tour card does not hide what it points at. Import has its own icon and a visible label. The amount shows as A$100,000.
 
 Who runs what (find your name):
-- anna: S1, S3, S5, S6, S7, S10, S13, S16, S17, S19, S20, S30, S31
-- grace: S2, S6, S7, S11, S12, S14, S17, S25, S26, S28, S32, S34
-- malik: S3, S4, S9, S10, S15, S16, S18, S19, S20, S21, S22, S23
-- lucia: S1, S2, S5, S11, S13, S15, S18, S20, S23, S24, S29, S33
-- felipe: S3, S4, S5, S8, S9, S12, S13, S14, S21, S22, S29, S32
-- clara: S4, S5, S6, S7, S8, S10, S12, S16, S24, S27, S28, S30, S31
-- noah: S2, S3, S5, S9, S11, S13, S14, S18, S25, S26, S29, S34
-- sven: S1, S6, S7, S10, S19, S25, S26, S27, S28, S30, S31, S32
-- jonas: S2, S5, S11, S13, S15, S18, S19, S20, S22, S23, S24, S33
-- yuki: S1, S3, S4, S6, S9, S16, S17, S19, S20, S21, S22, S34
+- grace: S1, S2, S6, S7, S11, S12, S14, S17, S24, S25, S26, S28, S30, S32, S34
+- malik: S3, S4, S9, S10, S15, S16, S18, S19, S20, S21, S22, S23, S31, S33
+- felipe: S3, S4, S5, S8, S9, S12, S13, S14, S21, S22, S27, S29, S32
+- clara: S1, S4, S5, S6, S7, S8, S10, S12, S16, S24, S27, S28, S30, S31
+- noah: S2, S3, S5, S9, S11, S13, S14, S18, S21, S25, S26, S29, S34
+- jonas: S2, S11, S13, S15, S17, S18, S19, S20, S22, S23, S24, S32, S33
 - anyone not listed: S1 to S10.
 <!-- /pm:plan -->
 

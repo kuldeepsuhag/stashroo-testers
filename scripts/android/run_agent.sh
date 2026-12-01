@@ -141,8 +141,9 @@ case "${MAP:-none}" in
       > results/agent-output.json 2> results/agent-errors.txt
     CODE=$?
     kill "$LIVE_PID" 2>/dev/null || true
-    LIVE_TOKEN="$LT" bash scripts/live.sh say "report | Finished" || true
-    python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true
+    AGENT_STATUS_FILE=/tmp/agent-status python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true
+    if [ "$(cat /tmp/agent-status 2>/dev/null)" = usage_limit ]; then LIVE_TOKEN="$LT" bash scripts/live.sh say "report | Paused: Claude usage limit, back after the reset" || true
+    else LIVE_TOKEN="$LT" bash scripts/live.sh say "report | Finished" || true; fi
     python3 scripts/ecr_trace.py "results/$PERSONA" --persona "$PERSONA" --app-id "$APP_ID" --agent-output results/agent-output.json || true   # never fails the run
     # When traces are kept for this persona and app (traces/<app>/<persona>/): did the agent reach their last screen?
     python3 scripts/goal_check.py "results/$PERSONA" --persona "$PERSONA" --app-id "$APP_ID" || true

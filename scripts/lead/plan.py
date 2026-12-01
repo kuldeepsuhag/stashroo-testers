@@ -43,8 +43,8 @@ if isinstance(personas, dict) and "personas" in personas:
     personas = personas["personas"]
 plat = {p["id"]: p.get("platform") for p in personas} if isinstance(personas, list) else {k: v.get("platform") for k, v in personas.items()}
 pn = plan.get("personas_next") or {}
-nxt = {"android": [p for p in pn.get("android", []) if plat.get(p) == "android"][:6],
-       "ios": [p for p in pn.get("ios", []) if plat.get(p) == "ios"][:6]}
+nxt = {"android": [p for p in pn.get("android", []) if plat.get(p) == "android"][:3],   # Pro plan: 3 + 3 per round
+       "ios": [p for p in pn.get("ios", []) if plat.get(p) == "ios"][:3]}
 if nxt["android"] or nxt["ios"]:
     (OUT / "personas_next.json").write_text(json.dumps(nxt))
 print("next testers:", nxt)

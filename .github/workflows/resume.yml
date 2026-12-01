@@ -1,0 +1,58 @@
+# Starts the test loop again after it paused on a Claude usage limit (scripts/pause.sh wrote
+# paused.env). Every 30 minutes: if paused.env exists, one tiny Claude call checks whether the
+# limit has reset; if it has, paused.env is removed and the paused part starts again.
+name: Resume after a usage limit
+on:
+  schedule: [{ cron: "7,37 * * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: resume, cancel-in-progress: false }
+jobs:
+  resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything paused?
+        id: p
+        run: |
+          [ -f paused.env ] || { echo "Nothing paused."; echo "paused=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          echo "paused=true" >> "$GITHUB_OUTPUT"
+          grep -E '^(WHAT|RUN|MODE|PR|SINCE)=' paused.env | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.p.outputs.paused == 'true'
+        with: { node-version: 22 }
+      - name: Has the limit reset? (one tiny call)
+        id: probe
+        if: steps.p.outputs.paused == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
+          npm install -g --silent @anthropic-ai/claude-code
+          claude -p "Reply with the word OK and nothing else." --model haiku --max-turns 1 --output-format json \
+            > probe-output.json 2> probe-errors.txt || true
+          AGENT_STATUS_FILE=status.txt python3 scripts/agent_status.py probe-output.json probe-errors.txt probe || true
+          S=$(cat status.txt 2>/dev/null || echo unknown)
+          echo "Probe: $S" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$S" = finished ] && echo "ready=true" >> "$GITHUB_OUTPUT" || echo "ready=false" >> "$GITHUB_OUTPUT"
+      - name: Start it again
+        if: steps.probe.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WHAT: ${{ steps.p.outputs.WHAT }}
+          RUN: ${{ steps.p.outputs.RUN }}
+          MODE: ${{ steps.p.outputs.MODE }}
+          PR: ${{ steps.p.outputs.PR }}
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q paused.env && git commit -qm "Usage limit has reset: resuming the $WHAT" && git push -q origin HEAD:main
+          case "$WHAT" in
+            testers) gh workflow run stashroo-start.yml --ref main ;;
+            lead) gh workflow run lead.yml --ref main -f run_id="$RUN" -f mode="$MODE" -f pr="$PR" ;;
+          esac
+          LIVE_TOKEN="$GH_TOKEN" PERSONA=lead bash scripts/live.sh say "report | Limit reset: starting the $WHAT again" || true
+          echo "Resumed the $WHAT" | tee -a "$GITHUB_STEP_SUMMARY"

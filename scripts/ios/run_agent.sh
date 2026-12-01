@@ -59,8 +59,9 @@ claude -p "Read $BRIEF and personas.json, then do the mission until the final re
   > results/agent-output.json 2> results/agent-errors.txt
 CODE=$?
 kill "$LIVE_PID" 2>/dev/null || true
-LIVE_TOKEN="$LT" bash scripts/live.sh say "report | Finished" || true
-python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true
+AGENT_STATUS_FILE=/tmp/agent-status python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true
+if [ "$(cat /tmp/agent-status 2>/dev/null)" = usage_limit ]; then LIVE_TOKEN="$LT" bash scripts/live.sh say "report | Paused: Claude usage limit, back after the reset" || true
+else LIVE_TOKEN="$LT" bash scripts/live.sh say "report | Finished" || true; fi
 if [ -n "$REC" ]; then
   kill -INT "$REC" 2>/dev/null
   for _ in $(seq 1 30); do kill -0 "$REC" 2>/dev/null || break; sleep 1; done
