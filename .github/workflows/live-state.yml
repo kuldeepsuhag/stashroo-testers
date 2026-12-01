@@ -1,0 +1,33 @@
+# Publishes the office page's live state for a tester run that is already going (one that
+# started without it, or if the publisher in stashroo-start.yml stopped). Normally not needed:
+# stashroo-start.yml publishes it for every run it starts.
+# Start it from the Actions tab, or by changing NUDGE below and pushing to main.
+# NUDGE=1
+name: Live state (attach to a running test)
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/live-state.yml]
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "Agent testers run (empty: the one in progress)", default: "" }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish until the run ends
+        env: { GH_TOKEN: "${{ github.token }}", RUN_IN: "${{ inputs.run_id }}" }
+        run: |
+          ID="$RUN_IN"
+          [ -n "$ID" ] || ID=$(gh run list --workflow agent-testers.yml --status in_progress --limit 1 --json databaseId -q '.[0].databaseId')
+          [ -n "$ID" ] || { echo "No Agent testers run in progress."; exit 0; }
+          echo "Publishing live state for run $ID" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/live_state.py "$ID" > /dev/null 2>&1 &
+          gh run watch "$ID" --interval 30 > /dev/null || true
+          kill %1 2>/dev/null || true
+          python3 scripts/live_state.py "$ID" --once > /dev/null 2>&1 || true
