@@ -96,7 +96,11 @@ jobs:
           python3 -c 'import json,sys; print(json.dumps([{"number":i["number"],"title":i["title"],"labels":[l["name"] for l in i["labels"]],"body":(i.get("body") or "")[:600]} for i in json.load(open(sys.argv[1])) if "pull_request" not in i], indent=1))' "$RUNNER_TEMP/issues.json" > "$C/open_issues.json"
           if [ "$MODE" = verify ] && [ -n "$PR" ]; then
             curl -fsS -H "Authorization: Bearer $STASHROO_TOKEN" "https://api.github.com/repos/$SOURCE_REPO/pulls/$PR" \
-              | python3 -c 'import json,sys; p=json.load(sys.stdin); print("# "+p["title"]+"\n\n"+(p.get("body") or ""))' > "$C/fix_pr.md"
+              > "$RUNNER_TEMP/pr.json"
+            python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print("# "+p["title"]+"\n\n"+(p.get("body") or ""))' "$RUNNER_TEMP/pr.json" > "$C/fix_pr.md"
+            # The PR's own branch is where the next fixes go (the run config may already say main)
+            HEAD_REF=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["head"]["ref"])' "$RUNNER_TEMP/pr.json")
+            [[ "$HEAD_REF" == lead/fix-* ]] && echo "FIX_BRANCH=$HEAD_REF" >> "$GITHUB_ENV"
           fi
           echo "SOURCE_REPO=$SOURCE_REPO" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
