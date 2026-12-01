@@ -1,1 +1,1 @@
-grace|1796161968|setup / Step 1  Entering pay 2,000 fortnightly
+grace|1796162000|bills / Step 1  Adding rent bill
