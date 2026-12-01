@@ -10,6 +10,9 @@ Rules:
   often: follow AGENTS.md, don't trust memory for Expo APIs.
 - Fix the cause, in the smallest change that meets `acceptance`. No unrelated refactors,
   no new dependencies, no changes under `supabase/` or to payments, keys or app.json ids.
+- Every screen you touch must still work at 200% text and on a small phone (iPhone SE,
+  Nexus 5): no fixed heights, let content scroll, wrap rows, keep every button reachable.
+  The last rounds broke the Home tour and the Goals step this way.
 - Add or update a Jest test for any logic you change (src/domain, src/lib, src/services).
 - Run and pass all three before you stop: `npx tsc --noEmit`, `npx eslint src`, `npx jest`.
 - If a problem can't be fixed safely, leave it, and say why.

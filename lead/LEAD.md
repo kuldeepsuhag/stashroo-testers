@@ -72,17 +72,23 @@ and `focus` must send testers to what is missing.
 An issue that was `not_fixed` in two earlier rounds (see `decisions/`) is not retried: decide
 `next`, and say in `reason` what was tried, so a different approach is planned later. Don't let one bug keep the loop going.
 
+## Scores and regressions
+- `scores`: each tester's own score out of 10, by persona id. `score` stays the average.
+- `regressed`: an issue a tester saw fixed in an earlier round that is broken again, or a
+  new blocker caused by a recent fix (say which package in `reason`). Regressions and
+  blockers are always `fix_now` with priority first: the developer does them in package 1.
+
 ## Write (only these files, nothing else)
 1. `lead/out/decisions.json`:
 ```json
-{"mode":"review","score":6.3,"reports":42,
+{"mode":"review","score":6.3,"reports":42,"scores":{"grace":5,"noah":7},
  "summary":"Two or three sentences for Kuldeep: what got better, what blocks launch.",
  "findings":[{"key":"short-kebab-id","title":"Plain title a developer understands",
    "screen":"Add expense","severity":"blocker|major|minor|cosmetic","personas":["anna"],
    "decision":"fix_now|needs_kuldeep|real_phone|wont_fix|duplicate|next","priority":"money|accessibility|launch|trust|other",
    "reason":"One line: why this decision.","detail":"What happens, where, on which settings, and the evidence (persona, screenshot numbers).",
    "acceptance":"What a tester must see for it to be fixed.","existing_issue":null}],
- "verify":[{"issue":12,"result":"fixed|not_fixed|not_reached","note":"evidence"}],
+ "verify":[{"issue":12,"result":"fixed|not_fixed|not_reached|regressed","note":"evidence"}],
  "focus":["task", "task"], "flows_done":false,
  "personas_next":{"android":["anna"],"ios":["clara"]}}
 ```

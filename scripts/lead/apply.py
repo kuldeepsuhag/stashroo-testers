@@ -142,5 +142,12 @@ nxt = D.get("personas_next") or {}
                                                     "ios": [p for p in nxt.get("ios", []) if p in ("clara", "noah", "sven")]}))
 # score and counts for the office page (no findings: it's public)
 counts = {d: sum(1 for f in D.get("findings", []) if f.get("decision") == d) for d in ("fix_now", "next", "real_phone", "wont_fix", "needs_kuldeep")}
-(OUT / "office.json").write_text(json.dumps({"score": D.get("score"), "reports": D.get("reports"), "mode": MODE, "counts": counts, "run": RUN}))
+V = D.get("verify") or []
+fixes = {r: sum(1 for v in V if v.get("result") == r) for r in ("fixed", "not_fixed", "regressed")}
+blockers = sum(1 for f in D.get("findings", []) if f.get("severity") == "blocker")
+sc = D.get("scores") or {}
+panel = [sc[k] for k in ("grace", "noah") if isinstance(sc.get(k), (int, float))]
+(OUT / "office.json").write_text(json.dumps({"score": D.get("score"), "panel": round(sum(panel) / len(panel), 1) if panel else None,
+                                             "reports": D.get("reports"), "mode": MODE, "counts": counts, "fixes": fixes,
+                                             "blockers": blockers, "run": RUN}))
 print("applied", counts)
