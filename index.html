@@ -17,6 +17,7 @@
 html,body{margin:0;background:#070b16;color:var(--ink);font:15px/1.45 Sora,system-ui,sans-serif}
 .app{display:flex;flex-wrap:wrap;min-height:100vh;background:radial-gradient(1000px 700px at 45% 45%,#15214c 0%,#0b1226 55%,#070b16 85%)}
 main{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;padding:16px 18px;gap:10px;height:100vh;position:sticky;top:0}
+#pause{display:none;margin:8px 0 0;padding:10px 14px;border-radius:12px;background:#fff4d6;color:#5a3b00;border:1px solid #f0c75e;font-size:15px;line-height:1.4}#pause b{color:#3d2700}
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3ecf8e,#1f7a4d);display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
@@ -58,6 +59,7 @@ h2{margin:0;font-size:17px}
       <div class="brand"><div class="logo">S</div><div><h1>Stashroo HQ</h1><div class="phase" id="phase">Opening the office…</div></div></div>
       <div class="stats"><span><span class="dot" id="dot"></span> <span id="live">Connecting…</span></span><span id="round"></span><span id="score"></span></div>
     </div>
+    <div id="pause" role="status"></div>
     <div class="stage"><svg id="map" viewBox="-430 -160 860 600" role="img" aria-label="3D office: QA labs, Leadership, Product, Engineering, the meeting room, your office and the lobby around One Mind">
       <defs>
         <radialGradient id="mg"><stop offset="0" stop-color="#d6ccff" stop-opacity=".95"/><stop offset=".5" stop-color="#7a6af0" stop-opacity=".45"/><stop offset="1" stop-color="#7a6af0" stop-opacity="0"/></radialGradient>
@@ -191,7 +193,7 @@ function applyState(){
     if(l&&seen[p.id]!==l.ts){const first=seen[p.id]===undefined;seen[p.id]=l.ts;if(!first||now-l.ts<20*60){remember(p.dept==='QA'?p.name:p.name,text,DCOL[p.dept]);if(!first)p.deliver=text}}
     if(p.dept==='QA'){const j=inRun.get(p.id);
       if(!j){p.state='free';p.text='Not in this run';continue}
-      if(j.status==='completed'){if(p.state!=='done'){p.cheer=true}p.state='done';p.text=j.conclusion==='success'?'Finished: report sealed':'Stopped early';continue}
+      if(j.status==='completed'){if(p.state!=='done'){p.cheer=true}p.state='done';p.text=/paused/i.test(text)?'Stopped: Claude usage limit':j.conclusion==='success'?'Finished: report sealed':'Stopped early';continue}
       if(j.status!=='in_progress'){p.state='wait';p.text='Waiting for a phone';continue}
       const s=(j.step||'').toLowerCase();
       if(l&&l.ts>=since&&/agent/.test(s)&&!/finished/i.test(text)){p.state='test';p.text=text}
@@ -359,6 +361,14 @@ $('zin').addEventListener('click',()=>zoom(1/1.3));$('zout').addEventListener('c
 
 drawFloor();renderFeed();requestAnimationFrame(frame);
 fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n;renderPanel()}).catch(()=>{});
+let paused=null;
+async function pollPause(){try{const r=await fetch('https://raw.githubusercontent.com/'+REPO+'/main/paused.env?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok){paused=null}else{const t=await r.text();const g=k=>(t.match(new RegExp('^'+k+'=(.*)$','m'))||[])[1]||'';paused={what:g('WHAT'),since:g('SINCE')}}}catch{}
+  const b=$('pause');if(!paused){b.style.display='none';return}
+  const at=paused.since?new Date(paused.since).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+  b.innerHTML='<b>Paused: Claude usage limit reached</b>'+(at?' at '+at:'')+'. Everyone is on a break. The '+(paused.what==='lead'?'lead\'s review':'test round')+' starts again by itself once the limit resets (checked every 30 minutes).';
+  b.style.display='block';if(S)applyState()}
+pollPause();setInterval(pollPause,60000);
 pollState();setInterval(pollState,5000);setInterval(()=>{fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n;renderPanel()}).catch(()=>{})},120000);
 setInterval(focus,1500);
 }
