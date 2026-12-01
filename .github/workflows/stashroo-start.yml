@@ -1,23 +1,65 @@
-# Starts the AI testers when stashroo-run.env changes on main, so a run can be
-# started by a commit (from a phone, or by Claude) as well as from the Actions tab.
+# Starts the AI testers when stashroo-run.env changes on main (a commit from a
+# phone, or from Claude), waits for the run, then copies its encrypted results
+# and build logs to the `results` branch under runs/<run id>/.
+# Everything copied was encrypted with results_public.pem by the run itself.
+# Decrypt with: bash scripts/collect-branch.sh <run id>
 name: Start Stashroo testers
 on:
   push:
     branches: [main]
     paths: [stashroo-run.env]
+  workflow_dispatch:
 permissions:
   actions: write
-  contents: read
+  contents: write
+concurrency: { group: stashroo-testers, cancel-in-progress: false }
 jobs:
-  start:
+  run:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - name: Start the Agent testers workflow
+        id: start
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           set -a; . ./stashroo-run.env; set +a
+          SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           gh workflow run agent-testers.yml --ref main \
             -f source_repo="$SOURCE_REPO" -f ref="$REF" -f app_id="$APP_ID" -f brief="$BRIEF" \
             -f android_personas="$ANDROID_PERSONAS" -f ios_personas="$IOS_PERSONAS" -f model="$MODEL"
-          echo "Started: $RUN_NOTE"
+          for i in $(seq 1 30); do
+            sleep 5
+            ID=$(gh run list --workflow agent-testers.yml --event workflow_dispatch --limit 5 \
+              --json databaseId,createdAt -q "[.[] | select(.createdAt >= \"$SINCE\")][0].databaseId")
+            [ -n "$ID" ] && break
+          done
+          [ -n "$ID" ] || { echo "::error::the run did not appear"; exit 1; }
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "Started run $ID: $RUN_NOTE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Wait for it
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh run watch "${{ steps.start.outputs.id }}" --interval 60 > /dev/null || true
+      - name: Copy encrypted results and build logs to the results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.start.outputs.id }}
+        run: |
+          mkdir -p incoming
+          for art in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" --paginate \
+                -q '.artifacts[].name | select(startswith("results-") or startswith("build-log-"))'); do
+            gh run download "$RUN_ID" -n "$art" -D "incoming/$art" || true
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" --paginate \
+            -q '.jobs[] | "\(.name)\t\(.conclusion)"' > jobs.tsv || true
+          gh run view "$RUN_ID" --json conclusion -q .conclusion > conclusion.txt || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin results >/dev/null; then
+            git fetch -q origin results && git switch -q results
+          else
+            git switch -q --orphan results && git rm -rqf --cached . && git clean -fdqx -e incoming -e jobs.tsv -e conclusion.txt
+          fi
+          mkdir -p "runs/$RUN_ID" && cp -r incoming/. "runs/$RUN_ID/" && mv jobs.tsv conclusion.txt "runs/$RUN_ID/"
+          git add "runs/$RUN_ID" && git commit -qm "Results of run $RUN_ID ($(cat runs/$RUN_ID/conclusion.txt))" && git push -q origin results

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Like collect.sh, but reads the encrypted results from the `results` branch
-# (saved there by .github/workflows/stashroo-results.yml) instead of the Actions API.
+# (saved there by .github/workflows/stashroo-start.yml) instead of the Actions API.
 # Usage: bash scripts/collect-branch.sh <run id> [private_key.pem]
 set -euo pipefail
 RUN=$1
