@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stashroo test office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+/* VOICE: playful control room, but every number is real (GitHub's own job data).
+   IDEA: a little isometric office where each AI tester is a person at a desk with a phone.
+   PICTURE: the office itself; people walk between desk, phone, the brief and the lounge as jobs change.
+   COLOUR and TYPE: night navy, one colour per room (Android green, iPhone blue, builds orange, lounge violet), Manrope.
+   LAYOUT: task panel left, office right; stacked on phones with the office first. */
+:root{--bg:#0d1426;--panel:#141d33;--card:#1b2640;--line:#2a3757;--ink:#eef2fb;--muted:#9aa8c7;--run:#4da3ff;--wait:#ffc53d;--ok:#3ecf8e;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(1200px 700px at 70% 20%,#1a2a52 0,var(--bg) 60%) fixed;color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);min-height:100vh}
+aside{background:rgba(20,29,51,.92);border-right:1px solid var(--line);padding:18px 16px 28px;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#3ecf8e,#1f7a4d);display:grid;place-items:center;font-weight:800}
+h1{font-size:18px;margin:0;line-height:1.2}
+.sub{color:var(--muted);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulse 2s infinite}
+.dot.idle{background:var(--muted);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px;min-height:40px;font:700 13px Manrope,sans-serif;cursor:pointer}
+.tab[aria-pressed=true]{background:#2b3a60;border-color:#4a5d8c}
+.tab b{margin-left:4px;color:var(--muted)}
+.sect{font-size:12px;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:4px}
+.sect i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.list{display:grid;gap:8px}
+.task{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;transition:border-color .2s,transform .2s}
+.task.hl{border-color:var(--run);transform:translateX(3px)}
+.task .t{font-weight:700;font-size:14px;line-height:1.3}
+.task .m{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;color:#0d1426}
+.ring{width:30px;height:30px}
+.btn{border:0;border-radius:10px;min-height:36px;padding:0 12px;font:800 12px Manrope,sans-serif;background:var(--wait);color:#241800;white-space:nowrap}
+.score{font-weight:800;font-size:15px;white-space:nowrap}
+.empty{color:var(--muted);font-size:13px;padding:6px 2px}
+main{position:sticky;top:0;height:100vh;overflow:hidden}
+aside{height:100vh;overflow-y:auto}
+#scene{width:100%;height:100%;min-height:520px;display:block}
+.hud{position:absolute;left:16px;bottom:14px;right:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.hud button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 12px;font:700 12px Manrope,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--run);outline-offset:2px}
+.foot{font-size:12px;color:var(--muted);margin-top:auto}
+.foot a{color:var(--ink)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}main{order:-1;position:relative;height:60vh;min-height:360px;overflow-x:auto;overflow-y:hidden}aside{height:auto;overflow:visible;border-right:0;border-top:1px solid var(--line)}#scene{min-height:0;width:780px;height:100%}.hud{display:none}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">S</div><div><h1>Stashroo test office</h1><div class="live"><span class="dot idle" id="liveDot"></span><span id="liveText">Connecting to GitHub…</span></div></div></div>
+    <div class="tabs" role="group" aria-label="Show">
+      <button class="tab" data-f="all" aria-pressed="true">All<b id="cAll">0</b></button>
+      <button class="tab" data-f="run" aria-pressed="false">Running<b id="cRun">0</b></button>
+      <button class="tab" data-f="wait" aria-pressed="false">Waiting<b id="cWait">0</b></button>
+      <button class="tab" data-f="done" aria-pressed="false">Done<b id="cDone">0</b></button>
+    </div>
+    <div data-s="run"><div class="sect"><i style="background:var(--run)"></i>RUNNING · <span id="nRun">0</span></div><div class="list" id="lRun"></div></div>
+    <div data-s="wait"><div class="sect"><i style="background:var(--wait)"></i>WAITING FOR YOU · <span id="nWait">0</span></div><div class="list" id="lWait"></div></div>
+    <div data-s="done"><div class="sect"><i style="background:var(--ok)"></i>DONE · <span id="nDone">0</span></div><div class="list" id="lDone"></div></div>
+    <div class="foot">Live from the public <a href="https://github.com/kuldeepsuhag/stashroo-testers/actions">stashroo-testers</a> jobs. Reports stay encrypted, so this page shows who's working, not what they found.</div>
+  </aside>
+  <main>
+    <svg id="scene" viewBox="-450 -110 930 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Isometric office with the AI testers at work">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#9fd8ff" stop-opacity=".95"/><stop offset=".45" stop-color="#4da3ff" stop-opacity=".45"/><stop offset="1" stop-color="#4da3ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#bfe6ff" stop-opacity="0"/><stop offset="1" stop-color="#bfe6ff" stop-opacity=".55"/></linearGradient>
+      </defs>
+      <g id="stars"></g><g id="static"></g><g id="people"></g><g id="labels"></g>
+    </svg>
+    <div class="hud"><span id="hudLeft">Tap a person to find their job. On a phone, swipe the office sideways.</span><span><button id="refresh">Refresh now</button></span></div>
+  </main>
+</div>
+<script>
+{
+const REPO='kuldeepsuhag/stashroo-testers';
+const API='https://api.github.com/repos/'+REPO;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- isometric helpers ---------- */
+const W=30,H=15,Z=30;
+const P=(x,y,z=0)=>[(x-y)*W,(x+y)*H-z*Z];
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return'#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+function box(x,y,w,d,h,c,z0=0){ // w along x, d along y
+  const t=[P(x,y,z0+h),P(x+w,y,z0+h),P(x+w,y+d,z0+h),P(x,y+d,z0+h)];
+  const r=[P(x+w,y,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x+w,y,z0+h)];
+  const l=[P(x,y+d,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x,y+d,z0+h)];
+  return `<polygon points="${pts(l)}" fill="${shade(c,-.32)}"/><polygon points="${pts(r)}" fill="${shade(c,-.18)}"/><polygon points="${pts(t)}" fill="${c}"/>`;
+}
+
+/* ---------- the office ---------- */
+const ROOMS={
+  android:{name:'Android lab',x:0,y:0,w:6,d:5,c:'#2fae74',door:[5.6,5.5],icon:'🤖'},
+  ios:{name:'iPhone lab',x:8,y:0,w:6,d:5,c:'#3a7bd5',door:[8.4,5.5],icon:''},
+  build:{name:'Build bay',x:0,y:8,w:6,d:4.5,c:'#e08a2e',door:[5.6,7.5],icon:''},
+  lounge:{name:'Reports lounge',x:8,y:8,w:6,d:4.5,c:'#8a63d2',door:[8.4,7.5],icon:''}};
+const HUB=[7,6.5];
+const DESKS={ // seat, phone stand
+  android:[[1.2,1.4],[3.4,1.4],[1.2,3.4],[3.4,3.4]],ios:[[9.2,1.4],[11.4,1.4],[9.2,3.4],[11.4,3.4]],build:[[1.2,9.4],[3.4,9.4]]};
+const LOUNGE=[];for(const y of [9.5,10.8,12])for(const x of [9,10.4,11.8,13.2])LOUNGE.push([x,y]);
+
+function drawStatic(){
+  let s='';
+  // floor plate and corridors
+  s+=`<polygon points="${pts([P(-.6,-.6,-.15),P(14.6,-.6,-.15),P(14.6,13.1,-.15),P(-.6,13.1,-.15)])}" fill="#1a2440" stroke="#26345a"/>`;
+  s+=`<polyline points="${pts([P(ROOMS.android.door[0],ROOMS.android.door[1]),P(...HUB),P(...ROOMS.ios.door)])}" fill="none" stroke="#33446e" stroke-width="10" stroke-linecap="round" opacity=".7"/>`;
+  s+=`<polyline points="${pts([P(...ROOMS.build.door),P(...HUB),P(...ROOMS.lounge.door)])}" fill="none" stroke="#33446e" stroke-width="10" stroke-linecap="round" opacity=".7"/>`;
+  for(const [k,r] of Object.entries(ROOMS)){
+    const {x,y,w,d,c}=r;
+    s+=`<polygon points="${pts([P(x,y),P(x+w,y),P(x+w,y+d),P(x,y+d)])}" fill="${shade(c,.55)}"/>`;
+    // tiles
+    for(let i=1;i<w;i++)s+=`<line x1="${P(x+i,y)[0]}" y1="${P(x+i,y)[1]}" x2="${P(x+i,y+d)[0]}" y2="${P(x+i,y+d)[1]}" stroke="${shade(c,.4)}" stroke-width="1"/>`;
+    // back walls
+    s+=`<polygon points="${pts([P(x,y),P(x+w,y),P(x+w,y,1.7),P(x,y,1.7)])}" fill="${shade(c,-.1)}"/>`;
+    s+=`<polygon points="${pts([P(x,y),P(x,y+d),P(x,y+d,1.7),P(x,y,1.7)])}" fill="${shade(c,-.28)}"/>`;
+    // window strip
+    s+=`<polygon points="${pts([P(x+.6,y,.8),P(x+w-.6,y,.8),P(x+w-.6,y,1.4),P(x+.6,y,1.4)])}" fill="#0f1a33" opacity=".55"/>`;
+  }
+  // desks with monitor and phone stand
+  for(const room of ['android','ios','build'])for(const [sx,sy] of DESKS[room]){
+    s+=box(sx-.5,sy-.95,1.5,.6,.55,'#d9cbb5');
+    s+=box(sx-.1,sy-.9,.6,.1,.45,'#1c2235',.55);
+    s+=`<polygon points="${pts([P(sx-.05,sy-.79,.62),P(sx+.45,sy-.79,.62),P(sx+.45,sy-.79,.95),P(sx-.05,sy-.79,.95)])}" fill="${room==='build'?'#ffb35c':'#6fd3ff'}" opacity=".85"/>`;
+    if(room!=='build')s+=box(sx+1.25,sy-.6,.12,.25,.5,'#2a2f45',.0)+box(sx+1.24,sy-.55,.14,.2,.32,'#0b0f1c',.5);
+    s+=box(sx,sy,.5,.5,.3,'#3d4663'); // chair
+  }
+  // build bay crates, lounge sofas and plants
+  s+=box(4.6,10.6,.9,.9,.7,'#a8642a')+box(4.7,11.6,.7,.7,.5,'#c47a35');
+  s+=box(8.6,8.2,4.6,.5,.4,'#6d4fb0')+box(8.6,8.2,4.6,.15,.75,'#5a3f99');
+  for(const [px,py] of [[5.4,.5],[13.4,.5],[.5,4.3],[8.5,4.3]])s+=box(px,py,.35,.35,.35,'#9a6b4a')+`<circle cx="${P(px+.17,py+.17,.75)[0]}" cy="${P(px+.17,py+.17,.75)[1]}" r="11" fill="#3ecf8e"/>`;
+  // the brief: glowing hub
+  const [hx,hy]=P(...HUB);
+  s+=`<ellipse cx="${hx}" cy="${hy}" rx="64" ry="32" fill="#1f3366" stroke="#4da3ff" stroke-opacity=".6" stroke-width="2"/>`;
+  s+=`<ellipse cx="${hx}" cy="${hy}" rx="44" ry="22" fill="none" stroke="#9fd8ff" stroke-opacity=".5" stroke-dasharray="4 6"><animateTransform attributeName="transform" type="rotate" from="0 ${hx} ${hy}" to="360 ${hx} ${hy}" dur="30s" repeatCount="indefinite"/></ellipse>`;
+  s+=`<rect x="${hx-5}" y="${hy-120}" width="10" height="120" fill="url(#beam)"/>`;
+  s+=`<circle cx="${hx}" cy="${hy-70}" r="34" fill="url(#glow)"><animate attributeName="r" values="30;36;30" dur="3.5s" repeatCount="indefinite"/></circle>`;
+  $('static').innerHTML=s;
+  // stars
+  let st='';for(let i=0;i<70;i++)st+=`<circle cx="${(Math.sin(i*91.7)*.5+.5)*900-430}" cy="${(Math.cos(i*47.3)*.5+.5)*560-110}" r="${(i%3)*.4+.4}" fill="#cfe1ff" opacity="${.15+(i%5)*.08}"/>`;
+  $('stars').innerHTML=st;
+  // room labels
+  let lb='';
+  const ANCH={android:[0,0,-84,-62],ios:[6,0,-120,34],build:[0,4.5,-50,30],lounge:[6,4.5,-84,40]};
+  for(const [k,r] of Object.entries(ROOMS)){const a=ANCH[k];const [lx,ly]=P(r.x+a[0],r.y+a[1],1.7);lb+=`<g transform="translate(${lx+a[2]},${ly+a[3]})"><rect width="168" height="40" rx="10" fill="#0f172b" fill-opacity=".9" stroke="#2a3757"/><rect x="8" y="9" width="22" height="22" rx="6" fill="${r.c}"/><text x="38" y="18" fill="#eef2fb" font-weight="800" font-size="13">${r.name}</text><text x="38" y="32" fill="#9aa8c7" font-size="11" id="rl-${k}">–</text></g>`}
+  lb+=`<text x="${hx}" y="${hy+5}" text-anchor="middle" fill="#bfe6ff" font-weight="800" font-size="11" letter-spacing=".5">THE BRIEF</text>`;
+  $('labels').innerHTML=lb;
+}
+
+/* ---------- people ---------- */
+const PEOPLE=[
+  {id:'anna',room:'android',desk:0,c:'#ff8fab',hair:'#5b3a29',dev:'Nexus 5 · 130% text'},
+  {id:'grace',room:'android',desk:1,c:'#ffd166',hair:'#d9d9d9',dev:'Pixel 7 · 200% text'},
+  {id:'malik',room:'android',desk:2,c:'#06d6a0',hair:'#1b1b1b',dev:'Pixel 7 · dark'},
+  {id:'clara',room:'ios',desk:0,c:'#c77dff',hair:'#a0522d',dev:'iPhone SE · French'},
+  {id:'noah',room:'ios',desk:1,c:'#4cc9f0',hair:'#3b2a20',dev:'iPhone 16 Pro Max · XXXL'},
+  {id:'sven',room:'ios',desk:2,c:'#f8961e',hair:'#f1d36b',dev:'iPhone SE · Swedish, dark'},
+  {id:'build-android',room:'build',desk:0,c:'#ff9f1c',hair:'#333',dev:'Builds the Android app',builder:1},
+  {id:'build-ios',room:'build',desk:1,c:'#ffbf69',hair:'#6b4226',dev:'Builds the iPhone app',builder:1},
+  {id:'run',room:'lounge',c:'#3ecf8e',hair:'#1f7a4d',dev:'Starts runs, collects reports',boss:1}];
+const prep=(p,i)=>{p.lounge=LOUNGE[i%LOUNGE.length];p.x=p.lounge[0];p.y=p.lounge[1];p.path=[];p.state='idle';p.until=0;p.t=Math.random()*9;p.label=p.builder?p.id==='build-android'?'Android build':'iPhone build':p.boss?'Coordinator':p.id[0].toUpperCase()+p.id.slice(1)};
+PEOPLE.forEach(prep);
+const byId=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
+const EXTRA=['#ef476f','#a3e635','#f472b6','#facc15'];
+// A tester this page doesn't know yet (a default persona): give them a spare desk.
+function addPerson(name){const m=name.match(/^(android|ios) \((\w+)([^)]*)/);if(!m)return null;const room=m[1]==='ios'?'ios':'android';const used=PEOPLE.filter(p=>p.room===room).map(p=>p.desk);const desk=[0,1,2,3].find(d=>!used.includes(d))??3;const bits=m[3].split(',').map(s=>s.trim());const dev=bits.find(b=>/iPhone|iPad|Pixel|Nexus|phone/i.test(b))||(room==='ios'?'iPhone':'Android');const p={id:m[2],room,desk,c:EXTRA[PEOPLE.length%EXTRA.length],hair:'#4a3728',dev};prep(p,PEOPLE.length);PEOPLE.push(p);byId[p.id]=p;return p}
+
+function route(p,target,targetRoom){
+  const here=roomAt(p.x,p.y);
+  const path=[];
+  if(here!==targetRoom){if(here)path.push(ROOMS[here].door);path.push(HUB);if(targetRoom)path.push(ROOMS[targetRoom].door)}
+  path.push(target);p.path=path;
+}
+function roomAt(x,y){for(const [k,r] of Object.entries(ROOMS))if(x>=r.x-.1&&x<=r.x+r.w+.1&&y>=r.y-.1&&y<=r.y+r.d+.1)return k;return null}
+const seat=p=>DESKS[p.room][p.desk];
+function plan(p,now){ // choose the next place for this person from their job state
+  if(p.path.length||now<p.until)return;
+  const s=p.state;
+  if(s==='idle'||s==='success'||s==='failure'&&p.boss){if(dist(p,p.lounge)>.05){route(p,p.lounge,'lounge')}p.until=now+4000;p.activity='rest';return}
+  if(p.boss&&s==='running'){const spots=[HUB,ROOMS.build.door,ROOMS.android.door,ROOMS.ios.door,[11,10]];const t=spots[Math.floor(Math.random()*spots.length)];route(p,t,roomAt(...t));p.until=now+2500+Math.random()*3000;p.activity='walk';return}
+  if(s==='queued'){const d=ROOMS[p.room].door;if(dist(p,d)>.05)route(p,[d[0]+(Math.random()-.5)*.6,d[1]-.4],p.room);p.until=now+5000;p.activity='wait';return}
+  if(s==='failure'){const st=seat(p);if(dist(p,st)>.05)route(p,st,p.room);p.until=now+5000;p.activity='sad';return}
+  // running: desk, sometimes the phone, sometimes a trip to read the brief
+  const st=seat(p);const r=Math.random();
+  if(p.builder){if(dist(p,st)>.05)route(p,st,p.room);else if(r<.25)route(p,[st[0]+1.6,st[1]+.6],p.room);p.until=now+3000+Math.random()*3000;p.activity='build';return}
+  if(dist(p,st)>.05&&!p.atPhone){route(p,st,p.room);p.until=now;p.activity='type';return}
+  if(r<.45){p.path=[[st[0]+1.05,st[1]-.1]];p.atPhone=1;p.until=now+2500+Math.random()*2500;p.activity='phone'}
+  else if(r<.53){route(p,[HUB[0]-.4+Math.random()*.8,HUB[1]+.6],null);p.atPhone=0;p.until=now+2500;p.activity='read'}
+  else{route(p,st,p.room);p.atPhone=0;p.until=now+4000+Math.random()*4000;p.activity='type'}
+}
+const dist=(p,t)=>Math.hypot(p.x-t[0],p.y-t[1]);
+
+function drawPerson(p,now){
+  const moving=p.path.length>0;
+  const bob=moving?Math.abs(Math.sin(now/120+p.t))*3:p.activity==='type'?Math.sin(now/90+p.t)*1.2:p.activity==='build'?Math.abs(Math.sin(now/160))*4:0;
+  const [x,y]=P(p.x,p.y);
+  const sit=!moving&&(p.activity==='type'||p.activity==='rest');
+  const h=sit?20:28;
+  const badge=p.state==='success'?['✓','#3ecf8e']:p.state==='failure'?['!','#ff6b6b']:p.state==='queued'?['…','#ffc53d']:null;
+  const hl=selected===p.id;
+  let g=`<g data-id="${p.id}" style="cursor:pointer" transform="translate(${x.toFixed(1)},${(y-bob).toFixed(1)})">`;
+  g+=`<ellipse cx="0" cy="${bob}" rx="11" ry="5" fill="#000" opacity=".25"/>`;
+  if(hl)g+=`<ellipse cx="0" cy="${bob}" rx="17" ry="8" fill="none" stroke="#4da3ff" stroke-width="2"/>`;
+  g+=`<rect x="-8" y="${-h}" width="16" height="${h}" rx="7" fill="${p.c}"/>`;
+  g+=`<circle cx="0" cy="${-h-8}" r="8" fill="#f1c7a6"/><path d="M-8 ${-h-9} a8 8 0 0 1 16 0 z" fill="${p.hair}"/>`;
+  if(p.activity==='phone'&&!moving)g+=`<rect x="7" y="${-h+2}" width="6" height="10" rx="1.5" fill="#0b0f1c" stroke="#6fd3ff"/>`;
+  if(p.activity==='build'&&!moving)g+=`<rect x="8" y="${-h-4+Math.sin(now/90)*4}" width="10" height="4" rx="1" fill="#9aa8c7"/>`;
+  if(badge)g+=`<circle cx="12" cy="${-h-20}" r="8" fill="${badge[1]}"/><text x="12" y="${-h-16.5}" text-anchor="middle" font-size="11" font-weight="800" fill="#0d1426">${badge[0]}</text>`;
+  if(p.state==='running'&&p.step&&!p.boss){const s=esc(p.step.slice(0,24));const w=s.length*5.6+16;g+=`<g transform="translate(${-w/2},${-h-44})"><rect width="${w}" height="18" rx="9" fill="#0f172b" stroke="${p.c}" stroke-opacity=".7"/><text x="${w/2}" y="12.5" text-anchor="middle" font-size="10" fill="#eef2fb">${s}</text></g>`}
+  g+=`<text y="${bob+16}" text-anchor="middle" font-size="10" font-weight="700" fill="#cfd8ee">${esc(p.label)}</text></g>`;
+  return g;
+}
+
+let last=performance.now();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const p of PEOPLE){
+    plan(p,now);
+    if(p.path.length){const t=p.path[0];const d=dist(p,t);const sp=(p.boss?2.4:1.8)*(reduce?6:1)*dt;if(d<=sp){p.x=t[0];p.y=t[1];p.path.shift()}else{p.x+=(t[0]-p.x)/d*sp;p.y+=(t[1]-p.y)/d*sp}}
+  }
+  $('people').innerHTML=[...PEOPLE].sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(p=>drawPerson(p,now)).join('');
+  requestAnimationFrame(frame);
+}
+
+/* ---------- live data from GitHub ---------- */
+let selected=null,notes={waiting:[],history:[]},jobs=[],filter='all',nextPoll=0,runUrl='';
+const friendly=n=>{n=(n||'').toLowerCase();
+  if(/agent|claude|test/.test(n))return'Testing the app';if(/emulator|simulator|boot|avd/.test(n))return'Starting the phone';
+  if(/install/.test(n))return'Installing the app';if(/encrypt|upload|artifact|report|collect/.test(n))return'Writing the report';
+  if(/gradle|xcode|build|pod|prebuild|compile/.test(n))return'Building';if(/checkout|setup|cache|node|java|ruby/.test(n))return'Getting ready';return n?n[0].toUpperCase()+n.slice(1,28):''};
+const personOf=name=>{const m=name.match(/^(android|ios) \((\w+)/);if(m)return m[2];if(name==='build-android'||name==='build-ios'||name==='run')return name;return null};
+const EXPECT={android:25,ios:25,'build-android':15,'build-ios':40,run:60};
+
+async function gh(path){const r=await fetch(API+path,{headers:{Accept:'application/vnd.github+json'}});const left=+r.headers.get('x-ratelimit-remaining');if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{left,reset:+r.headers.get('x-ratelimit-reset')});return{data:await r.json(),left}}
+
+async function poll(){
+  try{
+    const c=await gh('/commits?path=stashroo-run.env&per_page=1');
+    const sha=c.data[0]?.sha;const note=(c.data[0]?.commit?.message||'').split('\n')[0];
+    const cr=await gh(`/commits/${sha}/check-runs?per_page=100`);
+    const runs=cr.data.check_runs||[];
+    const agentRun=runs.find(r=>/^(android|ios) \(/.test(r.name))?.details_url?.match(/runs\/(\d+)/)?.[1];
+    let steps={};
+    if(agentRun&&runs.some(r=>r.status!=='completed')){
+      const j=await gh(`/actions/runs/${agentRun}/jobs?per_page=50`);
+      for(const job of j.data.jobs||[]){const cur=(job.steps||[]).find(s=>s.status==='in_progress');steps[job.name]=cur?cur.name:''}
+    }
+    runUrl=agentRun?`https://github.com/${REPO}/actions/runs/${agentRun}`:'';
+    jobs=runs.map(r=>({name:r.name,who:personOf(r.name),status:r.status,conclusion:r.conclusion,started:r.started_at,done:r.completed_at,step:friendly(steps[r.name]),url:r.details_url})).filter(j=>j.who&&j.conclusion!=='skipped');
+    for(const j of jobs)if(!byId[j.who])addPerson(j.name);
+    const active=jobs.some(j=>j.status!=='completed');
+    // map jobs to people
+    for(const p of PEOPLE){const j=jobs.find(x=>x.who===p.id);const s=!j?'idle':j.status==='queued'||j.status==='waiting'?'queued':j.status!=='completed'?'running':j.conclusion==='success'?'success':'failure';
+      if(s!==p.state){p.state=s;p.until=0;p.path=p.path.slice(-1)}p.step=j?.step||'';p.job=j}
+    $('liveDot').className='dot'+(active?'':' idle');
+    $('liveText').textContent=(active?'Live · ':'Idle · ')+(note||'latest run')+` · ${c.left??cr.left} API calls left`;
+    render();
+    nextPoll=Date.now()+(active?180000:600000);
+  }catch(e){
+    $('liveDot').className='dot idle';
+    const wait=e.reset?Math.max(60,e.reset-Date.now()/1000):120;
+    $('liveText').textContent=e.left===0?`GitHub limit reached, trying again in ${Math.ceil(wait/60)} min`:`Can't reach GitHub (${e.message}). Retrying…`;
+    nextPoll=Date.now()+wait*1000;
+  }
+}
+const mins=(a,b)=>Math.max(0,Math.round(((b?new Date(b):new Date())-new Date(a))/60000));
+const TAGC={Android:'#3ecf8e',iPhone:'#6fb6ff',Build:'#ffb35c',Coordinator:'#c4a7ff',Dev:'#3ecf8e',Device:'#6fb6ff',Decision:'#ffc53d',Run:'#c4a7ff'};
+const tag=t=>`<span class="tag" style="background:${TAGC[t]||'#9aa8c7'}">${esc(t)}</span>`;
+function ring(pct,col){const r=12,c=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="${r}" fill="none" stroke="#2a3757" stroke-width="3"/><circle cx="15" cy="15" r="${r}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 15 15)"/></svg>`}
+function jobRow(j){const p=byId[j.who];const kind=p.builder?'Build':p.boss?'Coordinator':p.room==='ios'?'iPhone':'Android';
+  const title=p.builder?p.label:p.boss?'Run coordinator':`${p.label} tests on ${p.dev.split(' · ')[0]}`;
+  if(j.status!=='completed'){const m=mins(j.started);const exp=EXPECT[p.builder||p.boss?j.who:p.room]||25;
+    return`<div class="task" data-id="${j.who}">${j.status==='in_progress'?ring(Math.min(.95,m/exp),'#4da3ff'):ring(0,'#ffc53d')}<div><div class="t">${esc(title)}</div><div class="m">${tag(kind)}<span>${j.status==='in_progress'?esc(j.step||'Working')+' · '+m+' min':'Queued'}</span></div></div><span></span></div>`}
+  const ok=j.conclusion==='success';
+  return`<div class="task" data-id="${j.who}"><span style="color:${ok?'var(--ok)':'var(--bad)'};font-size:20px;text-align:center">${ok?'✓':'✕'}</span><div><div class="t">${esc(title)}</div><div class="m">${tag(kind)}<span>${ok?'Finished':'Failed'} · took ${mins(j.started,j.done)} min</span></div></div><span></span></div>`}
+function render(){
+  const running=jobs.filter(j=>j.status!=='completed'),done=jobs.filter(j=>j.status==='completed');
+  $('lRun').innerHTML=running.map(jobRow).join('')||'<div class="empty">Nobody at work. Push a change to stashroo-run.env to start a run.</div>';
+  $('lWait').innerHTML=notes.waiting.map(w=>`<div class="task"><span style="color:var(--wait);font-size:18px;text-align:center">!</span><div><div class="t">${esc(w.title)}</div><div class="m">${tag(w.tag)}<span>${esc(w.detail)}</span></div></div><span class="btn">${esc(w.action)}</span></div>`).join('')||'<div class="empty">Nothing needs you.</div>';
+  $('lDone').innerHTML=done.map(jobRow).join('')+notes.history.map(h=>`<div class="task"><span style="color:var(--ok);font-size:20px;text-align:center">✓</span><div><div class="t">${esc(h.title)}</div><div class="m">${tag('Run')}<span>${esc(h.when)} · ${esc(h.reports)} reports</span></div></div><span class="score">${esc(h.score)}</span></div>`).join('');
+  const nRun=running.length,nWait=notes.waiting.length,nDone=done.length+notes.history.length;
+  $('nRun').textContent=$('cRun').textContent=nRun;$('nWait').textContent=$('cWait').textContent=nWait;$('nDone').textContent=$('cDone').textContent=nDone;$('cAll').textContent=nRun+nWait+nDone;
+  for(const k of Object.keys(ROOMS)){const ppl=PEOPLE.filter(p=>p.room===k);const r=ppl.filter(p=>p.state==='running').length;
+    $('rl-'+k).textContent=k==='lounge'?`${PEOPLE.filter(p=>p.state==='success'||p.state==='idle').length} resting · reports encrypted`:`${ppl.length} ${k==='build'?'builders':'testers'} · ${r} running`}
+  applyFilter();highlight();
+}
+function applyFilter(){for(const s of document.querySelectorAll('[data-s]'))s.hidden=filter!=='all'&&s.dataset.s!==filter;for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-pressed',b.dataset.f===filter)}
+function highlight(){for(const t of document.querySelectorAll('.task'))t.classList.toggle('hl',!!selected&&t.dataset.id===selected)}
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){filter=b.dataset.f;applyFilter()}});
+$('people').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(!g)return;selected=g.dataset.id;const p=byId[selected];
+  $('hudLeft').textContent=`${p.label}: ${p.dev}. ${p.state==='running'?(p.step||'Working')+'.':p.state==='success'?'Finished this run.':p.state==='failure'?'Something went wrong.':p.state==='queued'?'Waiting to start.':'Not in this run.'}`;
+  highlight();document.querySelector(`.task[data-id="${selected}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'})});
+document.querySelector('aside').addEventListener('click',e=>{const t=e.target.closest('.task[data-id]');if(t){selected=t.dataset.id;highlight()}});
+$('refresh').addEventListener('click',()=>{nextPoll=Date.now()+60000;poll()});
+setInterval(()=>{if(Date.now()>=nextPoll){nextPoll=Date.now()+60000;poll()}else render()},20000);
+
+drawStatic();requestAnimationFrame(frame);
+// On a phone the office is wider than the screen: start centred, swipe to look around.
+const mainEl=document.querySelector('main');if(mainEl.scrollWidth>mainEl.clientWidth)mainEl.scrollLeft=(mainEl.scrollWidth-mainEl.clientWidth)/2;
+fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n;render()}).catch(()=>{}).finally(()=>poll());
+}
+</script>
+</body>
+</html>

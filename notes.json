@@ -1,0 +1,16 @@
+{
+  "updated": "2026-12-01T18:40:00+11:00",
+  "waiting": [
+    { "title": "Merge fix/release-builds into main", "tag": "Dev", "detail": "All fixes from today's runs, 146 tests passing", "action": "Approve" },
+    { "title": "Merge chore/agent-testers into main", "tag": "Dev", "detail": "Tester brief, Mac script, TESTING.md section", "action": "Approve" },
+    { "title": "Reminders prompt on a real phone", "tag": "Device", "detail": "2 of 6 testers saw no prompt; check on your phone", "action": "Check" },
+    { "title": "Anonymous usage on by default?", "tag": "Decision", "detail": "Testers flagged it next to 'data stays on your phone'", "action": "Decide" }
+  ],
+  "history": [
+    { "when": "1 Dec, 17:35", "title": "All six phones · calendar picker", "score": 6.1, "reports": 56 },
+    { "when": "1 Dec, 16:25", "title": "All six phones · date strip", "score": 5.2, "reports": 57 },
+    { "when": "1 Dec, 15:05", "title": "Android · after first fixes", "score": 6.3, "reports": 26 },
+    { "when": "1 Dec, 13:40", "title": "iPhone · before fixes", "score": 5.4, "reports": 22 },
+    { "when": "1 Dec, 12:10", "title": "Android · before fixes", "score": 5.7, "reports": 38 }
+  ]
+}
