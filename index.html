@@ -3,513 +3,365 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stashroo test office</title>
+<title>Stashroo HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* VOICE: a playful control room; every word and number comes from GitHub or the testers' own live lines.
-   IDEA: the office floor is a map of the Stashroo app: one room per part of the app.
-   PICTURE: testers walk the corridors to the room they're testing, with a bubble saying what they're doing.
-   COLOUR and TYPE: night navy, one colour per room, Manrope.
-   LAYOUT: side panel (run, testers, needs you, scores) beside the map; on phones the map comes first. */
-:root{--bg:#0b1224;--panel:rgba(15,22,42,.9);--card:#16213d;--line:#2a3757;--ink:#eef2fb;--muted:#9aa8c7;--run:#4da3ff;--ok:#3ecf8e;--wait:#ffc53d;--bad:#ff6b6b}
+/* VOICE: a friendly company control room; every word comes from the testers, the lead, the PM and the developer.
+   IDEA: the company as a 3D office: departments in rooms, One Mind in the atrium, people carrying work between them.
+   PICTURE: the office floor, people working, walking, meeting and taking breaks, live.
+   COLOUR and TYPE: night navy page, real office materials, one colour per department, Sora.
+   LAYOUT: office on the left, side panel (who is doing what, your desk, One Mind) on the right; stacked on phones. */
+:root{--ink:#e8eefc;--muted:#93a0c4;--line:#222d4d;--card:#111a36}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:radial-gradient(1100px 700px at 68% 30%,#1b2c58 0,var(--bg) 62%) fixed var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
-.app{display:flex;flex-wrap:wrap;min-height:100vh}
-aside{flex:1 1 360px;max-width:420px;padding:22px 18px 28px;display:flex;flex-direction:column;gap:14px;background:var(--panel);border-right:1px solid #26345a}
-.brand{display:flex;gap:12px;align-items:center}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3ecf8e,#1f7a4d);display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;flex:none}
-h1{margin:0;font-size:20px;line-height:1.15}
-.live{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.dot.on{background:var(--ok);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,207,142,.6)}70%{box-shadow:0 0 0 8px rgba(62,207,142,0)}}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.runTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.runTitle{font-size:16px;font-weight:800;line-height:1.25}
-.small{font-size:12px;color:var(--muted)}
-.eta{text-align:right;flex:none}.eta b{display:block;font-size:26px;line-height:1}
-.bar{height:8px;border-radius:99px;background:#24314f;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4da3ff,#8fd0ff);border-radius:99px;transition:width .8s}
-.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:11px;color:var(--muted)}
-.stages div{display:flex;gap:6px;align-items:center}
-.stages span{width:18px;height:18px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:800;color:var(--ink);flex:none}
-.stages .done span{background:var(--ok);color:#0b1224}.stages .cur{color:var(--ink)}.stages .cur span{background:var(--run);color:#0b1224}
-.label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-top:4px}
-.rows{display:flex;flex-direction:column;gap:8px}
-.row{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.row.sel{border-color:var(--run)}.row:focus-visible{outline:3px solid var(--run);outline-offset:2px}
-.rTop{display:flex;align-items:center;gap:10px}
-.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0b1224;flex:none}
-.rName{flex:1;display:flex;flex-direction:column}.rName b{font-size:15px}
-.zone{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;color:#0b1224;white-space:nowrap}
-.rText{font-size:13px;line-height:1.35}
-.rFoot{display:flex;align-items:center;gap:8px}.rFoot .bar{flex:1;height:6px}.rFoot span{font-size:11px;color:var(--muted);white-space:nowrap}
-.off{font-size:12px;color:var(--muted)}
-.todo{display:flex;flex-direction:column;gap:6px;font-size:13px}.todo div{background:var(--card);border-radius:12px;padding:9px 12px;display:flex;gap:10px}.todo b{color:var(--wait)}
-.hist{display:flex;flex-direction:column;gap:6px;font-size:12px}.hist div{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:center}.hist em{font-style:normal;font-weight:800;text-align:right;font-size:14px}
-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;padding:14px 16px;gap:8px;height:100vh;position:sticky;top:0}
-.mapTop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px Manrope,sans-serif;cursor:pointer}
-.btn:focus-visible{outline:3px solid var(--run);outline-offset:2px}
-#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-.stage{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden}
+html,body{margin:0;background:#070b16;color:var(--ink);font:15px/1.45 Sora,system-ui,sans-serif}
+.app{display:flex;flex-wrap:wrap;min-height:100vh;background:radial-gradient(1000px 700px at 45% 45%,#15214c 0%,#0b1226 55%,#070b16 85%)}
+main{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;padding:16px 18px;gap:10px;height:100vh;position:sticky;top:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3ecf8e,#1f7a4d);display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+h1{margin:0;font-size:24px;line-height:1.1}
+.phase{font-size:15px;color:#b5c0e0}
+.stats{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}.dot.on{background:#7dffb5;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.3}}
+.stage{position:relative;flex:1;min-height:0}
+#map{width:100%;height:100%;display:block;touch-action:none}
 .zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
-.zb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(22,33,61,.92);color:var(--ink);font:800 22px Manrope,sans-serif;cursor:pointer}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px Manrope,sans-serif;cursor:pointer}
-.chip.on{border-color:var(--run);background:#1d3157}.chip i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#0b1224}
-.chip.plain{padding:0 14px}
-.zb:focus-visible,.chip:focus-visible{outline:3px solid var(--run);outline-offset:2px}
-.mbar{display:none}
-.foot{font-size:12px;color:var(--muted)}.foot a{color:#9fd0ff}
-@media(max-width:900px){main{order:-1;height:calc(100svh - 24px);min-height:460px;max-height:860px;position:relative;padding:10px 10px 8px}aside{max-width:none;border-right:0;border-top:1px solid #26345a}
- .mbar{display:flex;align-items:center;gap:8px;font-size:13px}.mtitle{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mbar b{white-space:nowrap;color:var(--muted);font-weight:700}
- .mapTop{display:none}.stage{background:rgba(15,22,42,.45)}}
+.zb{width:44px;height:44px;border-radius:12px;border:1px solid #2c3a66;background:rgba(17,26,54,.92);color:var(--ink);font:800 22px Sora,sans-serif;cursor:pointer}
+.zb:focus-visible,.row:focus-visible{outline:3px solid #7fc8ff;outline-offset:2px}
+.hint{font-size:14px;color:var(--muted)}
+aside{flex:1 1 340px;max-width:420px;padding:16px 18px 28px;display:flex;flex-direction:column;gap:14px;background:rgba(10,16,36,.88);border-left:1px solid var(--line)}
+.card{background:var(--card);border:1px solid #2c3a66;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+h2{margin:0;font-size:17px}
+.focus{flex-direction:row;align-items:center;gap:12px}
+.av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0b1226}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#18224a}
+.row .av{width:28px;height:28px;font-size:12px}
+.row b{font-size:14px;display:block}.row span{font-size:12.5px;color:#c9d3ee}
+.chip{font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;color:#0b1226;white-space:nowrap}
+.inbox div{padding:9px 10px;border-radius:10px;background:#18224a;font-size:14px}
+.feed div{display:flex;gap:8px;font-size:13.5px;line-height:1.45}
+.feed .t{flex:none;font-family:'JetBrains Mono',monospace;color:#6f7ba3}
+.feed .w{flex:none;width:58px;font-weight:700}
+.small{font-size:12.5px;color:var(--muted)}.small a{color:#9fd0ff}
+.hist div{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;font-size:13px}.hist em{font-style:normal;font-weight:800;text-align:right}
+@media(max-width:900px){main{height:auto;position:relative}.stage{height:64vh;min-height:420px;flex:none}.hint{font-size:13px}aside{max-width:none;border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside>
-    <div class="brand"><div class="logo">S</div><div><h1>Stashroo test office</h1><div class="live"><span class="dot" id="dot"></span><span id="liveText">Connecting to GitHub…</span></div></div></div>
-    <div class="box" aria-live="polite">
-      <div class="runTop"><div><div class="runTitle" id="runTitle">Loading…</div><div class="small" id="runMeta"></div></div><div class="eta"><b id="eta">–</b><span class="small" id="etaSub"></span></div></div>
-      <div class="bar"><i id="runBar"></i></div>
-      <div class="stages"><div id="s1"><span>1</span>App built</div><div id="s2"><span>2</span>Testing</div><div id="s3"><span>3</span>Reports</div></div>
-    </div>
-    <div class="label">NOW TESTING</div>
-    <div class="rows" id="rows"></div>
-    <div class="off" id="offList"></div>
-    <div class="label">LEAD AND DEVELOPER</div>
-    <div class="rows" id="leadRows"></div>
-    <div class="label">NEEDS YOU</div>
-    <div class="todo" id="todo"></div>
-    <div class="label">PAST SCORES</div>
-    <div class="hist" id="hist"></div>
-    <div class="foot">Testers post one line per step: the part of the app and what they're doing. What they find stays sealed until the end. Data: <a href="https://github.com/kuldeepsuhag/stashroo-testers/actions">GitHub Actions</a> and the <a href="https://github.com/kuldeepsuhag/stashroo-testers/commits/live">live branch</a>.</div>
-  </aside>
   <main>
-    <div class="mbar" aria-live="polite"><span class="dot" id="mdot"></span><span class="mtitle" id="mTitle">Stashroo test office</span><b id="mEta"></b></div>
-    <div class="mapTop"><div class="small" id="followLine">Whole office</div></div>
-    <div class="stage"><svg id="map" viewBox="-585 -70 1020 600" role="img" aria-label="3D map of the Stashroo app, with each tester standing in the part of the app they are testing">
-      <g id="floor"></g><g id="rooms"></g><g id="props"></g><g id="ppl"></g><g id="labels"></g>
+    <div class="top">
+      <div class="brand"><div class="logo">S</div><div><h1>Stashroo HQ</h1><div class="phase" id="phase">Opening the office…</div></div></div>
+      <div class="stats"><span><span class="dot" id="dot"></span> <span id="live">Connecting…</span></span><span id="round"></span><span id="score"></span></div>
+    </div>
+    <div class="stage"><svg id="map" viewBox="-430 -160 860 600" role="img" aria-label="3D office: QA labs, Leadership, Product, Engineering, the meeting room, your office and the lobby around One Mind">
+      <defs>
+        <radialGradient id="mg"><stop offset="0" stop-color="#d6ccff" stop-opacity=".95"/><stop offset=".5" stop-color="#7a6af0" stop-opacity=".45"/><stop offset="1" stop-color="#7a6af0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cbbfff" stop-opacity="0"/><stop offset="1" stop-color="#cbbfff" stop-opacity=".6"/></linearGradient>
+      </defs>
+      <g id="floor"></g><g id="spokes"></g><g id="mind"></g><g id="scene"></g><g id="over"></g><g id="labels"></g>
     </svg>
-      <div class="zoom"><button class="zb" id="zin" aria-label="Zoom in">+</button><button class="zb" id="zout" aria-label="Zoom out">−</button></div></div>
-    <div class="chips" id="chips" role="group" aria-label="Camera"></div>
-    <div class="foot" id="hint">Drag to move, pinch or use + and − to zoom, tap anyone to follow them.</div>
+    <div class="zoom"><button class="zb" id="zin" aria-label="Zoom in">+</button><button class="zb" id="zout" aria-label="Zoom out">−</button><button class="zb" id="zfit" aria-label="Whole office" style="font-size:14px">⤢</button></div></div>
+    <div class="hint">Tap anyone to see what they're doing. Drag to move, pinch or + and − to zoom. The old map is at <a href="map.html" style="color:#9fd0ff">map.html</a>.</div>
   </main>
+  <aside>
+    <div class="card focus"><span class="av" id="fAv">?</span><div><div style="font-weight:800;font-size:18px" id="fName">Tap someone</div><div style="font-size:15px" id="fNow">to see what they're doing</div></div></div>
+    <div class="card"><h2>Who's doing what</h2><div class="rows" id="rows"></div></div>
+    <div class="card inbox" style="border-color:#ff9f6b"><h2>Your office: waiting for you</h2><div id="inbox"></div>
+      <div class="small">Details stay private: <a href="https://github.com/kuldeepsuhag/Stashroo/pulls">fix PRs</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/issues?q=is%3Aopen+label%3A%22tester+finding%22">issues by decision</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/blob/main/docs/TESTING.md#lead-decisions">the lead's log</a></div></div>
+    <div class="card feed" style="border-color:#2c2a66"><div style="display:flex;justify-content:space-between"><h2>One Mind · latest</h2><span class="small" style="color:#b9a6ff">shared by all</span></div><div id="feed"></div></div>
+    <div class="card hist"><h2>Past scores</h2><div id="hist"></div></div>
+  </aside>
 </div>
 <script>
 {
-const REPO='kuldeepsuhag/stashroo-testers',API='https://api.github.com/repos/'+REPO,RAW='https://raw.githubusercontent.com/'+REPO+'/main/stashroo-run.env';
+const REPO='kuldeepsuhag/stashroo-testers';
+const STATE='https://raw.githubusercontent.com/'+REPO+'/live-state/state.json';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
-/* ---------- the office: one room per part of the app, plus lobby, coffee and the lead's office ---------- */
-const ZONES=[
-  {id:'setup',name:'Setup',color:'#ffb35c',gx:0,gy:0},{id:'home',name:'Home',color:'#3ecf8e',gx:1,gy:0},{id:'add',name:'Add expense',color:'#ff8fab',gx:2,gy:0},
-  {id:'activity',name:'Activity',color:'#c4a7ff',gx:0,gy:1},{id:'report',name:'Report desk',color:'#9fd8ff',gx:1,gy:1},{id:'payday',name:'Payday plan',color:'#ffd166',gx:2,gy:1},
-  {id:'bills',name:'Bills & BNPL',color:'#5aa2ff',gx:0,gy:2},{id:'funds',name:'Funds',color:'#06d6a0',gx:1,gy:2},{id:'settings',name:'Settings',color:'#f8961e',gx:2,gy:2},
-  {id:'coffee',name:'Coffee corner',color:'#c08457',gx:0,gy:3,social:1},{id:'lobby',name:'Lobby',color:'#e9b8ff',gx:1,gy:3,social:1},{id:'office',name:'Lead office',color:'#94a3b8',gx:2,gy:3,social:1}];
-const APPROOMS=ZONES.filter(z=>!z.social&&z.id!=='report');
-const Z=Object.fromEntries(ZONES.map(z=>[z.id,z]));
-const ALIAS={onboarding:'setup',welcome:'setup',pay:'setup',expense:'add',expenses:'add',edit:'activity',bnpl:'bills',bill:'bills',fund:'funds',backup:'settings',privacy:'settings',reminders:'settings',relaunch:'home',done:'report',finished:'report'};
-const zoneOf=a=>{a=(a||'').toLowerCase().trim();return Z[a]&&!Z[a].social?a:ALIAS[a]||null};
-const iso=(x,y,z=0)=>[(x-y)*26,(x+y)*13-z*26];
+/* ---------- building ---------- */
+const R=[{id:'qaA',name:'QA lab · Android',color:'#5ce1ff',gx:0,gy:0},{id:'lead',name:'Leadership',color:'#ffcf5c',gx:1,gy:0},{id:'product',name:'Product',color:'#c79bff',gx:2,gy:0},
+  {id:'qaB',name:'QA lab · iPhone',color:'#5ce1ff',gx:0,gy:1},{id:'mind',name:'One Mind',color:'#8b7cff',gx:1,gy:1},{id:'eng',name:'Engineering',color:'#7dffb5',gx:2,gy:1},
+  {id:'lobby',name:'Lobby · games and coffee',color:'#e9b8ff',gx:0,gy:2},{id:'ceo',name:'Your office',color:'#ff9f6b',gx:1,gy:2},{id:'meet',name:'Meeting room',color:'#94a3b8',gx:2,gy:2}];
+const BR=Object.fromEntries(R.map(r=>[r.id,r]));
+const iso=(x,y,z=0)=>[(x-y)*24,(x+y)*12-z*24];
 const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-const origin=id=>[Z[id].gx*5.5,Z[id].gy*5.5];
-const centre=id=>{const o=origin(id);return[o[0]+2,o[1]+2]};
-// places to stand or sit, in room coordinates (0..4)
-const PLACES={
-  lobby:[[0.9,1.3,'sit'],[1.7,1.3,'sit'],[2.5,1.3,'sit'],[0.9,2.9,'sit'],[1.7,2.9,'sit'],[3.2,2.2,'stand'],[2.6,3.4,'stand'],[3.4,0.9,'stand']],
-  coffee:[[2.6,1.2,'stand'],[3.1,2.0,'stand'],[1.5,2.8,'stand'],[2.4,3.1,'stand']],
-  office:[[1.0,1.6,'type'],[2.8,1.6,'type'],[2.0,3.0,'stand']],
-  report:[[1.2,1.6,'type'],[2.8,1.6,'type'],[1.4,3.0,'stand'],[2.8,3.0,'stand']]};
-const place=(zone,i)=>{const o=origin(zone),list=PLACES[zone];if(list){const p=list[i%list.length];return[o[0]+p[0],o[1]+p[1],p[2]]}
-  const off=[[1.1,2.6],[2.6,2.9],[2.9,1.7],[1.6,1.4],[2.1,3.4],[3.3,2.6]][i%6];return[o[0]+off[0],o[1]+off[1],'phone']};
-
-function drawFloor(){
-  let s=`<polygon points="${pts([iso(-1,-1,-.05),iso(16,-1,-.05),iso(16,21.5,-.05),iso(-1,21.5,-.05)])}" fill="#16213d" stroke="#26345a"/>`;
-  for(let r=0;r<4;r++){const a=iso(2,r*5.5+2),b=iso(13,r*5.5+2);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#2b3b66" stroke-width="9" stroke-linecap="round"/>`}
-  for(let c=0;c<3;c++){const a=iso(c*5.5+2,2),b=iso(c*5.5+2,18.5);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#2b3b66" stroke-width="9" stroke-linecap="round"/>`}
-  $('floor').innerHTML=s;
-}
+const org=id=>[BR[id].gx*6,BR[id].gy*6];
+const ctr=id=>{const o=org(id);return[o[0]+2.5,o[1]+2.5]};
 const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),m=v=>Math.max(0,Math.min(255,Math.round(v*(1+f))));return'#'+[m(n>>16),m(n>>8&255),m(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('')};
-const box=(x,y,w,d,h,c,z0=0)=>
-   `<polygon points="${pts([iso(x,y+d,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)])}" fill="${shade(c,-.32)}"/>`
-   +`<polygon points="${pts([iso(x+w,y,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x+w,y,z0+h)])}" fill="${shade(c,-.18)}"/>`
-   +`<polygon points="${pts([iso(x,y,z0+h),iso(x+w,y,z0+h),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)])}" fill="${c}"/>`;
-function drawStaticProps(){
-  let s='';
-  // lobby: two sofas, rug, plants
-  let [x,y]=origin('lobby');
-  s+=`<polygon points="${pts([iso(x+.6,y+.6),iso(x+3.4,y+.6),iso(x+3.4,y+3.4),iso(x+.6,y+3.4)])}" fill="#f0c6ff" opacity=".35"/>`;
-  s+=box(x+.5,y+.6,2.5,.5,.35,'#8b5cf6')+box(x+.5,y+.45,2.5,.2,.7,'#7c3aed')+box(x+.5,y+3.2,1.8,.5,.35,'#8b5cf6')+box(x+.5,y+3.55,1.8,.2,.7,'#7c3aed');
-  s+=box(x+3.5,y+3.5,.35,.35,.35,'#9a6b4a')+`<circle cx="${iso(x+3.67,y+3.67,.8)[0]}" cy="${iso(x+3.67,y+3.67,.8)[1]}" r="12" fill="#3ecf8e"/>`;
-  // coffee corner: counter, machine, steam, tall table
-  [x,y]=origin('coffee');
-  s+=box(x+.3,y+.4,3.2,.6,.75,'#a16207')+box(x+.6,y+.5,.6,.4,.6,'#1f2937',.75)+box(x+1.5,y+.5,.5,.4,.3,'#e5e7eb',.75);
-  const st=iso(x+.9,y+.7,1.6);s+=`<g class="steam"><circle cx="${st[0]}" cy="${st[1]}" r="3" fill="#fff" opacity=".5"/><circle cx="${st[0]+4}" cy="${st[1]-8}" r="2.5" fill="#fff" opacity=".35"/><circle cx="${st[0]-2}" cy="${st[1]-15}" r="2" fill="#fff" opacity=".25"/></g>`;
-  s+=box(x+1.9,y+2.1,.6,.6,.8,'#78350f');
-  // lead office and report desk: desks with monitors
-  for(const z of ['office','report']){[x,y]=origin(z);
-    for(const dx of [.6,2.4]){s+=box(x+dx,y+.6,1.2,.55,.55,'#d9cbb5')+box(x+dx+.35,y+.62,.5,.08,.45,'#111827',.55)}}
-  // app rooms: the room's big phone, glowing when someone tests there (drawn each frame)
-  $('props').innerHTML=s;
-}
-function drawRooms(now){
-  let base='',phones='',labels='';
-  for(const z of [...ZONES].sort((a,b)=>(a.gx+a.gy)-(b.gx+b.gy))){
-    const [x,y]=origin(z.id),S=4;
-    const here=people.filter(p=>!p.travel&&p.zone===z.id).length;
-    base+=`<polygon points="${pts([iso(x,y),iso(x+S,y),iso(x+S,y+S),iso(x,y+S)])}" fill="${z.color}33"/>`
-      +`<polygon points="${pts([iso(x,y),iso(x+S,y),iso(x+S,y,.7),iso(x,y,.7)])}" fill="${z.color}99"/>`
-      +`<polygon points="${pts([iso(x,y),iso(x,y+S),iso(x,y+S,.7),iso(x,y,.7)])}" fill="${z.color}66"/>`;
-    if(!z.social&&z.id!=='report'){const px=x+2.6,py=y+.35;
-      phones+=`<polygon points="${pts([iso(px,py),iso(px,py+.25),iso(px,py+.25,2.2),iso(px,py,2.2)])}" fill="#0b0f1c"/>`
-        +`<polygon points="${pts([iso(px,py+.25),iso(px+1.1,py+.25),iso(px+1.1,py+.25,2.2),iso(px,py+.25,2.2)])}" fill="#151a2b"/>`
-        +`<polygon points="${pts([iso(px+.1,py+.26,.2),iso(px+1,py+.26,.2),iso(px+1,py+.26,2.05),iso(px+.1,py+.26,2.05)])}" fill="${z.color}" opacity="${here?(reduce?1:.75+.25*Math.sin(now/250)).toFixed(2):.3}"/>`}
-    const L=iso(x,y+S),w=Math.max(100,z.name.length*7+44);
-    const sub=z.social?(here?here+' here':'quiet'):here?here+(here===1?' tester here':' testers here'):'empty';
-    labels+=`<g transform="translate(${(L[0]-6).toFixed(0)},${(L[1]+4).toFixed(0)})"><rect width="${w}" height="34" rx="9" fill="#0f172b" fill-opacity=".92" stroke="${here&&!z.social?z.color:'#2a3757'}"/><rect x="8" y="9" width="16" height="16" rx="5" fill="${z.color}"/><text x="32" y="16" fill="#eef2fb" font-size="12" font-weight="800">${esc(z.name)}</text><text x="32" y="28" fill="#9aa8c7" font-size="10">${sub}</text></g>`;
+function box(x,y,w,d,h,c,z0=0,o=1){return{depth:x+w/2+y+d/2,svg:`<g opacity="${o}"><polygon points="${pts([iso(x,y+d,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)])}" fill="${shade(c,-.32)}"/><polygon points="${pts([iso(x+w,y,z0),iso(x+w,y+d,z0),iso(x+w,y+d,z0+h),iso(x+w,y,z0+h)])}" fill="${shade(c,-.18)}"/><polygon points="${pts([iso(x,y,z0+h),iso(x+w,y,z0+h),iso(x+w,y+d,z0+h),iso(x,y+d,z0+h)])}" fill="${c}"/></g>`}}
+const DESKS=[[0.9,1.6],[2.5,1.6],[4.0,1.6],[0.9,3.5],[2.5,3.5],[4.0,3.5]];
+const MAT={qaA:['#3f4c6e','#4a587c','tile'],qaB:['#3f4c6e','#4a587c','tile'],lead:['#8a6446','#7a573c','plank'],product:['#4b416f','#574c7c','tile'],mind:['#1d2346','#2a3260','none'],
+  eng:['#2f4f4a','#3a5c56','tile'],lobby:['#a37b55','#936d4a','plank'],ceo:['#7a5236','#6b4730','plank'],meet:['#5a6479','#66708a','tile']};
+let staticBoxes=[];
+function drawFloor(){
+  let s=`<polygon points="${pts([iso(-.8,-.8,-.05),iso(17.8,-.8,-.05),iso(17.8,17.8,-.05),iso(-.8,17.8,-.05)])}" fill="#9aa1b1" stroke="#5d6478" stroke-width="2"/>`;
+  for(let i=0;i<=17;i+=1.5){const a=iso(i,-.8),b=iso(i,17.8),c=iso(-.8,i),e=iso(17.8,i);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8a91a2"/><line x1="${c[0]}" y1="${c[1]}" x2="${e[0]}" y2="${e[1]}" stroke="#8a91a2"/>`}
+  for(const r of R){const [x,y]=org(r.id),S=5,m=MAT[r.id];
+    s+=`<polygon points="${pts([iso(x,y),iso(x+S,y),iso(x+S,y+S),iso(x,y+S)])}" fill="${m[0]}"/>`;
+    if(m[2]==='plank')for(let i=1;i<10;i++){const a=iso(x,y+i*.5),b=iso(x+S,y+i*.5);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${m[1]}"/>`}
+    if(m[2]==='tile')for(let i=1;i<5;i++){const a=iso(x+i,y),b=iso(x+i,y+S),c=iso(x,y+i),e=iso(x+S,y+i);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${m[1]}"/><line x1="${c[0]}" y1="${c[1]}" x2="${e[0]}" y2="${e[1]}" stroke="${m[1]}"/>`}
+    if(r.id==='lobby')s+=`<polygon points="${pts([iso(x+.9,y+1.6),iso(x+4.1,y+1.6),iso(x+4.1,y+3.8),iso(x+.9,y+3.8)])}" fill="#c2410c" opacity=".55"/>`;
+    if(r.id==='ceo')s+=`<polygon points="${pts([iso(x+.8,y+1.4),iso(x+3.4,y+1.4),iso(x+3.4,y+3.6),iso(x+.8,y+3.6)])}" fill="#1e3a8a" opacity=".55"/>`;
   }
-  $('rooms').innerHTML=base+phones;$('labels').innerHTML=labels;
+  $('floor').innerHTML=s;
+  // walls, furniture and props, drawn later in depth order together with people
+  const B=[],WALL='#e9e4da',H=1.25,T=.16;
+  for(const r of R){const [x,y]=org(r.id),S=5;if(r.id==='mind')continue;
+    const glass=r.id==='meet',col=glass?'#bfe3ff':WALL,op=glass?.45:1,seg=(a,b,w,d,h)=>B.push(box(a,b,w,d,h,col,0,op));
+    seg(x,y-T,2,T,H);seg(x+3,y-T,2,T,H);seg(x-T,y,T,2,H);seg(x-T,y+3,T,2,H);
+    B.push(box(x+.3,y-T-.01,1.4,.02,.28,r.color,H-.42));
+    seg(x,y+S,2,T,.28);seg(x+3,y+S,2,T,.28);seg(x+S,y,T,2,.28);seg(x+S,y+3,T,2,.28);
+    if(r.gy===0)B.push(box(x+.4,y-T-.02,1.3,.02,.5,'#8fd3ff',.45,.85),box(x+3.3,y-T-.02,1.3,.02,.5,'#8fd3ff',.45,.85));
+    if(r.gx===0)B.push(box(x-T-.02,y+.4,.02,1.3,.5,'#8fd3ff',.45,.85),box(x-T-.02,y+3.3,.02,1.3,.5,'#8fd3ff',.45,.85));
+    B.push(box(x+.25,y+4.35,.4,.4,.35,'#9a6b4a'),box(x+.28,y+4.38,.34,.34,.45,'#22c55e',.35));
+  }
+  for(const lab of['qaA','qaB']){const [x,y]=org(lab);for(const [sx,sy] of DESKS){B.push(box(x+sx-.5,y+sy-1,1.1,.55,.5,'#d9cbb5'),box(x+sx-.15,y+sy-.98,.45,.08,.42,'#1c2235',.5),box(x+sx+.42,y+sy-.85,.1,.2,.3,'#0b0f1c',.5))}}
+  for(const z of['lead','eng']){const [x,y]=org(z);B.push(box(x+1.4,y+.8,1.4,.55,.5,'#d9cbb5'),box(x+1.8,y+.82,.55,.08,.42,'#111827',.5))}
+  {const [x,y]=org('ceo');B.push(box(x+1.1,y+.7,1.9,.7,.55,'#8b5a2b'))}
+  {const [x,y]=org('meet');B.push(box(x+1.5,y+2,2,1,.45,'#cbd5e1'))}
+  {const [x,y]=org('product');B.push(box(x+.4,y+.25,2,.08,1.2,'#f8fafc',.2));for(let i=0;i<6;i++)B.push(box(x+.6+(i%3)*.55,y+.22,.4,.04,.28,['#fde047','#f9a8d4','#86efac'][i%3],.55+Math.floor(i/3)*.42))}
+  {const [x,y]=org('lobby');B.push(box(x+.5,y+.35,3.1,.45,.32,'#8b5cf6'),box(x+.5,y+.2,3.1,.18,.7,'#7c3aed'),box(x+1.8,y+2.2,1.7,1,.42,'#15803d'),box(x+2.6,y+2.15,.06,1.1,.58,'#e5e7eb'),box(x+4.1,y+3.6,.7,.5,.75,'#78350f'),box(x+4.2,y+3.65,.35,.3,.3,'#1f2937',.75))}
+  staticBoxes=B;
 }
 
 /* ---------- people ---------- */
-const CAST={
-  anna:{shirt:'#ff8fab',pants:'#334155',skin:'#f1c7a6',hair:'#5b3a29',style:'long',device:'Nexus 5 · text 130%',os:'android'},
-  grace:{shirt:'#ffd166',pants:'#475569',skin:'#e8b996',hair:'#d4d4d4',style:'bun',device:'Pixel 7 · text 200%',os:'android'},
-  malik:{shirt:'#06d6a0',pants:'#1e293b',skin:'#8d5a3b',hair:'#111111',style:'short',device:'Pixel 7 · dark mode',os:'android'},
-  clara:{shirt:'#c77dff',pants:'#3f3f46',skin:'#f3cfb3',hair:'#a0522d',style:'bob',device:'iPhone SE · French',os:'ios'},
-  noah:{shirt:'#4cc9f0',pants:'#1f2937',skin:'#c68a62',hair:'#3b2a20',style:'curly',device:'iPhone 16 Pro Max · XXXL',os:'ios'},
-  sven:{shirt:'#f8961e',pants:'#374151',skin:'#f6d7c3',hair:'#f1d36b',style:'short',device:'iPhone SE · Swedish, dark',os:'ios'},
-  lead:{shirt:'#e2e8f0',pants:'#0f172a',skin:'#d8a47f',hair:'#2d2d2d',style:'short',glasses:1,device:'Senior dev + business analyst',role:1},
-  dev:{shirt:'#64748b',pants:'#111827',skin:'#b07a55',hair:'#1c1917',style:'curly',hoodie:1,device:'Developer agent',role:1}};
-const TESTERS=['anna','grace','malik','clara','noah','sven'];
-const CHAT=['Coffee?','How was your run?','Text at 200% again…','Payday soon!','That keypad, though','Nice fix!','Back to the lobby','Anyone seen the brief?','Tea for me','Good job today'];
-let people=[],follow=null,view=[-585,-70,1020,600];
-TESTERS.concat(['lead','dev']).forEach((id,i)=>{const c=CAST[id];const s=place('lobby',i);
-  people.push({id,name:id==='lead'?'Lead':id==='dev'?'Dev':cap(id),...c,i,t:i*1.37,x:s[0],y:s[1],pose:s[2],path:[],travel:false,zone:'lobby',dir:1,
-    state:'free',bubble:'',say:'',sayUntil:0,next:0,step:0,ts:0,text:''})});
-const byId=Object.fromEntries(people.map(p=>[p.id,p]));
+const LOOK={anna:['#ff8fab','#334155','#f1c7a6','#5b3a29','long'],grace:['#ffd166','#475569','#e8b996','#d4d4d4','bun'],malik:['#06d6a0','#1e293b','#8d5a3b','#111111','short'],
+  layla:['#f472b6','#334155','#c68a62','#2b1a12','long'],kenji:['#38bdf8','#1f2937','#e9c39f','#111111','short'],lucia:['#fb7185','#334155','#d9a57e','#3b2416','long'],ravi:['#facc15','#1f2937','#9a6540','#111111','short'],
+  olga:['#93c5fd','#334155','#f5d0b5','#e5c07b','bob'],felipe:['#fb923c','#1e293b','#b97a52','#2b1a12','curly'],mehmet:['#2dd4bf','#1e293b','#c48a60','#1a1a1a','short'],
+  clara:['#c77dff','#3f3f46','#f3cfb3','#a0522d','bob'],noah:['#4cc9f0','#1f2937','#c68a62','#3b2a20','curly'],sven:['#f8961e','#374151','#f6d7c3','#f1d36b','short'],yuki:['#a3e635','#1f2937','#f1d1b5','#111111','bob'],
+  jonas:['#60a5fa','#334155','#f2cfb6','#7c4a2a','short'],amira:['#f0abfc','#3f3f46','#b9805a','#111111','long'],mateo:['#fdba74','#1f2937','#d39b72','#2b1a12','curly'],giulia:['#86efac','#334155','#f3cfb3','#5b3a29','long'],
+  minjun:['#c4b5fd','#1f2937','#f1d1b5','#111111','short'],wei:['#fca5a5','#1e293b','#ecc8a8','#111111','bob'],
+  lead:['#e2e8f0','#0f172a','#d8a47f','#2d2d2d','short'],pm:['#c79bff','#1f2937','#f0c4a0','#6b3b1f','bun'],dev:['#64748b','#111827','#b07a55','#1c1917','curly'],you:['#ff9f6b','#1e293b','#c99572','#1a1a1a','short']};
+const ANDROID=['anna','grace','malik','layla','kenji','lucia','ravi','olga','felipe','mehmet'],IOS=['clara','noah','sven','yuki','jonas','amira','mateo','giulia','minjun','wei'];
+const people=[],byId={};
+function person(id){if(byId[id])return byId[id];const l=LOOK[id]||['#a3e635','#334155','#e8b996','#3b2a20','short'];
+  const dept=id==='lead'?'Leadership':id==='pm'?'Product':id==='dev'?'Engineering':id==='you'?'CEO':'QA';
+  const p={id,name:id==='pm'?'PM':id[0].toUpperCase()+id.slice(1),dept,shirt:l[0],pants:l[1],skin:l[2],hair:l[3],style:l[4],
+    x:0,y:0,path:[],task:'idle',say:'',sayUntil:0,carry:'',t:people.length*1.31,dir:1,next:0,slot:null,state:'free',text:'',ts:0,room:null,desk:null};
+  const s=lobbySpot();p.x=s[0];p.y=s[1];people.push(p);byId[id]=p;return p}
+['anna','grace','malik','layla','clara','noah','sven','yuki','lead','pm','dev','you'].forEach(person);
+function lobbySpot(){const o=org('lobby');return[o[0]+rnd(.8,4.2),o[1]+rnd(1.6,4.2)]}
+const L0=org('lobby');
+const slots=[{act:'pong',at:[L0[0]+.9,L0[1]+2.7],face:1},{act:'pong',at:[L0[0]+4.2,L0[1]+2.7],face:-1},{act:'sofa',at:[L0[0]+1,L0[1]+1.05]},{act:'sofa',at:[L0[0]+2,L0[1]+1.05]},{act:'sofa',at:[L0[0]+3,L0[1]+1.05]},
+  {act:'coffee',at:[L0[0]+3.7,L0[1]+4.1]},{act:'dance',at:[L0[0]+1.2,L0[1]+4.1]},{act:'stretch',at:[L0[0]+2.4,L0[1]+4.3]}];
+const cellOf=v=>Math.max(0,Math.min(2,Math.round((v-2.5)/6)));
+function walk(p,room,target){const here=[cellOf(p.x),cellOf(p.y)],there=[BR[room].gx,BR[room].gy],path=[];
+  if(here[0]!==there[0]||here[1]!==there[1]){path.push([here[0]*6+2.5,here[1]*6+2.5]);let gx=here[0],gy=here[1];
+    while(gx!==there[0]){gx+=Math.sign(there[0]-gx);path.push([gx*6+2.5,gy*6+2.5])}while(gy!==there[1]){gy+=Math.sign(there[1]-gy);path.push([gx*6+2.5,gy*6+2.5])}}
+  path.push(target);p.path=path;p.goal=room}
+const freeSlot=p=>{if(p.slot){p.slot.who=null;p.slot=null}};
+const say=(p,s,ms=3600)=>{p.say=s;p.sayUntil=Date.now()+ms};
+const deskSpot=p=>{const o=org(p.room),d=DESKS[p.desk%6];return[o[0]+d[0],o[1]+d[1]]};
 
-function walk(p,zone,target){
-  const cell=v=>Math.max(0,Math.min(3,Math.round((v-2)/5.5)));
-  const here=[Math.max(0,Math.min(2,cell(p.x))),cell(p.y)],there=[Z[zone].gx,Z[zone].gy];
-  const path=[];
-  if(here[0]!==there[0]||here[1]!==there[1]){
-    path.push([here[0]*5.5+2,here[1]*5.5+2]);let gx=here[0],gy=here[1];
-    while(gx!==there[0]){gx+=Math.sign(there[0]-gx);path.push([gx*5.5+2,gy*5.5+2])}
-    while(gy!==there[1]){gy+=Math.sign(there[1]-gy);path.push([gx*5.5+2,gy*5.5+2])}
+/* ---------- memory (One Mind) ---------- */
+let feed=[],mem=0,pulses=[];
+function remember(who,text,color){const d=new Date();feed.unshift({t:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),who,text,color});feed=feed.slice(0,12);mem++;renderFeed()}
+function renderFeed(){$('feed').innerHTML=feed.map((e,i)=>`<div style="opacity:${Math.max(.45,1-i*.05).toFixed(2)}"><span class="t">${e.t}</span><span class="w" style="color:${e.color}">${esc(e.who)}</span><span>${esc(e.text)}</span></div>`).join('')||'<div class="small">Nothing yet.</div>'}
+const DCOL={QA:'#5ce1ff',Leadership:'#ffcf5c',Product:'#c79bff',Engineering:'#7dffb5',CEO:'#ff9f6b'};
+
+/* ---------- live state ---------- */
+let S=null,stateTs=0,seen={},notes={waiting:[],history:[]},phaseText='Opening the office…';
+const nameOf=n=>{const m=(n||'').match(/^(android|ios) \((\w+)/);return m?{os:m[1],id:m[2]}:null};
+const split=s=>{const m=String(s||'').match(/^\s*([a-z]+)\s*[|\/]\s*(.*)$/i);return m?[m[1].toLowerCase(),m[2].trim()]:['',String(s||'').trim()]};
+async function pollState(){
+  try{const r=await fetch(STATE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const s=await r.json();if(!s.ts)throw 0;
+    if(s.ts!==stateTs){stateTs=s.ts;S=s;applyState()}
+    const ago=Math.max(0,Math.round(Date.now()/1000-s.ts)),busy=(s.jobs||[]).some(j=>j.status!=='completed')||Object.values(s.lines||{}).some(l=>Date.now()/1000-l.ts<15*60);
+    $('dot').className='dot'+(busy&&ago<150?' on':'');
+    $('live').textContent=busy&&ago<150?'Live · '+(ago<10?'just now':ago+'s ago'):'Quiet · last activity '+(ago<5400?Math.max(1,Math.round(ago/60))+' min ago':Math.round(ago/3600)+' h ago');
+  }catch{$('live').textContent='Waiting for the first live update'}
+}
+function applyState(){
+  const now=Date.now()/1000,jobs=S.jobs||[],lines=S.lines||{},env=S.env||{};
+  const inRun=new Map();for(const j of jobs){const n=nameOf(j.name);if(n&&j.conclusion!=='skipped')inRun.set(n.id,{...j,os:n.os})}
+  const runStart=jobs.map(j=>j.started).filter(Boolean).sort()[0],since=runStart?new Date(runStart).getTime()/1000-120:0;
+  // desks: testers in this run, by platform
+  let a=0,i=0;for(const [id,j] of inRun){const p=person(id);p.room=j.os==='ios'?'qaB':'qaA';p.desk=j.os==='ios'?i++:a++}
+  for(const p of people){
+    const l=lines[p.id],fresh=l&&now-l.ts<40*60,[area,text]=l?split(l.line):['',''];
+    // a new line is a new memory: they take it to One Mind
+    if(l&&seen[p.id]!==l.ts){const first=seen[p.id]===undefined;seen[p.id]=l.ts;if(!first||now-l.ts<20*60){remember(p.dept==='QA'?p.name:p.name,text,DCOL[p.dept]);if(!first)p.deliver=text}}
+    if(p.dept==='QA'){const j=inRun.get(p.id);
+      if(!j){p.state='free';p.text='Not in this run';continue}
+      if(j.status==='completed'){if(p.state!=='done'){p.cheer=true}p.state='done';p.text=j.conclusion==='success'?'Finished: report sealed':'Stopped early';continue}
+      if(j.status!=='in_progress'){p.state='wait';p.text='Waiting for a phone';continue}
+      const s=(j.step||'').toLowerCase();
+      if(l&&l.ts>=since&&/agent/.test(s)&&!/finished/i.test(text)){p.state='test';p.text=text}
+      else{p.state='prep';p.text=/simulator|emulator/.test(s)?'Starting my phone':/agent/.test(s)?'Opening the app':/encrypt|upload|complete|post/.test(s)?'Sealing my report':'Getting ready'}
+      continue}
+    if(p.id==='you'){p.state='work';p.text=notes.waiting.length?notes.waiting.length+' things waiting for you':'All caught up';continue}
+    if(fresh&&!/decisions written|plan agreed|finished/i.test(text)){p.state='work';p.text=text}else{p.state='idle';p.text=l?'Last: '+text:'Free'}
   }
-  path.push(target);p.path=path;p.zone=zone;p.travel=path.length>1;p.pose='walk';p.endPose=target[2]||'stand';
+  // what's happening, in one line
+  const builds=jobs.filter(j=>/^build-/.test(j.name)&&j.conclusion!=='skipped'),testers=[...inRun.values()];
+  const work=id=>byId[id]&&byId[id].state==='work';
+  phaseText=builds.some(b=>b.status!=='completed')?'Building the app for the testers':testers.some(t=>t.status!=='completed')?`QA is testing on ${testers.filter(t=>t.status!=='completed').length} phones and taking findings to One Mind`
+    :work('dev')?'Engineering is fixing, package by package':work('pm')||/discuss/i.test(byId.lead.text)?'Lead and PM are agreeing the plan':work('lead')?'Leadership is deciding on every finding':'Everyone is on a break; the next round starts when the loop picks up';
+  $('phase').textContent=phaseText;
+  const m=String(env.RUN_NOTE||'').match(/round\s*(\d+)/i);$('round').textContent=m?'Round '+m[1]:'';
+  renderPanel();
 }
-function goTo(p,zone,slot){if(p.zone===zone&&p.slotZone===zone&&!p.reassign)return;p.slotZone=zone;p.reassign=false;walk(p,zone,place(zone,slot??p.i))}
 
-// what free people do: sit, grab a coffee, chat with someone nearby
-function idle(p,now){
-  if(p.path.length||now<p.next)return;
+/* ---------- behaviour ---------- */
+function plan(p,now){
+  const mind=ctr('mind');
+  if(p.deliver){const msg=p.deliver;p.deliver=null;freeSlot(p);p.carry=DCOL[p.dept];p.task='walk';
+    p.onArrive=()=>{pulses.push({x:p.x,y:p.y,k:0});say(p,msg.length>34?msg.slice(0,33)+'…':msg);p.carry='';p.next=Date.now()+2200};
+    walk(p,'mind',[mind[0]+rnd(-1.1,1.1),mind[1]+1.4]);return}
+  if(p.dept==='QA'){
+    if(p.state==='test'||p.state==='prep'){freeSlot(p);const d=deskSpot(p);if(Math.hypot(p.x-d[0],p.y-d[1])>.1){walk(p,p.room,d);p.task='phone';return}
+      p.task='phone';if(Math.random()<.35)say(p,p.text.length>34?p.text.slice(0,33)+'…':p.text,3000);return}
+    if(p.state==='wait'){freeSlot(p);const c=ctr(p.room);walk(p,p.room,[c[0]+rnd(-.8,.8),c[1]+1.9]);p.task='idle';return}
+    // free, done or not in this run: the lobby
+    if(p.cheer){p.cheer=false;p.jump=now+1000;say(p,'Done! ✓')}
+    if(p.slot&&Math.random()<.6){fun(p);return}
+    freeSlot(p);const open=slots.filter(s=>!s.who),waiting=slots.find(s=>s.act==='pong'&&s.who)&&slots.find(s=>s.act==='pong'&&!s.who);
+    const s=waiting&&Math.random()<.7?waiting:open[Math.floor(Math.random()*open.length)];
+    if(!s){walk(p,'lobby',lobbySpot());p.task='idle';return}
+    s.who=p.id;p.slot=s;p.task='walk';p.onArrive=()=>{p.task=s.act;if(s.face)p.dir=s.face;fun(p)};walk(p,'lobby',s.at);return}
+  if(p.id==='you'){const [x,y]=org('ceo');walk(p,'ceo',[x+2,y+1.8]);p.task=Math.random()<.7?'read':'coffee';return}
+  const home={lead:'lead',pm:'product',dev:'eng'}[p.id],[hx,hy]=org(home);
+  if(p.state==='work'){
+    if(p.id!=='dev'&&(/discuss|plan/i.test(p.text)||(p.id==='pm'&&byId.lead.state==='work'&&/discuss/i.test(byId.lead.text)))){const c=ctr('meet');walk(p,'meet',[c[0]+(p.id==='lead'?-.9:.9),c[1]+(p.id==='lead'?.2:.4)]);p.task='talk';p.dir=p.id==='lead'?1:-1;if(Math.random()<.5)say(p,p.text.slice(0,34));return}
+    if(p.id==='pm'){walk(p,'product',[hx+1.2,hy+.9]);p.task='board';if(Math.random()<.4)say(p,p.text.slice(0,34));return}
+    if(p.id==='dev'){walk(p,'eng',[hx+2.1,hy+1.8]);p.task='code';if(Math.random()<.4)say(p,p.text.slice(0,34));return}
+    walk(p,'lead',[hx+2.1,hy+1.8]);p.task='read';if(Math.random()<.4)say(p,p.text.slice(0,34));return}
+  // idle: mostly at their desk, sometimes a coffee or a chat in the lobby
   const r=Math.random();
-  if(p.id==='lead'||p.id==='dev'){ // they mostly stay in their office
-    if(r<.7){walk(p,'office',place('office',p.id==='lead'?0:1))}else if(r<.85){walk(p,'coffee',place('coffee',p.i))}else walk(p,'lobby',place('lobby',p.i+2));
-    p.next=now+rnd(9000,16000);return}
-  if(r<.45)walk(p,'lobby',place('lobby',Math.floor(rnd(0,8))));
-  else if(r<.75){walk(p,'coffee',place('coffee',Math.floor(rnd(0,4))));p.sayNext='Coffee?'}
-  else{const mate=people.find(q=>q!==p&&q.state==='free'&&!q.path.length&&(q.zone==='lobby'||q.zone==='coffee'));
-    if(mate){walk(p,mate.zone,[mate.x+.7,mate.y+.3,'stand']);p.sayNext=CHAT[Math.floor(rnd(0,CHAT.length))];mate.replyAt=now+rnd(3500,5000)}
-    else walk(p,'lobby',place('lobby',Math.floor(rnd(0,8))))}
-  p.next=now+rnd(8000,15000);
+  if(r<.6){walk(p,home,p.id==='pm'?[hx+1.2,hy+.9]:[hx+2.1,hy+1.8]);p.task=p.id==='dev'?'code':p.id==='pm'?'board':'read'}
+  else if(r<.8){freeSlot(p);const s=slots.find(s=>s.act==='coffee'&&!s.who);if(s){s.who=p.id;p.slot=s;p.task='walk';p.onArrive=()=>{p.task='coffee';say(p,'Coffee break')};walk(p,'lobby',s.at)}}
+  else{walk(p,home,[hx+rnd(1,4),hy+rnd(1.5,4)]);p.task='stretch'}
 }
+function fun(p){const lines={pong:['Point!','Ha, missed','Rematch?','11 to 9'],sofa:['Level 12!','New high score','One more game','lol'],coffee:['Flat white','Coffee break','Ahh'],dance:['Payday dance','Woo!'],stretch:['Stretch time','My back…']}[p.task]||['Break!'];
+  if(Math.random()<.7)say(p,lines[Math.floor(Math.random()*lines.length)])}
 
-function limb(x1,y1,x2,y2,c,w=4){return`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}
-function hair(p){const h=p.hair;switch(p.style){
-  case'long':return`<path d="M-9 -41a9 9 0 0 1 18 0v10h-3v-8h-12v8h-3z" fill="${h}"/>`;
-  case'bun':return`<path d="M-9 -42a9 9 0 0 1 18 0z" fill="${h}"/><circle cy="-52" r="4.5" fill="${h}"/>`;
-  case'bob':return`<path d="M-10 -40a10 10 0 0 1 20 0v5h-4v-4h-12v4h-4z" fill="${h}"/>`;
-  case'curly':return`<circle cx="-5" cy="-47" r="4.5" fill="${h}"/><circle cx="1" cy="-49" r="5" fill="${h}"/><circle cx="6" cy="-46" r="4.5" fill="${h}"/>`;
-  default:return`<path d="M-9 -42a9 9 0 0 1 18 0c-4-3-12-3-18 0z" fill="${h}"/>`}}
+function pose(p,now){
+  const moving=p.path.length>0,ph=now/1000+p.t,sw=moving?Math.sin(ph*9)*6:0;
+  let legs=[[-3+sw,0],[3-sw,0]],a1=[-9-sw*.6,-16],a2=[9+sw*.6,-16],held=null,scr=null,bob=moving?Math.abs(Math.sin(ph*9))*2.5:0,lift=0;
+  const task=moving?'walk':p.task;
+  if(task==='phone'){a2=[10,-25];a1=[-4,-22];held=[6,-33,8,12,'#0b0f1c','#6fd3ff'];scr=[7.5,-31,5,8,Math.sin(ph*6)>.2?'#9be7ff':'#ffffff']}
+  if(task==='sofa'){legs=[[-9,-11],[-5,-11]];lift=-6;a1=[-4,-20];a2=[4,-20];held=[-4,-26,8,6,'#0b0f1c','#c79bff'];scr=[-3,-25,6,4,Math.sin(ph*8)>0?'#ffd166':'#7dffb5']}
+  if(task==='pong'){const s=Math.sin(ph*9);a2=[11+s*3,-24-s*4];held=[10+s*3,-30-s*4,6,6,'#e11d48','#9f1239'];bob=Math.abs(Math.sin(ph*4.5))*2}
+  if(task==='coffee'){a2=[8,-24];held=[6,-29,6,7,'#ffffff','#cbd5e1'];bob=Math.sin(ph*2)*.6}
+  if(task==='dance'){const s=Math.sin(ph*6);a1=[-12,-36+s*4];a2=[12,-36-s*4];legs=[[-5+s*3,0],[5+s*3,0]];bob=Math.abs(s)*4}
+  if(task==='stretch'){const s=(Math.sin(ph*1.6)+1)/2;a1=[-6-s*4,-30-s*16];a2=[6+s*4,-30-s*16];bob=s*1.5}
+  if(task==='code'){const k=Math.sin(ph*14)*1.6;a1=[-5,-21+k];a2=[5,-21-k];bob=Math.sin(ph*2)*.5}
+  if(task==='read'){a1=[-5,-25];a2=[5,-25];held=[-6,-31,12,9,'#f8fafc','#cbd5e1'];bob=Math.sin(ph*1.5)*.4}
+  if(task==='talk'){const s=Math.sin(ph*3);a2=[12,-28+s*3];bob=Math.abs(Math.sin(ph*2.5))*.8}
+  if(task==='board'){a2=[11,-36+Math.sin(ph*3)*3]}
+  if(p.carry){a1=[-6,-24];a2=[6,-24];held=[-7,-30,14,10,p.carry,'#0b1226']}
+  if(now<(p.jump||0)){bob+=Math.abs(Math.sin((p.jump-now)/1000*Math.PI))*12;a1=[-12,-40];a2=[12,-40]}
+  if(reduce){bob=0}
+  return{legs,a1,a2,held,scr,bob:bob-lift}
+}
+const HAIR={long:'M-9 -41a9 9 0 0 1 18 0v10h-3v-8h-12v8h-3z',bun:'M-9 -42a9 9 0 0 1 18 0z M-4 -52a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',bob:'M-10 -40a10 10 0 0 1 20 0v5h-4v-4h-12v4h-4z',curly:'M-9 -44a5 5 0 0 1 8 -4a5 5 0 0 1 9 4z',short:'M-9 -42a9 9 0 0 1 18 0c-4 -3 -12 -3 -18 0z'};
+let selected=null;
 function drawPerson(p,now){
-  const c=iso(p.x,p.y),moving=p.path.length>0,t=now/1000*(reduce?0:1);
-  const pose=moving?'walk':p.pose||'stand',d=p.dir;
-  const sw=pose==='walk'?Math.sin(t*9+p.t)*6:0,bob=pose==='walk'?Math.abs(Math.sin(t*9+p.t))*2.5:Math.sin(t*2+p.t)*.6;
-  const breathe=pose==='sit'?6:0;
-  let g=`<g transform="translate(${c[0].toFixed(1)},${c[1].toFixed(1)})" data-id="${p.id}" style="cursor:pointer"><ellipse rx="11" ry="4.5" fill="#000" opacity=".28"/>`;
-  if(follow===p.id)g+=`<ellipse rx="17" ry="7" fill="none" stroke="#4da3ff" stroke-width="2"/>`;
-  g+=`<g transform="translate(0,${(breathe-bob).toFixed(1)})">`;
-  // legs
-  if(pose==='sit')g+=limb(-4,-14,-4+8*d,-12,p.pants,5)+limb(-4+8*d,-12,-4+8*d,-4,p.pants,4)+limb(4,-14,4+8*d,-12,p.pants,5)+limb(4+8*d,-12,4+8*d,-4,p.pants,4);
-  else g+=limb(-3,-14,-3+sw,0,p.pants,5)+limb(3,-14,3-sw,0,p.pants,5);
-  // body
-  g+=`<rect x="-8" y="-33" width="16" height="21" rx="7" fill="${p.shirt}"/>`;
-  if(p.hoodie)g+=`<path d="M-7 -33q7 6 14 0" stroke="#475569" stroke-width="3" fill="none"/>`;
-  if(p.role&&!p.hoodie)g+=`<path d="M0 -33v10" stroke="#0f172a" stroke-width="2"/>`;
-  // arms
-  const sk=p.skin;
-  if(pose==='phone'){g+=limb(-7,-29,-9,-17,p.shirt,4)+limb(7,-29,10,-22,p.shirt,4)+limb(10,-22,6,-27,sk,3.5)+`<rect x="2" y="-36" width="7" height="11" rx="1.5" fill="#0b0f1c" stroke="#6fd3ff"/>`;
-    if(!reduce&&Math.sin(t*5+p.t)>.6)g+=`<circle cx="5.5" cy="-30" r="1.6" fill="#fff"/>`}
-  else if(pose==='type'){const k=Math.sin(t*14+p.t)*1.5;g+=limb(-7,-29,-4,-20+k,p.shirt,4)+limb(7,-29,4,-20-k,p.shirt,4)}
-  else if(pose==='cheer'){g+=limb(-7,-30,-12,-44,p.shirt,4)+limb(7,-30,12,-44,p.shirt,4)}
-  else if(p.cup){g+=limb(-7,-29,-9,-16,p.shirt,4)+limb(7,-29,9,-22,p.shirt,4)+`<rect x="6" y="-27" width="6" height="7" rx="1.5" fill="#fff"/>`}
-  else g+=limb(-7,-29,-9-sw*.6,-16,p.shirt,4)+limb(7,-29,9+sw*.6,-16,p.shirt,4);
-  // head and face
-  g+=`<circle cy="-41" r="8.5" fill="${sk}"/>`+hair(p);
-  const blink=!reduce&&((t+p.t)%4.2)<.12;
-  g+=blink?`<path d="M${-3+d*2} -41h2M${3+d*2} -41h-2" stroke="#1f2937" stroke-width="1.2"/>`:`<circle cx="${-2.8+d*1.6}" cy="-41" r="1.1" fill="#1f2937"/><circle cx="${2.8+d*1.6}" cy="-41" r="1.1" fill="#1f2937"/>`;
-  g+=`<path d="M${-2+d*1.5} -37.5q2 1.6 4 0" stroke="#7c2d12" stroke-width="1" fill="none"/>`;
-  if(p.glasses)g+=`<circle cx="${-2.8+d*1.6}" cy="-41" r="2.6" fill="none" stroke="#111827" stroke-width="1"/><circle cx="${2.8+d*1.6}" cy="-41" r="2.6" fill="none" stroke="#111827" stroke-width="1"/>`;
-  // badge and bubble
-  const badge=p.state==='done'?['✓','#3ecf8e']:p.state==='failed'?['!','#ff6b6b']:null;
-  if(badge)g+=`<circle cx="12" cy="-55" r="7.5" fill="${badge[1]}"/><text x="12" y="-51.5" text-anchor="middle" font-size="10" font-weight="800" fill="#0b1224">${badge[0]}</text>`;
-  const words=moving&&p.travel&&p.state==='test'?'Off to '+Z[p.zone].name:(now<p.sayUntil?p.say:p.bubble);
-  if(words){const w=Math.min(250,words.length*6.1+22),soft=now<p.sayUntil&&!p.bubble;
-    g+=`<g transform="translate(${(-w/2).toFixed(0)},-88)"><rect width="${w.toFixed(0)}" height="24" rx="12" fill="${soft?'#ffffff':'#0f172b'}" stroke="${p.shirt}"/><text x="${(w/2).toFixed(0)}" y="16" text-anchor="middle" fill="${soft?'#0f172b':'#eef2fb'}" font-size="11" font-weight="700">${esc(words)}</text><path d="M${(w/2-6).toFixed(0)} 24l6 8 6-8z" fill="${soft?'#ffffff':'#0f172b'}"/></g>`}
-  g+=`</g><text y="16" text-anchor="middle" fill="#dbe3f5" font-size="11" font-weight="800">${esc(p.name)}</text></g>`;
+  const c=iso(p.x,p.y),k=pose(p,now),d=p.dir,f=v=>(v*d).toFixed(1),happy=['sofa','pong','dance','coffee'].includes(p.task);
+  const ln=(x1,y1,x2,y2,col,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let g=`<g transform="translate(${c[0].toFixed(1)},${c[1].toFixed(1)}) scale(1.25)" data-id="${p.id}" style="cursor:pointer"><ellipse rx="12" ry="5" fill="#000" opacity=".3"/>`;
+  if(selected===p.id)g+=`<ellipse rx="19" ry="8" fill="none" stroke="#7fc8ff" stroke-width="2"/>`;
+  g+=`<g transform="translate(0,${(-k.bob).toFixed(1)})">`+ln(-3,-14,f(k.legs[0][0]),k.legs[0][1],p.pants,5)+ln(3,-14,f(k.legs[1][0]),k.legs[1][1],p.pants,5)
+    +`<rect x="-8" y="-33" width="16" height="21" rx="7" fill="${p.shirt}"/>`+ln(-7,-29,f(k.a1[0]),k.a1[1].toFixed(1),p.shirt,4)+ln(7,-29,f(k.a2[0]),k.a2[1].toFixed(1),p.shirt,4)
+    +`<circle cx="${f(k.a1[0])}" cy="${k.a1[1].toFixed(1)}" r="2.2" fill="${p.skin}"/><circle cx="${f(k.a2[0])}" cy="${k.a2[1].toFixed(1)}" r="2.2" fill="${p.skin}"/>`;
+  if(k.held)g+=`<rect x="${(d>0?k.held[0]:-k.held[0]-k.held[2]).toFixed(1)}" y="${k.held[1].toFixed(1)}" width="${k.held[2]}" height="${k.held[3]}" rx="2" fill="${k.held[4]}" stroke="${k.held[5]}"/>`;
+  if(k.scr)g+=`<rect x="${(d>0?k.scr[0]:-k.scr[0]-k.scr[2]).toFixed(1)}" y="${k.scr[1]}" width="${k.scr[2]}" height="${k.scr[3]}" rx="1" fill="${k.scr[4]}"/>`;
+  const blink=!reduce&&((now/1000+p.t)%4.2)<.12;
+  g+=`<circle cy="-41" r="8.5" fill="${p.skin}"/><path d="${HAIR[p.style]||HAIR.short}" fill="${p.hair}"/>`
+    +(blink?`<path d="M${-3.8+d*1.6} -41h2M${1.8+d*1.6} -41h2" stroke="#1f2937" stroke-width="1.2"/>`:`<circle cx="${(-2.8+d*1.6).toFixed(1)}" cy="-41" r="1.15" fill="#1f2937"/><circle cx="${(2.8+d*1.6).toFixed(1)}" cy="-41" r="1.15" fill="#1f2937"/>`)
+    +`<path d="${happy?`M${-2.5+d*1.5} -37.5q2.5 2.5 5 0`:`M${-2+d*1.5} -37h4`}" stroke="#7c2d12" stroke-width="1.1" fill="none"/></g></g>`;
   return g;
+}
+function drawOver(p,now){ // names and speech bubbles stay on top of walls
+  const c=iso(p.x,p.y),k=pose(p,now);let g=`<g transform="translate(${c[0].toFixed(1)},${c[1].toFixed(1)}) scale(1.25)">`;
+  if(now<p.sayUntil&&p.say){const w=Math.min(250,p.say.length*7+24);g+=`<g transform="translate(${(-w/2).toFixed(0)},${(-92-k.bob).toFixed(1)})"><rect width="${w.toFixed(0)}" height="26" rx="13" fill="#ffffff"/><text x="${(w/2).toFixed(0)}" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#0b1226">${esc(p.say)}</text><path d="M${(w/2-6).toFixed(0)} 26l6 8 6-8z" fill="#ffffff"/></g>`}
+  g+=`<text y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#dbe3f5">${esc(p.name)}</text></g>`;return g;
 }
 
 /* ---------- camera ---------- */
-let cam='auto',manual=null,dragging=false;
-const WHOLE=[-585,-70,1020,600];
-function aspect(){const r=$('map').getBoundingClientRect();return r.width&&r.height?r.width/r.height:1.7}
-function fit(cx,cy,w,h){const a=aspect();if(w/h<a)w=h*a;else h=w/a;return[cx-w/2,cy-h/2,w,h]}
-function camTarget(){
-  const small=innerWidth<700;
-  if(cam==='manual'&&manual)return manual;
-  if(cam==='whole')return fit(WHOLE[0]+WHOLE[2]/2,WHOLE[1]+WHOLE[3]/2,WHOLE[2],WHOLE[3]);
-  const f=people.find(p=>p.id===follow);
-  if(f){const c=iso(f.x,f.y);return fit(c[0],c[1]-40,small?300:520,small?300:320)}
-  // auto: frame whoever is working; with nobody working, the lobby
-  const busy=people.filter(p=>p.state==='test'||p.state==='prep'||p.state==='busy');
-  const set=busy.length?busy:people.filter(p=>p.zone==='lobby'||p.zone==='coffee');
-  const xs=[],ys=[];for(const p of set.length?set:people){const c=iso(p.x,p.y);xs.push(c[0]);ys.push(c[1]-50)}
-  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-  const w=Math.max(small?320:560,maxx-minx+(small?160:260)),h=Math.max(small?300:340,maxy-miny+(small?170:220));
-  return fit((minx+maxx)/2,(miny+maxy)/2,Math.min(w,1100),Math.min(h,720));
-}
-function setCam(mode){cam=mode;if(mode!=='follow')follow=null;renderChips();renderPanel()}
-const svg=$('map'),ptrs=new Map();let moved=0,pinch0=null;
-svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;svg.setPointerCapture(e.pointerId);
-  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),v:[...view]}}});
-svg.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
-  const r=svg.getBoundingClientRect(),k=view[2]/r.width;
-  if(ptrs.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;
-    dragging=true;manual=[view[0]-dx*k,view[1]-dy*k,view[2],view[3]];cam='manual';follow=null;view=[...manual]}
-  p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];const s=pinch0.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y));
-    const v=pinch0.v,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,w=Math.max(220,Math.min(1400,v[2]*s)),h=w*v[3]/v[2];
-    manual=[cx-w/2,cy-h/2,w,h];cam='manual';follow=null;view=[...manual];dragging=true;moved=99}});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;if(!ptrs.size){if(dragging){dragging=false;renderChips()}}};
-svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
-function zoom(s){const v=view,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,w=Math.max(220,Math.min(1400,v[2]*s)),h=w*v[3]/v[2];manual=[cx-w/2,cy-h/2,w,h];cam='manual';follow=null;renderChips()}
-$('zin').addEventListener('click',()=>zoom(1/1.35));$('zout').addEventListener('click',()=>zoom(1.35));
-function renderChips(){
-  const order=[...people].sort((a,b)=>(b.state==='test'||b.state==='busy')-(a.state==='test'||a.state==='busy'));
-  $('chips').innerHTML=`<button class="chip plain${cam==='auto'&&!follow?' on':''}" data-cam="auto">Auto</button><button class="chip plain${cam==='whole'?' on':''}" data-cam="whole">Whole office</button>`
-    +order.map(p=>`<button class="chip${follow===p.id?' on':''}" data-id="${p.id}"><i style="background:${p.shirt}">${esc(p.name[0])}</i>${esc(p.name)}</button>`).join('');
-}
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cam)setCam(b.dataset.cam);else{follow=b.dataset.id;cam='follow';renderChips();renderPanel()}});
-
-let last=performance.now();
-function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+// Desktop: the whole office. Phone: zoomed in on the middle, so people are big enough to read.
+function homeView(){const r=$('map').getBoundingClientRect(),a=r.width&&r.height?r.height/r.width:.7;
+  if(innerWidth<700){const w=470,h=w*a;return[-w/2,120-h/2,w,h]}
+  const W=860,H=600;return a>H/W?[-W/2,-160+H/2-W*a/2,W,W*a]:[-H/a/2,-160,H/a,H]}
+/* ---------- frame ---------- */
+let last=performance.now(),view=[-430,-160,860,600],manual=null;
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;const now=Date.now();
   for(const p of people){
-    if(p.state==='free'||(p.role&&p.state==='idle'))idle(p,now);
-    else if(p.state==='test'&&!p.path.length&&now>p.next){ // small moves inside the room while testing
-      const o=origin(p.zone);p.path=[[o[0]+rnd(.9,3.3),o[1]+rnd(1.2,3.4),'phone']];p.endPose='phone';p.next=now+rnd(6000,11000)}
-    if(p.replyAt&&now>p.replyAt){p.say=['Ha, yes','Sure!','Same here','Let\'s go','Agreed'][Math.floor(rnd(0,5))];p.sayUntil=now+3500;p.replyAt=0}
-    if(p.path.length){const tg=p.path[0],d=Math.hypot(tg[0]-p.x,tg[1]-p.y),sp=(reduce?30:2.6)*dt;
-      const dx=(tg[0]-p.x)-(tg[1]-p.y);if(Math.abs(dx)>.01)p.dir=dx>0?1:-1;
-      if(d<=sp){p.x=tg[0];p.y=tg[1];p.path.shift();
-        if(!p.path.length){p.pose=p.endPose||'stand';p.cup=p.zone==='coffee';if(p.travel){p.travel=false;renderPanel()}
-          if(p.sayNext){p.say=p.sayNext;p.sayUntil=now+4000;p.sayNext=''}
-          if(p.state==='done'&&p.justDone){p.pose='cheer';p.justDone=false;setTimeout(()=>{if(p.pose==='cheer')p.pose='stand'},2500)}}}
-      else{p.x+=(tg[0]-p.x)/d*sp;p.y+=(tg[1]-p.y)/d*sp}}
+    if(!p.path.length&&now>p.next){plan(p,now);p.next=now+rnd(3500,7500)}
+    if(p.path.length){const g=p.path[0],dd=Math.hypot(g[0]-p.x,g[1]-p.y),sp=(reduce?40:3)*dt;const dx=(g[0]-p.x)-(g[1]-p.y);if(Math.abs(dx)>.01)p.dir=dx>0?1:-1;
+      if(dd<=sp){p.x=g[0];p.y=g[1];p.path.shift();if(!p.path.length&&p.onArrive){const f=p.onArrive;p.onArrive=null;f()}}else{p.x+=(g[0]-p.x)/dd*sp;p.y+=(g[1]-p.y)/dd*sp}}
   }
-  view=view.map((v,k)=>v+(camTarget()[k]-v)*(reduce||dragging?1:.08));
-  $('map').setAttribute('viewBox',view.map(v=>v.toFixed(1)).join(' '));
-  drawRooms(now);
-  $('ppl').innerHTML=[...people].sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(p=>drawPerson(p,now)).join('');
+  // the scene: walls, furniture and people together, back to front
+  const items=staticBoxes.map(b=>[b.depth,b.svg]);
+  for(const p of people)items.push([p.x+p.y+.3,drawPerson(p,now)]);
+  // a ping-pong ball between two players
+  const pa=slots[0].who&&byId[slots[0].who],pb=slots[1].who&&byId[slots[1].who];
+  if(pa&&pb&&!pa.path.length&&!pb.path.length&&pa.task==='pong'&&pb.task==='pong'){const u=(Math.sin(now/380)+1)/2,x=pa.x+(pb.x-pa.x)*u,y=pa.y+(pb.y-pa.y)*u,z=.75+Math.abs(Math.sin(u*Math.PI))*.9,b=iso(x,y,z),s=iso(x,y,.45);
+    items.push([x+y+5,`<ellipse cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" rx="4" ry="2" fill="#000" opacity=".25"/><circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="3.5" fill="#fff7d6"/>`])}
+  items.sort((a,b)=>a[0]-b[0]);
+  $('scene').innerHTML=items.map(i=>i[1]).join('');
+  $('over').innerHTML=people.map(p=>drawOver(p,now)).join('')+pulses.map(q=>{const a=iso(q.x,q.y),m=iso(...ctr('mind'));q.k+=.05;return`<circle cx="${(a[0]+(m[0]-a[0])*q.k).toFixed(1)}" cy="${(a[1]-40+(m[1]-78-a[1]+40)*q.k).toFixed(1)}" r="5" fill="#d6ccff" opacity="${(1-q.k*.4).toFixed(2)}"/>`}).join('');
+  pulses=pulses.filter(q=>q.k<1);
+  drawMind(now);drawLabels();
+  const tv=manual||homeView();view=view.map((v,i)=>v+(tv[i]-v)*(reduce?1:.15));$('map').setAttribute('viewBox',view.map(v=>v.toFixed(1)).join(' '));
   requestAnimationFrame(frame);
 }
-
-/* ---------- live data ---------- */
-const splitLine=s=>{const m=String(s||'').match(/^\s*([a-z]+)\s*[|\/]\s*(.*)$/i);return m?[m[1],m[2].trim()]:['',String(s||'').trim()]};
-let rateReset=0,env={},sha=null,runId=null,checks=[],jobs=[],lines={},notes={waiting:[],history:[]},rateLeft=null,tick=0,nextPoll=0;
-const etags={},cache={};
-async function gh(path){
-  const h={Accept:'application/vnd.github+json'};if(etags[path])h['If-None-Match']=etags[path];
-  const r=await fetch(API+path,{headers:h});
-  const left=r.headers.get('x-ratelimit-remaining');if(left!==null)rateLeft=+left;const rs=r.headers.get('x-ratelimit-reset');if(rs)rateReset=+rs;
-  if(r.status===304)return cache[path];
-  if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{reset:+r.headers.get('x-ratelimit-reset')});
-  etags[path]=r.headers.get('etag');return cache[path]=await r.json();
+function drawMind(now){const m=iso(...ctr('mind')),spin=(now/40)%360;
+  $('mind').innerHTML=`<g transform="translate(${m[0]},${m[1]})"><ellipse rx="70" ry="35" fill="#1c1748" stroke="#8b7cff" stroke-opacity=".7" stroke-width="2"/><g transform="rotate(${reduce?0:spin.toFixed(1)})"><ellipse rx="54" ry="27" fill="none" stroke="#cbbfff" stroke-opacity=".5" stroke-dasharray="4 7"/></g><rect x="-5" y="-130" width="10" height="130" fill="url(#beam)"/><circle cy="-78" r="${(40+Math.sin(now/500)*6).toFixed(1)}" fill="url(#mg)"/><circle cy="-78" r="16" fill="#efe9ff"/><text y="6" text-anchor="middle" font-weight="800" font-size="12" fill="#fff">ONE MIND</text><text y="20" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#cbbfff">${mem} memories</text></g>`;
+  $('spokes').innerHTML=R.filter(r=>r.id!=='mind').map(r=>{const c=iso(...ctr(r.id)),busy=people.some(p=>!p.path.length&&cellOf(p.x)===r.gx&&cellOf(p.y)===r.gy&&(p.state==='test'||p.state==='work'));return`<line x1="${m[0]}" y1="${m[1]}" x2="${c[0]}" y2="${c[1]}" stroke="#8b7cff" stroke-opacity="${busy?.6:.15}" stroke-dasharray="3 6"/>`}).join('');
 }
-const nameOf=n=>{const m=(n||'').match(/^(android|ios) \((\w+)/);return m?{os:m[1],id:m[2]}:null};
-const mins=(a,b)=>Math.max(0,Math.round(((b?new Date(b):new Date())-new Date(a))/60000));
-function stageText(j){const s=(j.step||'').toLowerCase();
-  if(j.status!=='in_progress')return'Waiting for a phone';if(/simulator|emulator/.test(s))return'Starting my phone';if(/agent/.test(s))return'Testing';
-  if(/encrypt|upload|restore|complete|post run/.test(s))return'Sealing my report';return'Getting ready'}
-
-// Newest line per person; testers only from this run, lead and developer from the last 3 hours
-function setLines(posts){
-  const runStart=jobs.map(j=>j.started).filter(Boolean).sort()[0];
-  const since=runStart?new Date(runStart).getTime()/1000-120:Date.now()/1000-6*3600;
-  lines={};
-  for(const p of posts.sort((a,b)=>b.ts-a.ts)){if(lines[p.id])continue;
-    if((p.id==='lead'||p.id==='dev')?(p.ts<Date.now()/1000-3*3600):(p.ts<since))continue;lines[p.id]={ts:p.ts,line:String(p.line).trim()}}
+let labelTick=0;
+function drawLabels(){if(labelTick++%10)return;
+  $('labels').innerHTML=R.map(r=>{const [x,y]=org(r.id),Lp=iso(x,y,2.2),here=people.filter(p=>!p.path.length&&cellOf(p.x)===r.gx&&cellOf(p.y)===r.gy),busy=here.some(p=>p.state==='test'||p.state==='work');
+    const w=Math.max(118,r.name.length*7.6+50),sub=r.id==='mind'?'shared memory':r.id==='lobby'?(here.length?here.length+' on a break':'quiet'):busy?'busy · '+here.length+' here':here.length?here.length+' here':'quiet';
+    return`<g transform="translate(${(Lp[0]-w/2).toFixed(0)},${(Lp[1]-34).toFixed(0)})"><rect width="${w.toFixed(0)}" height="40" rx="10" fill="#0d1530" fill-opacity=".92" stroke="${busy?r.color:'#2a3757'}"/><rect x="8" y="10" width="20" height="20" rx="6" fill="${r.color}"/><text x="36" y="18" font-size="13" font-weight="800" fill="#fff">${esc(r.name)}</text><text x="36" y="33" font-size="11" fill="${busy?r.color:'#93a0c4'}">${sub}</text></g>`}).join('');
 }
 
-/* Fast path: while a run or the lead is working, the workflows publish everything above as one
-   file on the live-state branch every few seconds. Raw files have no 60-an-hour API limit. */
-const STATE='https://raw.githubusercontent.com/'+REPO+'/live-state/state.json';
-let liveMode=false,haveState=false,stateTs=0,lastState=0;
-async function pollState(){
-  lastState=Date.now();
-  try{
-    const r=await fetch(STATE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
-    const s=await r.json();
-    if(!s.ts)throw 0;
-    // An old file is still the last thing that happened: show it, and use no API at all.
-    // A run or the lead starting makes it fresh again within seconds.
-    haveState=true;const fresh=Date.now()/1000-s.ts<=150;
-    if(s.ts!==stateTs){stateTs=s.ts;
-      env=s.env||env;runId=String(s.run?.id||'')||runId;jobs=s.jobs||[];
-      checks=[{name:'run',status:s.run?.status==='completed'?'completed':'in_progress'}];
-      setLines(Object.entries(s.lines||{}).map(([id,v])=>({id,ts:v.ts,line:v.line})));
-      apply();
-    }
-    liveMode=fresh;
-    const active=fresh&&(jobs.some(j=>j.status!=='completed')||Object.values(lines).some(l=>Date.now()/1000-l.ts<10*60));
-    $('dot').className='dot'+(active?' on':'');
-    const ago=Math.max(0,Math.round(Date.now()/1000-s.ts));
-    $('liveText').textContent=active?'Live · updated '+(ago<10?'just now':ago+'s ago'):'Idle · last activity '+(ago<5400?Math.max(1,Math.round(ago/60))+' min ago':Math.round(ago/3600)+' h ago');
-    $('mdot').className=$('dot').className;
-  }catch{if(liveMode){liveMode=false;nextPoll=0}} // no file yet, or it can't be read: the API takes over
-}
-
-async function poll(){
-  tick++;
-  try{
-    const busy=jobs.some(j=>j.status!=='completed');
-    if(!sha||!busy||tick%10===1){
-      try{env=Object.fromEntries((await (await fetch(RAW+'?t='+Date.now())).text()).split('\n').map(l=>l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map(m=>[m[1],m[2].replace(/^"|"$/g,'')]))}catch{}
-      const c=await gh('/commits?path=stashroo-run.env&per_page=1');
-      if(c?.[0]?.sha!==sha){sha=c?.[0]?.sha;runId=null;jobs=[]}
-    }
-    if(!runId||tick%10===1){
-      checks=(await gh(`/commits/${sha}/check-runs?per_page=100`))?.check_runs||[];
-      runId=checks.find(c=>/^(android|ios) \(|^build-/.test(c.name))?.details_url?.match(/runs\/(\d+)/)?.[1]||null;
-    }
-    if(runId&&(tick%4===1||!jobs.length)){
-      const j=await gh(`/actions/runs/${runId}/jobs?per_page=50`);
-      jobs=(j?.jobs||[]).map(x=>({name:x.name,status:x.status,conclusion:x.conclusion,started:x.started_at,done:x.completed_at,step:(x.steps||[]).find(s=>s.status==='in_progress')?.name||''}));
-    }
-    const lc=await gh('/commits?sha=live&per_page=60');
-    const posts=[];
-    for(const c of lc||[]){const m=(c.commit?.message||'').match(/^(\w+)\|(\d+)\|(.*)$/s);if(m)posts.push({id:m[1],ts:+m[2],line:m[3]})}
-    setLines(posts);
-    const active=jobs.some(j=>j.status!=='completed')||checks.some(c=>c.name==='run'&&c.status!=='completed');
-    $('dot').className='dot'+(active?' on':'');
-    $('liveText').textContent=(active?'Live':'Idle')+' · updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-    const spread=rateLeft!==null&&rateReset?((rateReset-Date.now()/1000)*1000/Math.max(1,rateLeft-3))*1.6:30000;
-    nextPoll=Date.now()+Math.min(600000,Math.max(active?30000:120000,spread));
-  }catch(e){
-    $('dot').className='dot';
-    const wait=e.reset?Math.max(60,e.reset-Date.now()/1000):120;
-    $('liveText').textContent=rateLeft===0?`GitHub's hourly limit reached: back in ${Math.ceil(wait/60)} min`:"Can't reach GitHub right now. Trying again soon.";
-    nextPoll=Date.now()+wait*1000;
-  }
-  apply();
-}
-
-function setState(p,st,bubble){if(p.state!==st){if(st==='done')p.justDone=true;p.state=st;p.next=0;p.reassign=true}p.bubble=bubble||''}
-function apply(){
-  const inRun=new Map();for(const j of jobs){const n=nameOf(j.name);if(n&&j.conclusion!=='skipped')inRun.set(n.id,j)}
-  for(const p of people){
-    if(p.role){ // lead and developer: busy while their last line is recent and not a "done" line
-      const l=lines[p.id];const fresh=l&&Date.now()/1000-l.ts<40*60&&!/decisions written|finished|done/i.test(l.line);
-      if(fresh){const text=splitLine(l.line)[1];setState(p,'busy',text);p.text=text;p.ts=l.ts;
-        if(p.id==='lead')goTo(p,'report',2);else goTo(p,'office',1)}
-      else{setState(p,'idle',l?splitLine(l.line)[1]:'');p.text=p.bubble;p.ts=l?.ts||0}
-      continue}
-    const j=inRun.get(p.id),l=lines[p.id];
-    if(!j){setState(p,'free','');p.text='';p.step=0;p.ts=0;continue}
-    if(j.status==='completed'){setState(p,j.conclusion==='success'?'done':'failed',j.conclusion==='success'?'Done! Report sealed':'Stopped early');p.text=p.bubble;
-      if(p.zone!=='lobby'||p.reassign)goTo(p,'lobby',p.i);continue}
-    if(l&&j.status==='in_progress'&&/agent/i.test(j.step||'')){
-      const [area,text]=splitLine(l.line);const zone=zoneOf(area)||'report';const st=text.match(/step\s*(\d)/i);
-      setState(p,'test','');p.text=text.replace(/^step\s*\d\s*[·:-]\s*/i,'');p.bubble=p.text;p.step=st?+st[1]:p.step;p.ts=l.ts;
-      if(p.zone!==zone||p.slotZone!==zone){p.slotZone=zone;walk(p,zone,place(zone,p.i))}
-    }else{setState(p,'prep',stageText(j));p.text=p.bubble;if(p.zone!=='report'||p.reassign)goTo(p,'report',p.i)}
-  }
-  renderPanel();
-}
+/* ---------- side panel ---------- */
 function renderPanel(){
-  const now=Date.now()/1000;
-  const ago=ts=>ts?(s=>s<10?'just now':s<90?s+'s ago':s<5400?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago')(Math.round(now-ts)):'';
-  const row=(p,chip,chipColor,text,foot,pct)=>`<button class="row${follow===p.id?' sel':''}" data-id="${p.id}" aria-label="Follow ${esc(p.name)} on the map"><div class="rTop"><span class="av" style="background:${p.shirt}">${esc(p.name[0])}</span><span class="rName"><b>${esc(p.name)}</b><span class="small">${esc(p.device)}</span></span><span class="zone" style="background:${chipColor}">${esc(chip)}</span></div>${text?`<div class="rText">${esc(text)}</div>`:''}${foot!==null?`<div class="rFoot"><div class="bar"><i style="width:${pct}%;background:${p.shirt}"></i></div><span>${foot}</span></div>`:''}</button>`;
-  const testing=people.filter(p=>!p.role&&p.state!=='free');
-  $('rows').innerHTML=testing.map(p=>{
-    const chip=p.state==='done'?'Done':p.state==='failed'?'Stopped':p.travel?'Walking':p.state==='test'?Z[p.zone].name:'Getting ready';
-    const col=p.state==='done'?'#3ecf8e':p.state==='failed'?'#ff6b6b':p.travel||p.state!=='test'?'#9aa8c7':Z[p.zone].color;
-    const pct=p.state==='done'?100:Math.round(p.step/7*100);
-    return row(p,chip,col,p.text||p.bubble,(p.step?'Step '+p.step+' of 7':'Not started')+(p.ts?' · '+ago(p.ts):''),pct)}).join('')||'<div class="off">Nobody is testing right now. Everyone is in the lobby.</div>';
-  const free=people.filter(p=>!p.role&&p.state==='free').map(p=>p.name);
-  $('offList').textContent=free.length?'In the lobby: '+free.join(', '):'';
-  const lastLead=notes.history.find(h=>/^Lead/.test(h.title||''));
-  $('leadRows').innerHTML=['lead','dev'].map(id=>{const p=byId[id];
-    const busy=p.state==='busy';
-    const text=busy?p.text:id==='lead'?(lastLead?`Last: ${lastLead.title} (${lastLead.when})`:'Reviews every run when it finishes'):(p.text||'Fixes the "fix now" items and opens a PR');
-    return row(p,busy?'Working':'Free',busy?'#4da3ff':'#9aa8c7',text,p.ts?ago(p.ts):null,0)}).join('');
-  $('leadRows').insertAdjacentHTML('beforeend',`<div class="off">Every decision is in your private Stashroo repo: <a href="https://github.com/kuldeepsuhag/Stashroo/issues?q=is%3Aopen+label%3A%22tester+finding%22" style="color:#9fd0ff">issues by decision</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/blob/main/docs/TESTING.md#lead-decisions" style="color:#9fd0ff">the lead's log</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/pulls" style="color:#9fd0ff">fix PRs</a>. Only you can open them.</div>`);
-  // run card
-  const builds=jobs.filter(j=>/^build-/.test(j.name)&&j.conclusion!=='skipped');
-  const testers=jobs.filter(j=>nameOf(j.name)&&j.conclusion!=='skipped');
-  const coord=checks.find(c=>c.name==='run');
-  const bDone=builds.length>0&&builds.every(b=>b.status==='completed'),tDone=testers.length>0&&testers.every(t=>t.status==='completed');
-  const all=bDone&&tDone&&(!coord||coord.status==='completed');
-  const cur=!jobs.length?0:!bDone?1:!tDone?2:all?4:3;
-  ['s1','s2','s3'].forEach((id,i)=>$(id).className=cur>i+1?'done':cur===i+1?'cur':'');
-  $('runTitle').textContent=env.RUN_NOTE||'Latest test run';
-  $('runMeta').textContent=[env.REF&&'Branch '+env.REF,env.MODEL&&cap(env.MODEL)].filter(Boolean).join(' · ');
-  const tp=testing.filter(p=>p.state!=='free');
-  const steps=tp.length?tp.reduce((a,p)=>a+(p.state==='done'?7:p.step),0)/(tp.length*7):0;
-  const BUILD=builds.some(b=>b.name==='build-ios')?25:10;
-  const start=jobs.map(j=>j.started).filter(Boolean).sort()[0];
-  const frac=all?1:!jobs.length?0:!bDone?Math.min(.25,(start?mins(start):0)/BUILD*.25):.25+.72*steps;
-  $('runBar').style.width=Math.round(frac*100)+'%';
-  $('eta').textContent=!jobs.length?'–':all?'Done':'~'+Math.max(1,Math.round((1-frac)*(BUILD+30)))+' min';
-  $('etaSub').textContent=!jobs.length?'no run yet':all?'':'left (estimate)';
-  $('todo').innerHTML=notes.waiting.map(w=>`<div><b>!</b><span>${esc(w.title)}</span></div>`).join('')||'<div><span>Nothing right now.</span></div>';
-  $('hist').innerHTML=notes.history.map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span></span><em>${esc(h.score??'')}</em></div>`).join('');
-  $('mTitle').textContent=env.RUN_NOTE||'Stashroo test office';$('mEta').textContent=$('eta').textContent==='–'?'':$('eta').textContent;$('mdot').className=$('dot').className;
-  const f=people.find(p=>p.id===follow);
-  $('followLine').textContent=f?`Following ${f.name} · ${f.device}`:`Whole office · ${tp.length} testing, ${free.length} in the lobby`;
+  const order={test:0,prep:1,work:1,wait:2,done:3,idle:4,free:5};
+  $('rows').innerHTML=[...people].sort((a,b)=>(order[a.state]??6)-(order[b.state]??6)).map(p=>{const col=p.state==='test'||p.state==='work'?DCOL[p.dept]:p.state==='done'?'#7dffb5':'#5b6782';
+    const chip=p.state==='test'?'Testing':p.state==='prep'?'Getting ready':p.state==='work'?'Working':p.state==='wait'?'Waiting':p.state==='done'?'Done':p.dept==='QA'?'On a break':'Free';
+    return`<button class="row" data-id="${p.id}"><span class="av" style="background:${p.shirt}">${esc(p.name[0])}</span><span><b>${esc(p.name)} <span style="font-weight:500;color:#93a0c4">· ${esc(p.dept)}</span></b><span>${esc(p.text||'')}</span></span><span class="chip" style="background:${col}">${chip}</span></button>`}).join('');
+  $('inbox').innerHTML=notes.waiting.map(w=>`<div><b style="color:${w.tag==='Dev'?'#7dffb5':w.tag==='Decision'?'#ffcf5c':'#5ce1ff'}">${esc(w.tag)}</b> · ${esc(w.title)}</div>`).join('')||'<div>Nothing right now.</div>';
+  $('hist').innerHTML=notes.history.slice(0,6).map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span></span><em>${esc(h.score??'')}</em></div>`).join('');
+  const sc=notes.history.find(h=>h.score!=null);$('score').textContent=sc?'Last score '+sc.score:'';
+  focus();
 }
-
-/* ---------- controls ---------- */
-const pick=id=>{follow=id;cam=id?'follow':'auto';renderChips();renderPanel()};
-$('ppl').addEventListener('click',e=>{if(moved>=6)return;const g=e.target.closest('[data-id]');if(g)pick(g.dataset.id)});
+function focus(){const p=selected&&byId[selected];if(!p)return;const now=Date.now();
+  const doing={phone:'Testing on the phone',sofa:'On a break: gaming on the sofa',pong:'On a break: ping-pong',coffee:'Having a coffee',dance:'On a break: dancing',stretch:'Stretching',code:'Coding',read:'Reading',talk:'In the meeting',board:'At the whiteboard',walk:'Walking'}[p.path.length?'walk':p.task]||'Around the office';
+  $('fAv').style.background=p.shirt;$('fAv').textContent=p.name[0];$('fName').innerHTML=esc(p.name)+' <span style="font-weight:500;color:#93a0c4;font-size:13px">· '+esc(p.dept)+'</span>';
+  $('fNow').textContent=doing+(p.text?' · '+p.text:'')}
+const pick=id=>{selected=id;renderPanel();const p=byId[id];if(p){const c=iso(p.x,p.y),a=$('map').getBoundingClientRect(),w=innerWidth<700?360:520,h=w*(a.height/a.width||.62);manual=[c[0]-w/2,c[1]-h/2-30,w,h]}};
+$('scene').addEventListener('click',e=>{if(moved>=6)return;const g=e.target.closest('[data-id]');if(g)pick(g.dataset.id)});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
-$('leadRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
-// Live file every 4s while it is fresh (and every 30s otherwise, to notice a run starting);
-// the API only when there is no live file. Tab in the background: slow down.
-let stateBusy=false,beat=0;
-setInterval(async()=>{
-  const gap=document.hidden?60000:liveMode?4000:30000;
-  if(!stateBusy&&Date.now()-lastState>=gap){stateBusy=true;await pollState();stateBusy=false}
-  if(!liveMode&&!haveState&&Date.now()>=nextPoll){nextPoll=Date.now()+60000;poll()}
-  else if(++beat%5===0)renderPanel(); // the "s ago" times; rows are rebuilt, so not every second
-},1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastState=0});
 
-drawFloor();drawStaticProps();renderChips();requestAnimationFrame(frame);
-fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n}).catch(()=>{}).finally(async()=>{stateBusy=true;await pollState();stateBusy=false;if(!haveState)poll()});
+/* ---------- pan and zoom ---------- */
+const svg=$('map'),ptrs=new Map();let moved=0,pinch0=null;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;svg.setPointerCapture(e.pointerId);if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),v:[...view]}}});
+svg.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const r=svg.getBoundingClientRect(),k=view[2]/r.width;
+  if(ptrs.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>=6){manual=[view[0]-dx*k,view[1]-dy*k,view[2],view[3]];view=[...manual]}}
+  p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()],s=pinch0.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),v=pinch0.v,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,w=Math.max(220,Math.min(1200,v[2]*s)),h=w*v[3]/v[2];manual=[cx-w/2,cy-h/2,w,h];view=[...manual];moved=99}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
+function zoom(s){const v=view,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,w=Math.max(220,Math.min(1200,v[2]*s)),h=w*v[3]/v[2];manual=[cx-w/2,cy-h/2,w,h]}
+$('zin').addEventListener('click',()=>zoom(1/1.3));$('zout').addEventListener('click',()=>zoom(1.3));$('zfit').addEventListener('click',()=>{const r=$('map').getBoundingClientRect(),a=r.height/r.width,W=860,H=600;manual=a>H/W?[-W/2,-160+H/2-W*a/2,W,W*a]:[-H/a/2,-160,H/a,H]});
+
+drawFloor();renderFeed();requestAnimationFrame(frame);
+fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n;renderPanel()}).catch(()=>{});
+pollState();setInterval(pollState,5000);setInterval(()=>{fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n;renderPanel()}).catch(()=>{})},120000);
+setInterval(focus,1500);
 }
 </script>
-<style>.steam{animation:steam 2.4s ease-in-out infinite}@keyframes steam{0%{transform:translateY(4px);opacity:.2}50%{opacity:1}100%{transform:translateY(-6px);opacity:0}}@media(prefers-reduced-motion:reduce){.steam{animation:none}}</style>
 </body>
 </html>
