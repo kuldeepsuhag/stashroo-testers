@@ -42,6 +42,16 @@ Under 80 characters; only step and screen names and the brief's own test values.
 findings, bugs or anything you read in the app there: those go in your report only.
 Before you write the final report: `report | Step 7 · Writing the report`.
 
+<!-- lead:focus -->
+Focus this round (set by the lead): spend extra actions on these, as your persona:
+- On a small phone with large text, split a A$60 dinner with a friend who owes A$30, save it, then reopen it and change the amount
+- On a phone with the largest text, start an expense, press Back, and see whether you can get back to what you typed
+- Save a backup, then cancel at the share screen, and check what Settings says; then save one properly and check again
+- From a fresh install, set up the app with a fortnightly pay and a payday in the last week, with the keyboard open, until you reach Home
+- At large text, scroll to the bottom of Welcome, Goals, Add bill, Add fund and the Payday plan and check you can read and tap the last item
+- Check safe-to-spend by hand after adding expenses, then close and reopen the app and confirm everything is still there
+<!-- /lead:focus -->
+
 Also look at: empty states before you add things, long names and odd amounts
 (0, 0.01, 1,000,000, letters), and anything cut off, overlapping or unreadable at
 your text size.
