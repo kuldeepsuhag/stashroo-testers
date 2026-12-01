@@ -1,1 +1,1 @@
-malik|1796162099|add / Step 3  Logging an expense today
+malik|1796162206|activity / Step 3  Changing an expense amount
