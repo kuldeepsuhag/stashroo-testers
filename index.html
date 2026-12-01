@@ -353,6 +353,40 @@ function stageText(j){const s=(j.step||'').toLowerCase();
   if(j.status!=='in_progress')return'Waiting for a phone';if(/simulator|emulator/.test(s))return'Starting my phone';if(/agent/.test(s))return'Testing';
   if(/encrypt|upload|restore|complete|post run/.test(s))return'Sealing my report';return'Getting ready'}
 
+// Newest line per person; testers only from this run, lead and developer from the last 3 hours
+function setLines(posts){
+  const runStart=jobs.map(j=>j.started).filter(Boolean).sort()[0];
+  const since=runStart?new Date(runStart).getTime()/1000-120:Date.now()/1000-6*3600;
+  lines={};
+  for(const p of posts.sort((a,b)=>b.ts-a.ts)){if(lines[p.id])continue;
+    if((p.id==='lead'||p.id==='dev')?(p.ts<Date.now()/1000-3*3600):(p.ts<since))continue;lines[p.id]={ts:p.ts,line:String(p.line).trim()}}
+}
+
+/* Fast path: while a run or the lead is working, the workflows publish everything above as one
+   file on the live-state branch every few seconds. Raw files have no 60-an-hour API limit. */
+const STATE='https://raw.githubusercontent.com/'+REPO+'/live-state/state.json';
+let liveMode=false,stateTs=0,lastState=0;
+async function pollState(){
+  lastState=Date.now();
+  try{
+    const r=await fetch(STATE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+    const s=await r.json();
+    if(!s.ts||Date.now()/1000-s.ts>150)throw 0; // nobody is publishing: use the API instead
+    if(s.ts!==stateTs){stateTs=s.ts;
+      env=s.env||env;runId=String(s.run?.id||'')||runId;jobs=s.jobs||[];
+      checks=[{name:'run',status:s.run?.status==='completed'?'completed':'in_progress'}];
+      setLines(Object.entries(s.lines||{}).map(([id,v])=>({id,ts:v.ts,line:v.line})));
+      apply();
+    }
+    liveMode=true;
+    const active=jobs.some(j=>j.status!=='completed')||Object.values(lines).some(l=>Date.now()/1000-l.ts<10*60);
+    $('dot').className='dot'+(active?' on':'');
+    const ago=Math.max(0,Math.round(Date.now()/1000-s.ts));
+    $('liveText').textContent=(active?'Live':'Idle')+' · updated '+(ago<10?'just now':ago+'s ago');
+    $('mdot').className=$('dot').className;
+  }catch{if(liveMode){liveMode=false;nextPoll=0}}
+}
+
 async function poll(){
   tick++;
   try{
@@ -371,11 +405,9 @@ async function poll(){
       jobs=(j?.jobs||[]).map(x=>({name:x.name,status:x.status,conclusion:x.conclusion,started:x.started_at,done:x.completed_at,step:(x.steps||[]).find(s=>s.status==='in_progress')?.name||''}));
     }
     const lc=await gh('/commits?sha=live&per_page=60');
-    const runStart=jobs.map(j=>j.started).filter(Boolean).sort()[0];
-    const since=runStart?new Date(runStart).getTime()/1000-120:Date.now()/1000-6*3600;
-    lines={};
-    for(const c of lc||[]){const m=(c.commit?.message||'').match(/^(\w+)\|(\d+)\|(.*)$/s);if(!m)continue;const [,id,ts,line]=m;
-      if(lines[id])continue;if((id==='lead'||id==='dev')?(+ts<Date.now()/1000-3*3600):(+ts<since))continue;lines[id]={ts:+ts,line:line.trim()}}
+    const posts=[];
+    for(const c of lc||[]){const m=(c.commit?.message||'').match(/^(\w+)\|(\d+)\|(.*)$/s);if(m)posts.push({id:m[1],ts:+m[2],line:m[3]})}
+    setLines(posts);
     const active=jobs.some(j=>j.status!=='completed')||checks.some(c=>c.name==='run'&&c.status!=='completed');
     $('dot').className='dot'+(active?' on':'');
     $('liveText').textContent=(active?'Live':'Idle')+' · updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
@@ -460,10 +492,19 @@ const pick=id=>{follow=id;cam=id?'follow':'auto';renderChips();renderPanel()};
 $('ppl').addEventListener('click',e=>{if(moved>=6)return;const g=e.target.closest('[data-id]');if(g)pick(g.dataset.id)});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
 $('leadRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
-setInterval(()=>{if(Date.now()>=nextPoll){nextPoll=Date.now()+60000;poll()}else renderPanel()},5000);
+// Live file every 4s while it is fresh (and every 30s otherwise, to notice a run starting);
+// the API only when there is no live file. Tab in the background: slow down.
+let stateBusy=false,beat=0;
+setInterval(async()=>{
+  const gap=document.hidden?60000:liveMode?4000:30000;
+  if(!stateBusy&&Date.now()-lastState>=gap){stateBusy=true;await pollState();stateBusy=false}
+  if(!liveMode&&Date.now()>=nextPoll){nextPoll=Date.now()+60000;poll()}
+  else if(++beat%5===0)renderPanel(); // the "s ago" times; rows are rebuilt, so not every second
+},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastState=0});
 
 drawFloor();drawStaticProps();renderChips();requestAnimationFrame(frame);
-fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n}).catch(()=>{}).finally(()=>poll());
+fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n}).catch(()=>{}).finally(async()=>{stateBusy=true;await pollState();stateBusy=false;if(!liveMode)poll()});
 }
 </script>
 <style>.steam{animation:steam 2.4s ease-in-out infinite}@keyframes steam{0%{transform:translateY(4px);opacity:.2}50%{opacity:1}100%{transform:translateY(-6px);opacity:0}}@media(prefers-reduced-motion:reduce){.steam{animation:none}}</style>
