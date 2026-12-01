@@ -76,7 +76,7 @@ h2{margin:0;font-size:17px}
     <div class="card inbox" style="border-color:#ff9f6b"><h2>Your office: waiting for you</h2><div id="inbox"></div>
       <div class="small">Details stay private: <a href="https://github.com/kuldeepsuhag/Stashroo/pulls">fix PRs</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/issues?q=is%3Aopen+label%3A%22tester+finding%22">issues by decision</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/blob/main/docs/TESTING.md#lead-decisions">the lead's log</a></div></div>
     <div class="card feed" style="border-color:#2c2a66"><div style="display:flex;justify-content:space-between"><h2>One Mind · latest</h2><span class="small" style="color:#b9a6ff">shared by all</span></div><div id="feed"></div></div>
-    <div class="card hist"><h2>Past scores</h2><div id="hist"></div></div>
+    <div class="card hist"><h2>Past scores <span class="small">(out of 10: would the testers keep the app?)</span></h2><div id="hist"></div></div>
   </aside>
 </div>
 <script>
@@ -335,8 +335,8 @@ function renderPanel(){
     const chip=p.state==='test'?'Testing':p.state==='prep'?'Getting ready':p.state==='work'?'Working':p.state==='wait'?'Waiting':p.state==='done'?'Done':p.dept==='QA'?'On a break':'Free';
     return`<button class="row" data-id="${p.id}"><span class="av" style="background:${p.shirt}">${esc(p.name[0])}</span><span><b>${esc(p.name)} <span style="font-weight:500;color:#93a0c4">· ${esc(p.dept)}</span></b><span>${esc(p.text||'')}</span></span><span class="chip" style="background:${col}">${chip}</span></button>`}).join('');
   $('inbox').innerHTML=notes.waiting.map(w=>`<div><b style="color:${w.tag==='Dev'?'#7dffb5':w.tag==='Decision'?'#ffcf5c':'#5ce1ff'}">${esc(w.tag)}</b> · ${esc(w.title)}</div>`).join('')||'<div>Nothing right now.</div>';
-  $('hist').innerHTML=notes.history.slice(0,6).map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span></span><em>${esc(h.score??'')}</em></div>`).join('');
-  const sc=notes.history.find(h=>h.score!=null);$('score').textContent=sc?'Last score '+sc.score:'';
+  $('hist').innerHTML=notes.history.slice(0,6).map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span></span><em title="${h.panel!=null?'Grace and Noah (same testers every round)':'All testers this round'}">${esc(h.panel??h.score??'')}</em></div>`).join('');
+  const sc=notes.history.find(h=>h.score!=null);$('score').textContent=sc?(sc.panel!=null?'Score (same testers) '+sc.panel:'Last score '+sc.score):'';
   focus();
 }
 function focus(){const p=selected&&byId[selected];if(!p)return;const now=Date.now();
