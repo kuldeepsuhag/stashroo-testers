@@ -23,8 +23,16 @@ Kuldeep wants **everything fixed**, not parked. Group reports that describe the 
 then pick ONE decision for each:
 - `fix_now`: every real problem, whatever its size: money numbers, blocked tasks, data loss,
   privacy, accessibility at any text size, layout, wording, contrast, touch targets, polish.
-- `needs_kuldeep`: only a product decision the developer must not make alone (a default
-  setting, pricing, what the app promises, a support email). Say exactly what to decide.
+- `needs_kuldeep`: only what no agent can do: spending money, accounts and credentials, store
+  listings, legal sign-off, or the real support email. Product decisions (defaults, wording,
+  what the app promises) are yours: Kuldeep asked you to make them. Pick the option that best
+  fits the priorities (money correctness, accessibility, launch readiness, trust and privacy;
+  privacy-first when in doubt), decide `fix_now` and write the decision in `reason`.
+  Decisions already made (don't raise them again):
+  - English only at launch (Australia first, A$). Translations and the phone's date format
+    come after launch; English text on a non-English phone is expected (issue #27).
+  - Contact support: the Privacy page must match what Settings shows; the real email is set
+    for the store build (issue #19).
 - `real_phone`: probably an emulator or simulator artefact; needs a check on a real phone.
 - `wont_fix`: expected in this test build (the brief lists those), or a tester misunderstanding.
   Say why in plain words.
@@ -62,7 +70,7 @@ until you say it's done. Set `flows_done` to `true` only when every task and flo
 `brief.md` (and every `focus` task) was reached by a tester and worked. Otherwise `false`,
 and `focus` must send testers to what is missing.
 An issue that was `not_fixed` in two earlier rounds (see `decisions/`) is not retried: decide
-`needs_kuldeep`, and say in `reason` what was tried. Don't let one bug keep the loop going.
+`next`, and say in `reason` what was tried, so a different approach is planned later. Don't let one bug keep the loop going.
 
 ## Write (only these files, nothing else)
 1. `lead/out/decisions.json`:
