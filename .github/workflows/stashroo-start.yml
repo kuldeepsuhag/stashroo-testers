@@ -64,6 +64,7 @@ jobs:
           python3 scripts/live_state.py "${{ steps.start.outputs.id }}" > /dev/null 2>&1 &
           gh run watch "${{ steps.start.outputs.id }}" --interval 60 > /dev/null || true
           kill %1 2>/dev/null || true
+          python3 scripts/live_state.py "${{ steps.start.outputs.id }}" --once > /dev/null 2>&1 || true
       - name: Copy encrypted results and build logs to the results branch
         env:
           GH_TOKEN: ${{ github.token }}

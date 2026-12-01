@@ -6,7 +6,8 @@ only commit on the public `live-state` branch: state.json. The page reads that f
 raw.githubusercontent.com, which has no 60-an-hour limit like the API, so it can update every
 few seconds instead of every few minutes.
 
-  live_state.py <tester run id> [--coord <check name>]   (run it in the background)
+  live_state.py <tester run id>          keep publishing (run it in the background)
+  live_state.py <tester run id> --once   publish once, now (the final state when a job ends)
 
 It contains only what the page already shows publicly: the run config, job and step names and
 states, and the testers' one-line progress posts from the `live` branch. Never fails the job.
@@ -52,6 +53,7 @@ def main():
     if not (REPO and TOKEN) or len(sys.argv) < 2:
         return
     run_id = sys.argv[1]
+    once = "--once" in sys.argv
     work = tempfile.mkdtemp(prefix="live-state-")
     url = f"https://x-access-token:{TOKEN}@github.com/{REPO}.git"
     sh("git", "init", "-q", work)
@@ -76,7 +78,7 @@ def main():
                 "lines": ls,
             }
             now = time.time()
-            if state != last or now - last_push >= HEARTBEAT:
+            if once or state != last or now - last_push >= HEARTBEAT:
                 state["ts"] = int(now)
                 with open(os.path.join(work, "state.json"), "w") as f:
                     json.dump(state, f, separators=(",", ":"))
@@ -90,6 +92,8 @@ def main():
                 sh("git", "branch", "-qD", "s", cwd=work)
         except Exception as e:  # never fail the job over the live page
             print(f"live_state: {type(e).__name__}", file=sys.stderr)
+        if once:
+            return
         time.sleep(EVERY)
 
 

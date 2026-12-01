@@ -237,6 +237,12 @@ jobs:
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git add stashroo-run.env && git commit -qm "Lead: rerun the testers on lead/fix-$RUN (PR #$PR_NUM)" && git pull -q --rebase origin main && git push -q origin HEAD:main
           gh workflow run stashroo-start.yml --ref main
+      - name: Final live state for the office page
+        if: always() && env.RUN != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pkill -f scripts/live_state.py || true
+          python3 scripts/live_state.py "$RUN" --once > /dev/null 2>&1 || true
       - name: After a verify run, point the next run back at main
         if: env.MODE == 'verify'
         env: { GH_TOKEN: "${{ github.token }}" }
