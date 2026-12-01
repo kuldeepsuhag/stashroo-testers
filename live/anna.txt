@@ -1,1 +1,1 @@
-anna|1796157419|add / Step 3  Logging a 12.50 expense
+anna|1796157555|activity / Step 3  Opening an expense from Activity
