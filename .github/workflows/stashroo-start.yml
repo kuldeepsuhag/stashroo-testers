@@ -86,7 +86,9 @@ jobs:
         if: always() && steps.start.outputs.id != ''
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          set -a; . ./stashroo-run.env; set +a
+          # The step before switched the checkout to the results branch, which has no
+          # stashroo-run.env: read it from the commit this run started on.
+          set -a; . <(git show "$GITHUB_SHA:stashroo-run.env"); set +a
           [ "${LEAD:-on}" = off ] && { echo "Lead agent is off (LEAD=off)"; exit 0; }
           gh workflow run lead.yml --ref main -f run_id="${{ steps.start.outputs.id }}" -f mode="${LEAD_MODE:-review}" -f pr="${LEAD_PR:-}"
           echo "Lead agent started (${LEAD_MODE:-review})" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -187,7 +187,9 @@ jobs:
           $SUMMARY
 
           Co-Authored-By: Claude <noreply@anthropic.com>"
-          git push -q "https://x-access-token:${STASHROO_TOKEN}@github.com/${SOURCE_REPO}.git" "HEAD:refs/heads/lead/fix-$RUN"
+          # A re-run of the same tester run's review replaces the earlier fix on this bot branch
+          # (it was built from main, so a plain push is rejected as non-fast-forward).
+          git push -q --force "https://x-access-token:${STASHROO_TOKEN}@github.com/${SOURCE_REPO}.git" "HEAD:refs/heads/lead/fix-$RUN"
           cd ..
           PR_NUM=$(CHECKS="$CHECKS" SUMMARY="$SUMMARY" python3 - <<'EOF'
           import json, os, urllib.request
@@ -198,11 +200,20 @@ jobs:
                   + f"**Checks:** tsc, eslint, jest {'all pass' if ok else 'FAIL: not ready'}.\n\n"
                   + ("The testers are rerunning on this branch; the lead will comment here with the result. " if ok else "")
                   + "Nothing merges without you.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
-          req = urllib.request.Request(f"https://api.github.com/repos/{os.environ['SOURCE_REPO']}/pulls", method="POST",
-              data=json.dumps({"title": f"Lead: fixes from tester run {run}", "head": f"lead/fix-{run}", "base": "main",
-                               "body": body, "draft": not ok}).encode(),
-              headers={"Authorization": f"Bearer {os.environ['STASHROO_TOKEN']}", "Accept": "application/vnd.github+json"})
-          print(json.load(urllib.request.urlopen(req))["number"])
+          repo = os.environ["SOURCE_REPO"]; api = f"https://api.github.com/repos/{repo}/pulls"
+          hdr = {"Authorization": f"Bearer {os.environ['STASHROO_TOKEN']}", "Accept": "application/vnd.github+json"}
+          def call(url, method="GET", data=None):
+              req = urllib.request.Request(url, method=method, headers=hdr,
+                                           data=json.dumps(data).encode() if data is not None else None)
+              return json.load(urllib.request.urlopen(req))
+          title = f"Lead: fixes from tester run {run}"
+          # A re-run of this review reuses the PR already open for the branch.
+          open_prs = call(f"{api}?state=open&head={repo.split('/')[0]}:lead/fix-{run}")
+          if open_prs:
+              n = open_prs[0]["number"]; call(f"{api}/{n}", "PATCH", {"title": title, "body": body})
+              print(n)
+          else:
+              print(call(api, "POST", {"title": title, "head": f"lead/fix-{run}", "base": "main", "body": body, "draft": not ok})["number"])
           EOF
           )
           echo "Opened PR #$PR_NUM (checks: $CHECKS)" | tee -a "$GITHUB_STEP_SUMMARY"
