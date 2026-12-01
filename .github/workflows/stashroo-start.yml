@@ -82,3 +82,11 @@ jobs:
           fi
           mkdir -p "runs/$RUN_ID" && cp -r incoming/. "runs/$RUN_ID/" && mv jobs.tsv conclusion.txt "runs/$RUN_ID/"
           git add "runs/$RUN_ID" && git commit -qm "Results of run $RUN_ID ($(cat runs/$RUN_ID/conclusion.txt))" && git push -q origin results
+      - name: Hand over to the lead agent
+        if: always() && steps.start.outputs.id != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -a; . ./stashroo-run.env; set +a
+          [ "${LEAD:-on}" = off ] && { echo "Lead agent is off (LEAD=off)"; exit 0; }
+          gh workflow run lead.yml --ref main -f run_id="${{ steps.start.outputs.id }}" -f mode="${LEAD_MODE:-review}" -f pr="${LEAD_PR:-}"
+          echo "Lead agent started (${LEAD_MODE:-review})" | tee -a "$GITHUB_STEP_SUMMARY"

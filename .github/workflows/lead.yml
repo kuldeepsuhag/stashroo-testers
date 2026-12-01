@@ -1,0 +1,220 @@
+# The lead agent: runs after every tester run (started by stashroo-start.yml).
+#  review: decrypts the reports, decides on every finding (lead/LEAD.md), opens issues and
+#          writes the log in the private Stashroo repo, sets the next run's focus. Then a
+#          developer agent (lead/DEV.md) fixes the "fix now" items on a branch, opens a PR,
+#          and reruns the testers on that branch, once.
+#  verify: checks that rerun and comments on the PR. It never starts another fix round,
+#          and nothing here ever merges.
+# Secrets: RESULTS_PRIVATE_KEY (the results key), SOURCE_REPO_TOKEN (Stashroo: Contents,
+# Issues and Pull requests read and write), CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY.
+name: Lead agent
+on:
+  push:
+    branches: [main]
+    paths: [lead-request.env]   # review a run by hand: RUN=<run id>, MODE=review|verify, PR=<n>
+  workflow_dispatch:
+    inputs:
+      run_id: { description: Tester run to review, required: true }
+      mode: { description: review or verify, default: review }
+      pr: { description: Fix PR number (verify mode), default: "" }
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: stashroo-lead, cancel-in-progress: false }
+jobs:
+  lead:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      RUN: ${{ inputs.run_id }}
+      MODE: ${{ inputs.mode || 'review' }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Which run (a push of lead-request.env names it)
+        if: github.event_name == 'push'
+        run: |
+          RUN=$(sed -n 's/^RUN=\([0-9]*\).*/\1/p' lead-request.env); MODE=$(sed -n 's/^MODE=\([a-z]*\).*/\1/p' lead-request.env); PR=$(sed -n 's/^PR=\([0-9]*\).*/\1/p' lead-request.env)
+          { echo "RUN=$RUN"; echo "MODE=${MODE:-review}"; echo "PR=$PR"; } >> "$GITHUB_ENV"
+      - name: Check the secrets
+        env:
+          HAS_KEY: ${{ secrets.RESULTS_PRIVATE_KEY != '' }}
+          HAS_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN != '' }}
+          HAS_CLAUDE: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          ok=true
+          [ "$HAS_KEY" = true ] || { echo "::error::RESULTS_PRIVATE_KEY secret is missing (the results key, whole file)"; ok=false; }
+          [ "$HAS_TOKEN" = true ] || { echo "::error::SOURCE_REPO_TOKEN secret is missing"; ok=false; }
+          [ "$HAS_CLAUDE" = true ] || { echo "::error::no Claude token"; ok=false; }
+          case "$MODE" in review|verify) ;; *) echo "::error::mode must be review or verify"; ok=false ;; esac
+          case "$RUN" in ''|*[!0-9]*) echo "::error::run_id must be a number"; ok=false ;; esac
+          $ok
+      - name: Lead posts on the office map
+        env: { LIVE_TOKEN: "${{ github.token }}", PERSONA: lead }
+        run: bash scripts/live.sh say "report | Reading the testers' reports" || true
+      - name: Decrypt the reports (nothing printed)
+        env: { KEY: "${{ secrets.RESULTS_PRIVATE_KEY }}" }
+        run: |
+          umask 077; printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.pem"
+          bash scripts/collect-branch.sh "$RUN" "$RUNNER_TEMP/key.pem" > /dev/null 2>&1 || { echo "::error::could not decrypt run $RUN (is RESULTS_PRIVATE_KEY the right key?)"; rm -f "$RUNNER_TEMP/key.pem"; exit 1; }
+          rm -f "$RUNNER_TEMP/key.pem"
+          ls "runs/$RUN"
+      - name: Read the Stashroo app
+        uses: actions/checkout@v4
+        with:
+          repository: kuldeepsuhag/Stashroo
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: app
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gather what the lead reads
+        env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
+        run: |
+          set -a; . ./stashroo-run.env; set +a
+          C=lead/context; mkdir -p "$C/reports" "$C/decisions" lead/out
+          echo "$MODE" > "$C/mode.txt"; echo "$RUN" > "$C/run.txt"
+          cp "runs/$RUN/SUMMARY.md" "$C/" 2>/dev/null || true
+          for d in runs/"$RUN"/*/results/*/; do
+            p=$(basename "$d"); mkdir -p "$C/reports/$p"
+            cp "$d"report.md "$d"findings.json "$C/reports/$p/" 2>/dev/null || true
+          done
+          cp "$BRIEF" "$C/brief.md" 2>/dev/null || true
+          cp app/docs/TESTING.md "$C/" 2>/dev/null || true
+          ls -1 app/docs/testing/lead/*.json 2>/dev/null | tail -3 | xargs -r -I{} cp {} "$C/decisions/"
+          curl -fsS -H "Authorization: Bearer $STASHROO_TOKEN" \
+            "https://api.github.com/repos/$SOURCE_REPO/issues?state=open&per_page=100" \
+            | python3 -c 'import json,sys; print(json.dumps([{"number":i["number"],"title":i["title"],"labels":[l["name"] for l in i["labels"]],"body":(i.get("body") or "")[:600]} for i in json.load(sys.stdin) if "pull_request" not in i], indent=1))' > "$C/open_issues.json"
+          if [ "$MODE" = verify ] && [ -n "$PR" ]; then
+            curl -fsS -H "Authorization: Bearer $STASHROO_TOKEN" "https://api.github.com/repos/$SOURCE_REPO/pulls/$PR" \
+              | python3 -c 'import json,sys; p=json.load(sys.stdin); print("# "+p["title"]+"\n\n"+(p.get("body") or ""))' > "$C/fix_pr.md"
+          fi
+          echo "SOURCE_REPO=$SOURCE_REPO" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Lead decides (senior developer + business analyst)
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LEAD_MODEL: ${{ vars.LEAD_MODEL || 'sonnet' }}
+        run: |
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && export CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"
+          npm install -g --silent @anthropic-ai/claude-code
+          claude -p "Read lead/LEAD.md and do it. RUN=$RUN MODE=$MODE DATE=$(date +%Y-%m-%d). Write only lead/out/decisions.json and lead/out/log.md." \
+            --model "$LEAD_MODEL" --max-turns 150 --output-format json \
+            --allowedTools "Read(lead/**),Read(app/**),Write(./lead/out/**),Edit(./lead/out/**)" \
+            > lead-output.json 2> lead-errors.txt || true
+          python3 scripts/agent_status.py lead-output.json lead-errors.txt lead || true
+          python3 -c 'import json; d=json.load(open("lead/out/decisions.json")); print(len(d.get("findings",[])), "findings decided")' \
+            || { echo "::error::the lead wrote no valid lead/out/decisions.json"; exit 1; }
+      - name: Carry out the decisions (issues, log, next focus)
+        env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
+        run: python3 scripts/lead/apply.py "$RUN" "$MODE" "$PR"
+      - name: Save the next focus and the office score
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if ! git diff --quiet briefs/; then git add briefs/ && git commit -qm "Lead: focus for the next run (after run $RUN)" && git pull -q --rebase origin main && git push -q origin HEAD:main; fi
+          git fetch -q origin gh-pages && git worktree add -q ../pages origin/gh-pages && python3 - <<'EOF'
+          import json, datetime
+          o = json.load(open("lead/out/office.json")); p = "../pages/notes.json"
+          n = json.load(open(p))
+          when = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=11))).strftime("%-d %b, %H:%M")
+          c = o["counts"]
+          title = ("Lead check of fixes" if o["mode"] == "verify" else "Lead review") + f" · {c['fix_now']} fix now, {c['next']} next"
+          n["history"].insert(0, {"when": when, "title": title, "score": o.get("score"), "reports": o.get("reports")})
+          n["history"] = n["history"][:8]
+          json.dump(n, open(p, "w"), indent=2)
+          EOF
+          cd ../pages && git add notes.json && git commit -qm "Office: lead review of run $RUN" && git push -q origin HEAD:gh-pages || true
+      - name: Lead posts on the office map
+        env: { LIVE_TOKEN: "${{ github.token }}", PERSONA: lead }
+        run: bash scripts/live.sh say "report | Decisions written for run $RUN" || true
+
+      # ---------- developer: fix the "fix now" items (review mode only) ----------
+      - name: Anything to fix?
+        id: fix
+        run: |
+          n=$(python3 -c 'import json; print(len(json.load(open("lead/out/fix.json"))))' 2>/dev/null || echo 0)
+          echo "count=$n" >> "$GITHUB_OUTPUT"; echo "$n fix now item(s)"
+      - name: Developer fixes them
+        if: env.MODE == 'review' && steps.fix.outputs.count != '0'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEV_MODEL: ${{ vars.DEV_MODEL || 'sonnet' }}
+          LIVE_TOKEN: ${{ github.token }}
+        run: |
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && export CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"
+          LT="$LIVE_TOKEN"; unset LIVE_TOKEN
+          LIVE_TOKEN="$LT" PERSONA=dev bash scripts/live.sh say "report | Fixing ${{ steps.fix.outputs.count }} problems from run $RUN" || true
+          cp lead/out/fix.json app/lead-fix.json; cp lead/DEV.md app/lead-DEV.md
+          cd app && git switch -q -c "lead/fix-$RUN" && npm ci --silent
+          claude -p "Read lead-DEV.md and do it for the problems in lead-fix.json." \
+            --model "$DEV_MODEL" --max-turns 250 --output-format json \
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx jest:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)" \
+            > ../dev-output.json 2> ../dev-errors.txt || true
+          cd .. && python3 scripts/agent_status.py dev-output.json dev-errors.txt dev || true
+      - name: Check the fix again, open the PR, rerun the testers on it
+        if: env.MODE == 'review' && steps.fix.outputs.count != '0'
+        env:
+          STASHROO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          AUTO_RERUN: ${{ vars.LEAD_AUTO_RERUN || 'true' }}
+        run: |
+          cd app
+          SUMMARY=$(cat lead-fix-summary.md 2>/dev/null || echo "No summary written.")
+          rm -f lead-fix.json lead-DEV.md lead-fix-summary.md
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then echo "The developer changed nothing."; exit 0; fi
+          if npx tsc --noEmit && npx eslint src && npx jest --silent; then CHECKS=pass; else CHECKS=fail; fi
+          git config user.name "Stashroo lead agent"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Lead fixes from tester run $RUN
+
+          $SUMMARY
+
+          Co-Authored-By: Claude <noreply@anthropic.com>"
+          git push -q "https://x-access-token:${STASHROO_TOKEN}@github.com/${SOURCE_REPO}.git" "HEAD:refs/heads/lead/fix-$RUN"
+          cd ..
+          PR_NUM=$(CHECKS="$CHECKS" SUMMARY="$SUMMARY" python3 - <<'EOF'
+          import json, os, urllib.request
+          fix = json.load(open("lead/out/fix.json")); run = os.environ["RUN"]; ok = os.environ["CHECKS"] == "pass"
+          body = ("The lead agent decided these need fixing now, and the developer agent fixed them.\n\n"
+                  + "\n".join(f"Fixes #{f['issue']}: {f['title']}" for f in fix)
+                  + f"\n\n**Developer's notes**\n\n{os.environ['SUMMARY'][:5000]}\n\n"
+                  + f"**Checks:** tsc, eslint, jest {'all pass' if ok else 'FAIL: not ready'}.\n\n"
+                  + ("The testers are rerunning on this branch; the lead will comment here with the result. " if ok else "")
+                  + "Nothing merges without you.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+          req = urllib.request.Request(f"https://api.github.com/repos/{os.environ['SOURCE_REPO']}/pulls", method="POST",
+              data=json.dumps({"title": f"Lead: fixes from tester run {run}", "head": f"lead/fix-{run}", "base": "main",
+                               "body": body, "draft": not ok}).encode(),
+              headers={"Authorization": f"Bearer {os.environ['STASHROO_TOKEN']}", "Accept": "application/vnd.github+json"})
+          print(json.load(urllib.request.urlopen(req))["number"])
+          EOF
+          )
+          echo "Opened PR #$PR_NUM (checks: $CHECKS)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$CHECKS" = pass ] && [ "$AUTO_RERUN" = true ] || exit 0
+          # Rerun once, on the fix branch, with the testers the lead picked; verify mode stops the loop.
+          python3 - <<EOF
+          import json, re
+          p = json.load(open("lead/out/personas_next.json"))
+          t = open("stashroo-run.env").read()
+          sets = {"RUN_NOTE": '"Verify lead fixes (PR #$PR_NUM, from run $RUN)"', "REF": "lead/fix-$RUN",
+                  "ANDROID_PERSONAS": ",".join(p["android"]), "IOS_PERSONAS": ",".join(p["ios"]),
+                  "LEAD_MODE": "verify", "LEAD_PR": "$PR_NUM"}
+          for k, v in sets.items():
+              t = re.sub(rf"^{k}=.*$", f"{k}={v}", t, flags=re.M) if re.search(rf"^{k}=", t, re.M) else t.rstrip("\n") + f"\n{k}={v}\n"
+          open("stashroo-run.env", "w").write(t)
+          EOF
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git add stashroo-run.env && git commit -qm "Lead: rerun the testers on lead/fix-$RUN (PR #$PR_NUM)" && git pull -q --rebase origin main && git push -q origin HEAD:main
+          gh workflow run stashroo-start.yml --ref main
+      - name: After a verify run, point the next run back at main
+        if: env.MODE == 'verify'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sed -i -e 's/^LEAD_MODE=.*/LEAD_MODE=review/' -e 's/^LEAD_PR=.*/LEAD_PR=/' -e 's/^REF=.*/REF=main/' stashroo-run.env
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git diff --quiet || { git add stashroo-run.env && git commit -qm "Lead: verify done, next run tests main" && git pull -q --rebase origin main && git push -q origin HEAD:main; }
