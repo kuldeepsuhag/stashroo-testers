@@ -1,1 +1,1 @@
-grace|1796122392|home / Step 2  Checking the safe to spend number
+grace|1796122408|add / Step 3  Logging an expense for today
