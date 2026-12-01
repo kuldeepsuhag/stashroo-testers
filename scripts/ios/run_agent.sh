@@ -2,6 +2,8 @@
 # Simulator booted: checks blocked hosts, applies the persona's settings,
 # installs and launches the app, then hands the simulator to Claude Code.
 set -uo pipefail
+# A token pasted with a line break or spaces fails every call: keep only its characters.
+if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; fi
 : "${UDID:?}"
 mkdir -p "results/$PERSONA"
 for h in $BLOCK_HOSTS; do
