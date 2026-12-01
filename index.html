@@ -336,6 +336,7 @@ function frame(now){
 }
 
 /* ---------- live data ---------- */
+const splitLine=s=>{const m=String(s||'').match(/^\s*([a-z]+)\s*[|\/]\s*(.*)$/i);return m?[m[1],m[2].trim()]:['',String(s||'').trim()]};
 let rateReset=0,env={},sha=null,runId=null,checks=[],jobs=[],lines={},notes={waiting:[],history:[]},rateLeft=null,tick=0,nextPoll=0;
 const etags={},cache={};
 async function gh(path){
@@ -395,16 +396,16 @@ function apply(){
   for(const p of people){
     if(p.role){ // lead and developer: busy while their last line is recent and not a "done" line
       const l=lines[p.id];const fresh=l&&Date.now()/1000-l.ts<40*60&&!/decisions written|finished|done/i.test(l.line);
-      if(fresh){const text=(l.line.split('|').slice(1).join('|')||l.line).trim();setState(p,'busy',text);p.text=text;p.ts=l.ts;
+      if(fresh){const text=splitLine(l.line)[1];setState(p,'busy',text);p.text=text;p.ts=l.ts;
         if(p.id==='lead')goTo(p,'report',2);else goTo(p,'office',1)}
-      else{setState(p,'idle',l?(l.line.split('|').slice(1).join('|')||'').trim():'');p.text=p.bubble;p.ts=l?.ts||0}
+      else{setState(p,'idle',l?splitLine(l.line)[1]:'');p.text=p.bubble;p.ts=l?.ts||0}
       continue}
     const j=inRun.get(p.id),l=lines[p.id];
     if(!j){setState(p,'free','');p.text='';p.step=0;p.ts=0;continue}
     if(j.status==='completed'){setState(p,j.conclusion==='success'?'done':'failed',j.conclusion==='success'?'Done! Report sealed':'Stopped early');p.text=p.bubble;
       if(p.zone!=='lobby'||p.reassign)goTo(p,'lobby',p.i);continue}
     if(l&&j.status==='in_progress'&&/agent/i.test(j.step||'')){
-      const [area,...rest]=l.line.split('|');const text=rest.join('|').trim()||l.line;const zone=zoneOf(area)||'report';const st=text.match(/step\s*(\d)/i);
+      const [area,text]=splitLine(l.line);const zone=zoneOf(area)||'report';const st=text.match(/step\s*(\d)/i);
       setState(p,'test','');p.text=text.replace(/^step\s*\d\s*[·:-]\s*/i,'');p.bubble=p.text;p.step=st?+st[1]:p.step;p.ts=l.ts;
       if(p.zone!==zone||p.slotZone!==zone){p.slotZone=zone;walk(p,zone,place(zone,p.i))}
     }else{setState(p,'prep',stageText(j));p.text=p.bubble;if(p.zone!=='report'||p.reassign)goTo(p,'report',p.i)}
