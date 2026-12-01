@@ -32,7 +32,16 @@ jobs:
           [ "$HAS_CLAUDE" = true ] && echo "Claude key: set" || { echo "::error::ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN) secret is missing"; ok=false; }
           if [ -z "$SOURCE_REPO_TOKEN" ]; then echo "::error::SOURCE_REPO_TOKEN secret is missing"; ok=false
           elif git ls-remote "https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/${SOURCE_REPO}.git" HEAD >/dev/null 2>&1; then echo "SOURCE_REPO_TOKEN: can read $SOURCE_REPO"
-          else echo "::error::SOURCE_REPO_TOKEN can't read $SOURCE_REPO (wrong repo selected, Contents not Read-only, or expired)"; ok=false; fi
+          else
+            # Diagnose without printing the token: its kind, length, and what GitHub says.
+            T=$(printf %s "$SOURCE_REPO_TOKEN" | tr -d '[:space:]')
+            echo "Token starts with ${T:0:11}… length ${#T}; whitespace in the secret: $([ "$T" = "$SOURCE_REPO_TOKEN" ] && echo no || echo yes)"
+            for path in user "repos/$SOURCE_REPO"; do
+              code=$(curl -s -o r.json -w '%{http_code}' -H "Authorization: Bearer $T" "https://api.github.com/$path")
+              echo "GET /$path → $code $(python3 -c 'import json;d=json.load(open("r.json"));print(d.get("message") or d.get("login") or d.get("full_name"))' 2>/dev/null)"
+            done
+            echo "::error::SOURCE_REPO_TOKEN can't read $SOURCE_REPO: see the lines above"; ok=false
+          fi
           $ok
       - name: Start the Agent testers workflow
         id: start
