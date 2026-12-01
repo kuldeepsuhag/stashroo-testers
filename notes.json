@@ -28,6 +28,12 @@
   ],
   "history": [
     {
+      "when": "2 Dec, 03:21",
+      "title": "Lead check of fixes \u00b7 25 fix now, 1 next",
+      "score": 6.0,
+      "reports": 71
+    },
+    {
       "when": "2 Dec, 00:20",
       "title": "Lead check of fixes \u00b7 24 fix now, 0 next",
       "score": 6.5,
@@ -68,12 +74,6 @@
       "title": "Android \u00b7 Pro plan, 70 actions",
       "score": 6.3,
       "reports": 42
-    },
-    {
-      "when": "1 Dec, 17:35",
-      "title": "All six phones \u00b7 calendar picker",
-      "score": 6.1,
-      "reports": 56
     }
   ]
 }
