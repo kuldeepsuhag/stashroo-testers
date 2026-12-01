@@ -31,16 +31,12 @@ jobs:
           [ "$HAS_PASSPHRASE" = true ] && echo "ARTIFACT_PASSPHRASE: set" || { echo "::error::ARTIFACT_PASSPHRASE secret is missing"; ok=false; }
           [ "$HAS_CLAUDE" = true ] && echo "Claude key: set" || { echo "::error::ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN) secret is missing"; ok=false; }
           if [ -z "$SOURCE_REPO_TOKEN" ]; then echo "::error::SOURCE_REPO_TOKEN secret is missing"; ok=false
-          elif git ls-remote "https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/${SOURCE_REPO}.git" HEAD >/dev/null 2>&1; then echo "SOURCE_REPO_TOKEN: can read $SOURCE_REPO"
           else
-            # Diagnose without printing the token: its kind, length, and what GitHub says.
-            T=$(printf %s "$SOURCE_REPO_TOKEN" | tr -d '[:space:]')
-            echo "::warning::Token starts with ${T:0:11}… length ${#T}; whitespace in the secret: $([ "$T" = "$SOURCE_REPO_TOKEN" ] && echo no || echo yes)"
-            for path in user "repos/$SOURCE_REPO"; do
-              code=$(curl -s -o r.json -w '%{http_code}' -H "Authorization: Bearer $T" "https://api.github.com/$path")
-              echo "::warning::GET /$path → $code $(python3 -c 'import json;d=json.load(open("r.json"));print(d.get("message") or d.get("login") or d.get("full_name"))' 2>/dev/null)"
-            done
-            echo "::error::SOURCE_REPO_TOKEN can't read $SOURCE_REPO: see the lines above"; ok=false
+            # Reading a file through the API is what proves Contents: Read-only on the right repo.
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SOURCE_REPO_TOKEN" \
+              "https://api.github.com/repos/$SOURCE_REPO/contents/package.json")
+            if [ "$code" = 200 ]; then echo "SOURCE_REPO_TOKEN: can read $SOURCE_REPO"
+            else echo "::error::SOURCE_REPO_TOKEN can't read $SOURCE_REPO (HTTP $code): check the repo is selected and Contents is Read-only"; ok=false; fi
           fi
           $ok
       - name: Start the Agent testers workflow
