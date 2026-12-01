@@ -107,6 +107,9 @@ jobs:
             > lead-output.json 2> lead-errors.txt || true
           STATUS=$(python3 scripts/agent_status.py lead-output.json lead-errors.txt lead 2>&1 | tail -1 || true)
           echo "::notice::Lead agent: $STATUS"
+          # Blocked tool calls: tool name and path only, never text (this log is public)
+          python3 -c 'import json; d=json.load(open("lead-output.json")); d=d[-1] if isinstance(d,list) else d; [print("::notice::Lead was not allowed:", x.get("tool_name"), str((x.get("tool_input") or {}).get("file_path") or (x.get("tool_input") or {}).get("path") or "")[:120]) for x in d.get("permission_denials",[])]' 2>/dev/null || true
+          ls -la lead/out/ || true
           python3 -c 'import json; d=json.load(open("lead/out/decisions.json")); print(len(d.get("findings",[])), "findings decided")' \
             || { echo "::error::the lead wrote no valid lead/out/decisions.json ($STATUS)"; exit 1; }
       - name: Carry out the decisions (issues, log, next focus)
