@@ -34,7 +34,9 @@ def api(method, path, body=None):
         with urllib.request.urlopen(req) as r:
             return json.loads(r.read() or b"null")
     except urllib.error.HTTPError as e:
-        print(f"::warning::GitHub {method} {path}: {e.code} {e.read()[:200]!r}")
+        # Expected, not problems: a label that already exists, or removing one the issue doesn't have
+        if not ((method == "POST" and path == "/labels" and e.code == 422) or (method == "DELETE" and e.code == 404)):
+            print(f"::warning::GitHub {method} {path}: {e.code} {e.read()[:200]!r}")
         return None
 
 
