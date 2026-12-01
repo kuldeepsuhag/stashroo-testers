@@ -82,9 +82,10 @@ jobs:
           cp "$BRIEF" "$C/brief.md" 2>/dev/null || true
           cp app/docs/TESTING.md "$C/" 2>/dev/null || true
           ls -1 app/docs/testing/lead/*.json 2>/dev/null | tail -3 | xargs -r -I{} cp {} "$C/decisions/"
-          curl -fsS -H "Authorization: Bearer $STASHROO_TOKEN" \
-            "https://api.github.com/repos/$SOURCE_REPO/issues?state=open&per_page=100" \
-            | python3 -c 'import json,sys; print(json.dumps([{"number":i["number"],"title":i["title"],"labels":[l["name"] for l in i["labels"]],"body":(i.get("body") or "")[:600]} for i in json.load(sys.stdin) if "pull_request" not in i], indent=1))' > "$C/open_issues.json"
+          code=$(curl -sS -o "$RUNNER_TEMP/issues.json" -w '%{http_code}' -H "Authorization: Bearer $STASHROO_TOKEN" \
+            "https://api.github.com/repos/$SOURCE_REPO/issues?state=open&per_page=100")
+          [ "$code" = 200 ] || { echo "::error::SOURCE_REPO_TOKEN can't read issues in $SOURCE_REPO (HTTP $code): give it Issues: Read and write"; exit 1; }
+          python3 -c 'import json,sys; print(json.dumps([{"number":i["number"],"title":i["title"],"labels":[l["name"] for l in i["labels"]],"body":(i.get("body") or "")[:600]} for i in json.load(open(sys.argv[1])) if "pull_request" not in i], indent=1))' "$RUNNER_TEMP/issues.json" > "$C/open_issues.json"
           if [ "$MODE" = verify ] && [ -n "$PR" ]; then
             curl -fsS -H "Authorization: Bearer $STASHROO_TOKEN" "https://api.github.com/repos/$SOURCE_REPO/pulls/$PR" \
               | python3 -c 'import json,sys; p=json.load(sys.stdin); print("# "+p["title"]+"\n\n"+(p.get("body") or ""))' > "$C/fix_pr.md"
@@ -98,7 +99,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LEAD_MODEL: ${{ vars.LEAD_MODEL || 'sonnet' }}
         run: |
-          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && export CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
           npm install -g --silent @anthropic-ai/claude-code
           claude -p "Read lead/LEAD.md and do it. RUN=$RUN MODE=$MODE DATE=$(date +%Y-%m-%d). Write only lead/out/decisions.json and lead/out/log.md." \
             --model "$LEAD_MODEL" --max-turns 150 --output-format json \
@@ -146,7 +147,7 @@ jobs:
           DEV_MODEL: ${{ vars.DEV_MODEL || 'sonnet' }}
           LIVE_TOKEN: ${{ github.token }}
         run: |
-          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && export CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
           LT="$LIVE_TOKEN"; unset LIVE_TOKEN
           LIVE_TOKEN="$LT" PERSONA=dev bash scripts/live.sh say "report | Fixing ${{ steps.fix.outputs.count }} problems from run $RUN" || true
           cp lead/out/fix.json app/lead-fix.json; cp lead/DEV.md app/lead-DEV.md

@@ -3,7 +3,7 @@
 # to Claude Code. The agent's output goes to results/ (encrypted later), never to the public log.
 set -uo pipefail
 # A token pasted with a line break or spaces fails every call: keep only its characters.
-if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; fi
+if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
 : "${WEB_URL:?web_url missing}" "${PERSONA:?}"
 export WEB_PORT="${WEB_PORT:-9333}"
 mkdir -p "results/$PERSONA"
