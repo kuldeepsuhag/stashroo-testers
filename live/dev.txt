@@ -1,1 +1,1 @@
-dev|1796142448|report / Package 5 of 6: Shared controls: contrast, switches, touch size, tour, screen rea
+dev|1796142519|report / Package 6 of 6: Settings and trust wording
