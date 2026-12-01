@@ -105,9 +105,10 @@ jobs:
             --model "$LEAD_MODEL" --max-turns 150 --output-format json \
             --allowedTools "Read(lead/**),Read(app/**),Write(./lead/out/**),Edit(./lead/out/**)" \
             > lead-output.json 2> lead-errors.txt || true
-          python3 scripts/agent_status.py lead-output.json lead-errors.txt lead || true
+          STATUS=$(python3 scripts/agent_status.py lead-output.json lead-errors.txt lead 2>&1 | tail -1 || true)
+          echo "::notice::Lead agent: $STATUS"
           python3 -c 'import json; d=json.load(open("lead/out/decisions.json")); print(len(d.get("findings",[])), "findings decided")' \
-            || { echo "::error::the lead wrote no valid lead/out/decisions.json"; exit 1; }
+            || { echo "::error::the lead wrote no valid lead/out/decisions.json ($STATUS)"; exit 1; }
       - name: Carry out the decisions (issues, log, next focus)
         env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
         run: python3 scripts/lead/apply.py "$RUN" "$MODE" "$PR"
@@ -156,7 +157,7 @@ jobs:
             --model "$DEV_MODEL" --max-turns 250 --output-format json \
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx jest:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)" \
             > ../dev-output.json 2> ../dev-errors.txt || true
-          cd .. && python3 scripts/agent_status.py dev-output.json dev-errors.txt dev || true
+          cd .. && echo "::notice::Developer agent: $(python3 scripts/agent_status.py dev-output.json dev-errors.txt dev 2>&1 | tail -1 || true)"
       - name: Check the fix again, open the PR, rerun the testers on it
         if: env.MODE == 'review' && steps.fix.outputs.count != '0'
         env:
