@@ -34,6 +34,14 @@ Ignore the account part of your persona's goal. Your goal instead, as your perso
    and come back, save a backup, and read the privacy page.
 7. Relaunch the app and check everything you entered is still there.
 
+Live progress (people watch the run on a map): whenever you start one of the seven steps
+above, or move to another part of the app, overwrite results/<persona>/now.txt with ONE line:
+`<area> | Step <n> · <what you are doing>`, for example `add | Step 3 · Logging a split dinner`.
+<area> is one of: setup, home, add, activity, payday, bills, funds, settings, report.
+Under 80 characters; only step and screen names and the brief's own test values. Never write
+findings, bugs or anything you read in the app there: those go in your report only.
+Before you write the final report: `report | Step 7 · Writing the report`.
+
 Also look at: empty states before you add things, long names and odd amounts
 (0, 0.01, 1,000,000, letters), and anything cut off, overlapping or unreadable at
 your text size.
