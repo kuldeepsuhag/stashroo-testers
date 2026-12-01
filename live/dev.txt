@@ -1,1 +1,1 @@
-dev|1796131297|report / Package 1 of 5: Add expense: form fits, split works, preview is steady
+dev|1796131373|report / Package 2 of 5: Home and Bills money figures and wording
