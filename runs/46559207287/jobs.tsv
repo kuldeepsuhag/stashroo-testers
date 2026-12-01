@@ -1,0 +1,6 @@
+plan	success	
+build-android	failure	Build APK (any framework, log kept private)
+build-ios	failure	Build Simulator .app (any framework, arm64, unsigned, log kept private)
+web	skipped	
+ios	skipped	
+android	skipped	
