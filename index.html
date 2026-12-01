@@ -429,6 +429,7 @@ function renderPanel(){
     const busy=p.state==='busy';
     const text=busy?p.text:id==='lead'?(lastLead?`Last: ${lastLead.title} (${lastLead.when})`:'Reviews every run when it finishes'):(p.text||'Fixes the "fix now" items and opens a PR');
     return row(p,busy?'Working':'Free',busy?'#4da3ff':'#9aa8c7',text,p.ts?ago(p.ts):null,0)}).join('');
+  $('leadRows').insertAdjacentHTML('beforeend',`<div class="off">Every decision is in your private Stashroo repo: <a href="https://github.com/kuldeepsuhag/Stashroo/issues?q=is%3Aopen+label%3A%22tester+finding%22" style="color:#9fd0ff">issues by decision</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/blob/main/docs/TESTING.md#lead-decisions" style="color:#9fd0ff">the lead's log</a> · <a href="https://github.com/kuldeepsuhag/Stashroo/pulls" style="color:#9fd0ff">fix PRs</a>. Only you can open them.</div>`);
   // run card
   const builds=jobs.filter(j=>/^build-/.test(j.name)&&j.conclusion!=='skipped');
   const testers=jobs.filter(j=>nameOf(j.name)&&j.conclusion!=='skipped');
