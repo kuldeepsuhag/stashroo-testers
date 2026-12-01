@@ -33,6 +33,10 @@ then pick ONE decision for each:
     come after launch; English text on a non-English phone is expected (issue #27).
   - Contact support: the Privacy page must match what Settings shows; the real email is set
     for the store build (issue #19).
+  - Add expense has no in-app keypad since commit f7cfeef: the amount uses the phone's number
+    keyboard and the form scrolls. Reports from a run before that commit about the keypad
+    (jumping, vanishing, dropped digits) are about old code: decide `fix_now` only if seen
+    again on the new screen; otherwise `not_reached` and retest (#8, #36, #47, #49, #60).
 - `real_phone`: probably an emulator or simulator artefact; needs a check on a real phone.
 - `wont_fix`: expected in this test build (the brief lists those), or a tester misunderstanding.
   Say why in plain words.
