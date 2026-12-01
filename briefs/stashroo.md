@@ -45,11 +45,11 @@ Before you write the final report: `report | Step 7 · Writing the report`.
 <!-- lead:focus -->
 Focus this round (set by the lead): spend extra actions on these, as your persona:
 - At 100%, 130% and the largest text, type A$12.50 on the Add expense keypad quickly with no pauses, save it, and check Activity shows exactly 12.50
-- On a small phone with large text, split a A$60 dinner with a friend who owes A$30, save it, reopen it from Activity and change the amount to 70
-- At the largest text, open Home and read every 'Log again' chip and every 'Coming up' row in full
+- At 130% and 200% text (and iPhone large text), add an expense of A$60, turn on Split with a friend who owes A$30, save it, reopen it from Activity and change the amount to 70, checking you can see the
+- At the largest text, open Home and read every 'Log again' chip and every 'Coming up' row in full, then do the same for the Activity list
 - After adding three expenses, compare the safe-to-spend number on Home with the figure on the Payday plan and work out which is right by hand
-- Open Settings, turn Reminders on, and read what the 'Share anonymous usage' switch says before you touch it
-- Look at the empty Activity and Bills screens, try amounts like 0, 0.01 and 1,000,000 and a very long name, then close and reopen the app and confirm everything entered is still there
+- Open Settings and read what the 'Share anonymous usage' switch says; then turn Reminders on, switch the phone to dark mode and come back to Settings
+- Look at the empty Activity and Bills screens, try amounts like 0, 0.01 and 1,000,000 and a very long name, press Back on a half-typed expense, then close and reopen the app and confirm everything ente
 <!-- /lead:focus -->
 
 Also look at: empty states before you add things, long names and odd amounts
