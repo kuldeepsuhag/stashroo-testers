@@ -59,7 +59,11 @@ jobs:
           echo "Started run $ID: $RUN_NOTE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Wait for it
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh run watch "${{ steps.start.outputs.id }}" --interval 60 > /dev/null || true
+        run: |
+          # Live state for the office page every few seconds while the testers work
+          python3 scripts/live_state.py "${{ steps.start.outputs.id }}" > /dev/null 2>&1 &
+          gh run watch "${{ steps.start.outputs.id }}" --interval 60 > /dev/null || true
+          kill %1 2>/dev/null || true
       - name: Copy encrypted results and build logs to the results branch
         env:
           GH_TOKEN: ${{ github.token }}

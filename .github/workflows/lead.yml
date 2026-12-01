@@ -50,6 +50,9 @@ jobs:
           case "$MODE" in review|verify) ;; *) echo "::error::mode must be review or verify"; ok=false ;; esac
           case "$RUN" in ''|*[!0-9]*) echo "::error::run_id must be a number"; ok=false ;; esac
           $ok
+      - name: Live state for the office page (runs in the background until the job ends)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: nohup python3 scripts/live_state.py "$RUN" > /dev/null 2>&1 &
       - name: Lead posts on the office map
         env: { LIVE_TOKEN: "${{ github.token }}", PERSONA: lead }
         run: bash scripts/live.sh say "report | Reading the testers' reports" || true
