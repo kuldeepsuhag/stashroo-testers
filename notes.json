@@ -2,6 +2,12 @@
   "updated": "2026-12-01T19:05:00+11:00",
   "waiting": [
     {
+      "title": "Split expense: no visible 'they owe' field on small phone",
+      "tag": "Dev",
+      "detail": "Anna (Nexus 5, 130% text) couldn't enter what the friend owes",
+      "action": "Fix"
+    },
+    {
       "title": "Rebuild the app on your phone",
       "tag": "Device",
       "detail": "The calendar picker is a new native module, so your test build needs a fresh development build",
@@ -21,6 +27,12 @@
     }
   ],
   "history": [
+    {
+      "when": "1 Dec, 19:15",
+      "title": "Android \u00b7 Pro plan, 70 actions",
+      "score": 6.3,
+      "reports": 42
+    },
     {
       "when": "1 Dec, 17:35",
       "title": "All six phones \u00b7 calendar picker",
