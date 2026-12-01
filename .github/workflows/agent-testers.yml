@@ -193,7 +193,7 @@ jobs:
   build-ios:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
-    runs-on: macos-15
+    runs-on: macos-26   # Stashroo (Expo SDK 58) needs a newer Xcode than macos-15 has
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
