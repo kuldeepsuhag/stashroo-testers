@@ -61,6 +61,12 @@ jobs:
         run: |
           umask 077; printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.pem"
           bash scripts/collect-branch.sh "$RUN" "$RUNNER_TEMP/key.pem" > /dev/null 2>&1 || { echo "::error::could not decrypt run $RUN (is RESULTS_PRIVATE_KEY the right key?)"; rm -f "$RUNNER_TEMP/key.pem"; exit 1; }
+          # Testers kept from a run that paused on the usage limit (KEEP=<run>:<persona>,...)
+          KEEP=$(sed -n 's/^KEEP=\([0-9a-z:,]*\)$/\1/p' stashroo-run.env)
+          for k in $(printf '%s' "$KEEP" | tr ',' '\n' | cut -d: -f1 | sort -u); do
+            [ "$k" = "$RUN" ] || bash scripts/collect-branch.sh "$k" "$RUNNER_TEMP/key.pem" > /dev/null 2>&1 || echo "::warning::could not decrypt kept run $k"
+          done
+          echo "KEEP=$KEEP" >> "$GITHUB_ENV"
           rm -f "$RUNNER_TEMP/key.pem"
           ls "runs/$RUN"
       - name: Read the Stashroo app
@@ -86,6 +92,13 @@ jobs:
           for d in runs/"$RUN"/*/results/*/; do
             p=$(basename "$d"); mkdir -p "$C/reports/$p"
             cp "$d"report.md "$d"findings.json "$C/reports/$p/" 2>/dev/null || true
+          done
+          for k in $(printf '%s' "$KEEP" | tr ',' ' '); do
+            kr=${k%%:*}; kp=${k#*:}
+            for d in runs/"$kr"/*/results/"$kp"/; do
+              [ -d "$d" ] || continue; mkdir -p "$C/reports/$kp"
+              cp "$d"report.md "$d"findings.json "$C/reports/$kp/" 2>/dev/null || true
+            done
           done
           cp "$BRIEF" "$C/brief.md" 2>/dev/null || true
           cp app/docs/TESTING.md "$C/" 2>/dev/null || true
@@ -313,7 +326,7 @@ jobs:
           import json, os, re
           p = json.load(open("lead/out/personas_next.json")); e = os.environ
           t = open("stashroo-run.env").read()
-          sets = {"RUN_NOTE": f'"{e["NOTE"]}"', "REF": e["R"], "LEAD_MODE": e["M"], "LEAD_PR": e["P"], "LEAD_ROUND": e["NEXT"]}
+          sets = {"RUN_NOTE": f'"{e["NOTE"]}"', "REF": e["R"], "LEAD_MODE": e["M"], "LEAD_PR": e["P"], "LEAD_ROUND": e["NEXT"], "KEEP": ""}
           if p["android"] or p["ios"]:
               sets.update({"ANDROID_PERSONAS": ",".join(p["android"]) or "none", "IOS_PERSONAS": ",".join(p["ios"]) or "none"})
           for k, v in sets.items():
@@ -336,7 +349,7 @@ jobs:
         if: steps.again.outputs.started != 'true' && (env.MODE == 'verify' || env.ROUND != '0')
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          sed -i -e 's/^LEAD_MODE=.*/LEAD_MODE=review/' -e 's/^LEAD_PR=.*/LEAD_PR=/' -e 's/^REF=.*/REF=main/' -e 's/^LEAD_ROUND=.*/LEAD_ROUND=0/' stashroo-run.env
+          sed -i -e 's/^LEAD_MODE=.*/LEAD_MODE=review/' -e 's/^LEAD_PR=.*/LEAD_PR=/' -e 's/^REF=.*/REF=main/' -e 's/^LEAD_ROUND=.*/LEAD_ROUND=0/' -e 's/^KEEP=.*/KEEP=/' stashroo-run.env
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git diff --quiet || { git add stashroo-run.env && git commit -qm "Lead: loop finished after round $ROUND, next run tests main" && git pull -q --rebase origin main && git push -q origin HEAD:main; }

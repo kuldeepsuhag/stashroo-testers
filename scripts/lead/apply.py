@@ -138,8 +138,8 @@ if focus and brief.exists():
     t = re.sub(r"<!-- lead:focus -->.*?<!-- /lead:focus -->", block, t, flags=re.S) if "<!-- lead:focus -->" in t else t.replace("Also look at:", block + "\n\nAlso look at:", 1)
     brief.write_text(t)
 nxt = D.get("personas_next") or {}
-(OUT / "personas_next.json").write_text(json.dumps({"android": [p for p in nxt.get("android", []) if p in ("anna", "grace", "malik")],
-                                                    "ios": [p for p in nxt.get("ios", []) if p in ("clara", "noah", "sven")]}))
+(OUT / "personas_next.json").write_text(json.dumps({"android": [p for p in nxt.get("android", []) if re.fullmatch(r"[a-z]+", str(p))][:2],
+                                                    "ios": [p for p in nxt.get("ios", []) if re.fullmatch(r"[a-z]+", str(p))][:2]}))
 # score and counts for the office page (no findings: it's public)
 counts = {d: sum(1 for f in D.get("findings", []) if f.get("decision") == d) for d in ("fix_now", "next", "real_phone", "wont_fix", "needs_kuldeep")}
 V = D.get("verify") or []

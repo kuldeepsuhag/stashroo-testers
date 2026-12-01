@@ -43,8 +43,8 @@ if isinstance(personas, dict) and "personas" in personas:
     personas = personas["personas"]
 plat = {p["id"]: p.get("platform") for p in personas} if isinstance(personas, list) else {k: v.get("platform") for k, v in personas.items()}
 pn = plan.get("personas_next") or {}
-nxt = {"android": [p for p in pn.get("android", []) if plat.get(p) == "android"][:3],   # Pro plan: 3 + 3 per round
-       "ios": [p for p in pn.get("ios", []) if plat.get(p) == "ios"][:3]}
+nxt = {"android": [p for p in pn.get("android", []) if plat.get(p) == "android"][:2],   # Pro plan: 2 + 2 per round
+       "ios": [p for p in pn.get("ios", []) if plat.get(p) == "ios"][:2]}
 if nxt["android"] or nxt["ios"]:
     (OUT / "personas_next.json").write_text(json.dumps(nxt))
 print("next testers:", nxt)
@@ -72,7 +72,9 @@ if sc:
     brief = Path("briefs/stashroo.md"); t = brief.read_text()
     t = re.sub(r"<!-- pm:plan -->.*?<!-- /pm:plan -->", lambda m: block, t, flags=re.S) if "<!-- pm:plan -->" in t \
         else t.replace("Also look at:", block + "\n\nAlso look at:", 1)
-    t = re.sub(r"Budget for this app: about \d+ actions[^\n]*", "Budget for this app: about 120 actions, not 30, so you can run every scenario for you and the seven steps.", t)
+    # A retest round (a short plan) gets a smaller budget, so the round ends sooner and uses less of the plan
+    budget = "about 70 actions: run your scenarios, then stop" if len(sc) <= 15 else "about 120 actions, not 30, so you can run every scenario for you and the seven steps"
+    t = re.sub(r"Budget for this app: about \d+ actions[^\n]*", f"Budget for this app: {budget}.", t)
     brief.write_text(t)
     print(f"{len(sc)} scenarios written to the brief")
 

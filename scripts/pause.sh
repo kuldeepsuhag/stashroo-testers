@@ -23,9 +23,24 @@ MODE=$MODE
 PR=$PR
 SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
+# Testers that finished before the limit: their results are kept (KEEP=<run>:<persona>,...)
+# and the round only runs the others again. The lead reads both runs.
+if [ "$WHAT" = testers ] && [ -n "${KEEP_ADD:-}" ]; then
+  case "$KEEP_ADD" in *[!0-9a-z:,]*) echo "pause.sh: bad KEEP_ADD"; exit 1 ;; esac
+  python3 - "$D/stashroo-run.env" "$KEEP_ADD" <<'PY'
+import re, sys
+path, add = sys.argv[1], sys.argv[2]
+t = open(path).read()
+m = re.search(r"^KEEP=(.*)$", t, re.M)
+keep = [x for x in ((m.group(1) if m else "") + "," + add).split(",") if re.fullmatch(r"\d+:[a-z]+", x)]
+keep = ",".join(dict.fromkeys(keep))
+t = re.sub(r"^KEEP=.*$", f"KEEP={keep}", t, flags=re.M) if m else t.rstrip("\n") + f"\nKEEP={keep}\n"
+open(path, "w").write(t)
+PY
+fi
 cd "$D"
 git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add paused.env && git commit -qm "Paused on a Claude usage limit ($WHAT)" && { git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; }; }
+git add paused.env stashroo-run.env && git commit -qm "Paused on a Claude usage limit ($WHAT)" && { git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; }; }
 cd - >/dev/null; rm -rf "$D"
 LIVE_TOKEN="$GH_TOKEN" PERSONA=lead bash scripts/live.sh say "report | Paused: Claude usage limit. Starts again by itself after the reset" || true
 echo "::warning title=Paused::Claude usage limit reached. resume.yml starts the $WHAT again after the reset (checks every 30 minutes)."

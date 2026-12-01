@@ -45,6 +45,12 @@ jobs:
         run: |
           set -a; . ./stashroo-run.env; set +a
           SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          # Testers whose results are kept from a run that paused on the usage limit: not run again
+          for k in $(printf '%s' "${KEEP:-}" | tr ',' ' '); do
+            p=${k#*:}; ANDROID_PERSONAS=$(printf '%s' ",${ANDROID_PERSONAS}," | sed "s/,$p,/,/g; s/^,//; s/,$//")
+            IOS_PERSONAS=$(printf '%s' ",${IOS_PERSONAS}," | sed "s/,$p,/,/g; s/^,//; s/,$//")
+          done
+          [ -n "${KEEP:-}" ] && echo "Kept from before the pause: $KEEP" | tee -a "$GITHUB_STEP_SUMMARY"
           gh workflow run agent-testers.yml --ref main \
             -f source_repo="$SOURCE_REPO" -f ref="$REF" -f app_dir="$APP_DIR" -f app_id="$APP_ID" -f brief="$BRIEF" \
             -f android_personas="${ANDROID_PERSONAS:-none}" -f ios_personas="${IOS_PERSONAS:-none}" -f model="$MODEL"
@@ -101,8 +107,14 @@ jobs:
           # A tester stopped on the Claude usage limit: its results are half done, so pause the
           # loop and run this round again after the reset (resume.yml), instead of a lead review.
           if gh run view "$ID" --log 2>/dev/null | grep -q "usage limit was reached"; then
+            # Which testers finished anyway: their results are kept, only the others run again
+            KEEP_ADD=""
+            for row in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID/jobs" --paginate -q '.jobs[] | select(.name|test("^(android|ios) \\(")) | select(.conclusion=="success") | "\(.id)=\(.name)"' | sed 's/ (\([a-z]*\),.*/:\1/; s/=\(android\|ios\)//'); do
+              jid=${row%%:*}; who=${row#*:}
+              gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$jid/logs" 2>/dev/null | grep -q "usage limit was reached" || KEEP_ADD="$KEEP_ADD,$ID:$who"
+            done
             git fetch -q origin main && git switch -q -f main && git reset -q --hard origin/main
-            bash scripts/pause.sh testers
+            KEEP_ADD="${KEEP_ADD#,}" bash scripts/pause.sh testers
             echo "Paused: a tester hit the Claude usage limit. This round runs again after the reset." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
