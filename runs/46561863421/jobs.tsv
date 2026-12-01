@@ -1,0 +1,8 @@
+plan	success	
+build-ios	failure	Build Simulator .app (any framework, arm64, unsigned, log kept private)
+build-android	success	
+web	skipped	
+ios	skipped	
+android (anna, light, en-GB, 51.5072,-0.1276, false, Nexus 5, 30, 1.3, Small phone, Android 11)	success	
+android (malik, dark, en-US, 40.7128,-74.006, false, pixel_7, 34, 1.0, Pixel 7, Android 14)	success	
+android (grace, light, en-US, 41.8781,-87.6298, true, pixel_7, 34, 2.0, Pixel 7, Android 14, 200%...	success	
