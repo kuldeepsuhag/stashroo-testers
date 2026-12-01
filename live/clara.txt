@@ -1,1 +1,1 @@
-clara|1796158943|report / Starting the app
+clara|1796158961|setup / Step 1 · Setting up the app
