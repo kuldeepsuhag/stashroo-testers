@@ -77,6 +77,11 @@ jobs:
           set -a; . ./stashroo-run.env; set +a
           C=lead/context; mkdir -p "$C/reports" "$C/decisions" lead/out
           echo "$MODE" > "$C/mode.txt"; echo "$RUN" > "$C/run.txt"
+          # The test, fix, test loop: which round this is, and the branch the fixes go on
+          ROUND=${LEAD_ROUND:-0}; case "$ROUND" in ''|*[!0-9]*) ROUND=0 ;; esac
+          if [ "$MODE" = verify ] && [[ "$REF" == lead/fix-* ]]; then FIX_BRANCH="$REF"; else FIX_BRANCH="lead/fix-$RUN"; fi
+          echo "$ROUND" > "$C/round.txt"
+          { echo "ROUND=$ROUND"; echo "FIX_BRANCH=$FIX_BRANCH"; echo "TESTED_REF=$REF"; } >> "$GITHUB_ENV"
           cp "runs/$RUN/SUMMARY.md" "$C/" 2>/dev/null || true
           for d in runs/"$RUN"/*/results/*/; do
             p=$(basename "$d"); mkdir -p "$C/reports/$p"
@@ -146,14 +151,23 @@ jobs:
         env: { LIVE_TOKEN: "${{ github.token }}", PERSONA: lead }
         run: bash scripts/live.sh say "report | Decisions written for run $RUN" || true
 
-      # ---------- developer: fix the "fix now" items (review mode only) ----------
-      - name: Anything to fix?
-        id: fix
+      # ---------- the loop: test -> lead -> developer -> test again, until the lead says done ----------
+      - name: What next? (fix, test again, or done)
+        id: next
+        env:
+          MAX_ROUNDS: ${{ vars.LEAD_MAX_ROUNDS || '10' }}
         run: |
           n=$(python3 -c 'import json; print(len(json.load(open("lead/out/fix.json"))))' 2>/dev/null || echo 0)
-          echo "count=$n" >> "$GITHUB_OUTPUT"; echo "$n fix now item(s)"
+          # Missing flows_done counts as done, so a lead that forgets it can't loop forever
+          flows=$(python3 -c 'import json; print(str(json.load(open("lead/out/decisions.json")).get("flows_done", True)).lower())' 2>/dev/null || echo true)
+          if [ "$ROUND" -ge "$MAX_ROUNDS" ]; then action=done; why="stopped at the safety limit of $MAX_ROUNDS rounds (repo variable LEAD_MAX_ROUNDS)"
+          elif [ "$n" != 0 ]; then action=fix; why="$n problem(s) to fix"
+          elif [ "$flows" != true ]; then action=retest; why="nothing to fix, but some flows weren't reached or didn't work yet"
+          else action=done; why="no bugs left to fix and every flow worked"; fi
+          echo "count=$n" >> "$GITHUB_OUTPUT"; echo "action=$action" >> "$GITHUB_OUTPUT"
+          echo "Round $ROUND: **$action**: $why" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Developer fixes them
-        if: env.MODE == 'review' && steps.fix.outputs.count != '0'
+        if: steps.next.outputs.action == 'fix'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -162,9 +176,13 @@ jobs:
         run: |
           if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
           LT="$LIVE_TOKEN"; unset LIVE_TOKEN
-          LIVE_TOKEN="$LT" PERSONA=dev bash scripts/live.sh say "report | Fixing ${{ steps.fix.outputs.count }} problems from run $RUN" || true
+          LIVE_TOKEN="$LT" PERSONA=dev bash scripts/live.sh say "report | Fixing ${{ steps.next.outputs.count }} problems from run $RUN" || true
           cp lead/out/fix.json app/lead-fix.json; cp lead/DEV.md app/lead-DEV.md
-          cd app && git switch -q -c "lead/fix-$RUN" && npm ci --silent
+          cd app
+          # A verify round keeps working on the fix branch; a review starts it fresh from main
+          if [ "$MODE" = verify ] && git rev-parse -q --verify "origin/$FIX_BRANCH" >/dev/null; then git switch -q -C "$FIX_BRANCH" "origin/$FIX_BRANCH"
+          else git switch -q -C "$FIX_BRANCH"; fi
+          npm ci --silent
           claude -p "Read lead-DEV.md and do it for the problems in lead-fix.json." \
             --model "$DEV_MODEL" --max-turns 250 --output-format json --permission-mode acceptEdits \
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx jest:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)" \
@@ -172,82 +190,95 @@ jobs:
             > ../dev-output.json 2> ../dev-errors.txt || true
           python3 -c 'import json; d=json.load(open("../dev-output.json")); d=d[-1] if isinstance(d,list) else d; [print("::notice::Developer was not allowed:", x.get("tool_name"), str((x.get("tool_input") or {}).get("file_path") or (x.get("tool_input") or {}).get("command") or "")[:80]) for x in d.get("permission_denials",[])]' 2>/dev/null || true
           cd .. && echo "::notice::Developer agent: $(python3 scripts/agent_status.py dev-output.json dev-errors.txt dev 2>&1 | tail -1 || true)"
-      - name: Check the fix again, open the PR, rerun the testers on it
-        if: env.MODE == 'review' && steps.fix.outputs.count != '0'
+      - name: Check the fix again and open or update the PR
+        id: pr
+        if: steps.next.outputs.action == 'fix'
         env:
           STASHROO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
-          AUTO_RERUN: ${{ vars.LEAD_AUTO_RERUN || 'true' }}
         run: |
           cd app
           SUMMARY=$(cat lead-fix-summary.md 2>/dev/null || echo "No summary written.")
           rm -f lead-fix.json lead-DEV.md lead-fix-summary.md
-          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then echo "The developer changed nothing."; exit 0; fi
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then echo "The developer changed nothing." | tee -a "$GITHUB_STEP_SUMMARY"; echo "checks=none" >> "$GITHUB_OUTPUT"; exit 0; fi
           if npx tsc --noEmit && npx eslint src && npx jest --silent; then CHECKS=pass; else CHECKS=fail; fi
           git config user.name "Stashroo lead agent"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Lead fixes from tester run $RUN
+          git add -A && git commit -qm "Lead fixes from tester run $RUN (round $((ROUND + 1)))
 
           $SUMMARY
 
           Co-Authored-By: Claude <noreply@anthropic.com>"
-          # A re-run of the same tester run's review replaces the earlier fix on this bot branch
-          # (it was built from main, so a plain push is rejected as non-fast-forward).
-          git push -q --force "https://x-access-token:${STASHROO_TOKEN}@github.com/${SOURCE_REPO}.git" "HEAD:refs/heads/lead/fix-$RUN"
+          # Force: a re-run of the same review replaces the earlier fix built from main. In a verify
+          # round this commit sits on top of the branch, so nothing is lost.
+          git push -q --force "https://x-access-token:${STASHROO_TOKEN}@github.com/${SOURCE_REPO}.git" "HEAD:refs/heads/$FIX_BRANCH"
           cd ..
           PR_NUM=$(CHECKS="$CHECKS" SUMMARY="$SUMMARY" python3 - <<'EOF'
           import json, os, urllib.request
           fix = json.load(open("lead/out/fix.json")); run = os.environ["RUN"]; ok = os.environ["CHECKS"] == "pass"
-          body = ("The lead agent decided these need fixing now, and the developer agent fixed them.\n\n"
+          branch = os.environ["FIX_BRANCH"]; rnd = int(os.environ["ROUND"]) + 1
+          body = (f"**Round {rnd}.** The lead agent decided these need fixing now, and the developer agent worked on them.\n\n"
                   + "\n".join(f"Fixes #{f['issue']}: {f['title']}" for f in fix)
                   + f"\n\n**Developer's notes**\n\n{os.environ['SUMMARY'][:5000]}\n\n"
-                  + f"**Checks:** tsc, eslint, jest {'all pass' if ok else 'FAIL: not ready'}.\n\n"
-                  + ("The testers are rerunning on this branch; the lead will comment here with the result. " if ok else "")
+                  + f"**Checks:** tsc, eslint, jest {'all pass' if ok else 'FAIL: the loop stops here until this is fixed'}.\n\n"
+                  + ("The testers run again on this branch; the lead keeps fixing and retesting until every bug is fixed and every flow works. " if ok else "")
                   + "Nothing merges without you.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
-          repo = os.environ["SOURCE_REPO"]; api = f"https://api.github.com/repos/{repo}/pulls"
+          repo = os.environ["SOURCE_REPO"]; api = f"https://api.github.com/repos/{repo}"
           hdr = {"Authorization": f"Bearer {os.environ['STASHROO_TOKEN']}", "Accept": "application/vnd.github+json"}
           def call(url, method="GET", data=None):
               req = urllib.request.Request(url, method=method, headers=hdr,
                                            data=json.dumps(data).encode() if data is not None else None)
               return json.load(urllib.request.urlopen(req))
-          title = f"Lead: fixes from tester run {run}"
-          # A re-run of this review reuses the PR already open for the branch.
-          open_prs = call(f"{api}?state=open&head={repo.split('/')[0]}:lead/fix-{run}")
-          if open_prs:
-              n = open_prs[0]["number"]; call(f"{api}/{n}", "PATCH", {"title": title, "body": body})
+          open_prs = call(f"{api}/pulls?state=open&head={repo.split('/')[0]}:{branch}")
+          if open_prs:   # later rounds: one PR for the whole loop, a comment per round
+              n = open_prs[0]["number"]; call(f"{api}/issues/{n}/comments", "POST", {"body": body})
               print(n)
           else:
-              print(call(api, "POST", {"title": title, "head": f"lead/fix-{run}", "base": "main", "body": body, "draft": not ok})["number"])
+              print(call(f"{api}/pulls", "POST", {"title": f"Lead: fixes from tester run {run}", "head": branch, "base": "main",
+                                                 "body": body, "draft": not ok})["number"])
           EOF
           )
-          echo "Opened PR #$PR_NUM (checks: $CHECKS)" | tee -a "$GITHUB_STEP_SUMMARY"
-          [ "$CHECKS" = pass ] && [ "$AUTO_RERUN" = true ] || exit 0
-          # Rerun once, on the fix branch, with the testers the lead picked; verify mode stops the loop.
-          python3 - <<EOF
-          import json, re
-          p = json.load(open("lead/out/personas_next.json"))
+          echo "PR #$PR_NUM updated (checks: $CHECKS)" | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "pr=$PR_NUM"; echo "checks=$CHECKS"; } >> "$GITHUB_OUTPUT"
+      - name: Test again
+        id: again
+        if: (steps.next.outputs.action == 'fix' && steps.pr.outputs.checks == 'pass') || steps.next.outputs.action == 'retest'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTO_RERUN: ${{ vars.LEAD_AUTO_RERUN || 'true' }}
+          NEW_PR: ${{ steps.pr.outputs.pr }}
+        run: |
+          [ "$AUTO_RERUN" = true ] || { echo "LEAD_AUTO_RERUN is off: not testing again."; exit 0; }
+          NEXT=$((ROUND + 1)); P="${NEW_PR:-$PR}"
+          # With a fix PR, test its branch in verify mode; with nothing fixed yet, test the same ref again
+          if [ -n "$P" ]; then R="$FIX_BRANCH"; M=verify; NOTE="Round $NEXT: retest PR #$P (from run $RUN)"
+          else R="$TESTED_REF"; M=review; NOTE="Round $NEXT: test the flows not done yet (after run $RUN)"; fi
+          R="$R" M="$M" P="$P" NOTE="$NOTE" NEXT="$NEXT" python3 - <<'EOF'
+          import json, os, re
+          p = json.load(open("lead/out/personas_next.json")); e = os.environ
           t = open("stashroo-run.env").read()
-          sets = {"RUN_NOTE": '"Verify lead fixes (PR #$PR_NUM, from run $RUN)"', "REF": "lead/fix-$RUN",
-                  "ANDROID_PERSONAS": ",".join(p["android"]), "IOS_PERSONAS": ",".join(p["ios"]),
-                  "LEAD_MODE": "verify", "LEAD_PR": "$PR_NUM"}
+          sets = {"RUN_NOTE": f'"{e["NOTE"]}"', "REF": e["R"], "LEAD_MODE": e["M"], "LEAD_PR": e["P"], "LEAD_ROUND": e["NEXT"]}
+          if p["android"] or p["ios"]:
+              sets.update({"ANDROID_PERSONAS": ",".join(p["android"]) or "none", "IOS_PERSONAS": ",".join(p["ios"]) or "none"})
           for k, v in sets.items():
               t = re.sub(rf"^{k}=.*$", f"{k}={v}", t, flags=re.M) if re.search(rf"^{k}=", t, re.M) else t.rstrip("\n") + f"\n{k}={v}\n"
           open("stashroo-run.env", "w").write(t)
           EOF
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git add stashroo-run.env && git commit -qm "Lead: rerun the testers on lead/fix-$RUN (PR #$PR_NUM)" && git pull -q --rebase origin main && git push -q origin HEAD:main
+          git add stashroo-run.env && git commit -qm "Lead: round $NEXT, test $R again" && git pull -q --rebase origin main && git push -q origin HEAD:main
           gh workflow run stashroo-start.yml --ref main
+          echo "started=true" >> "$GITHUB_OUTPUT"
+          echo "Round $NEXT started on $R" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Final live state for the office page
         if: always() && env.RUN != ''
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           pkill -f scripts/live_state.py || true
           python3 scripts/live_state.py "$RUN" --once > /dev/null 2>&1 || true
-      - name: After a verify run, point the next run back at main
-        if: env.MODE == 'verify'
+      - name: Loop finished, point the next run back at main
+        if: steps.again.outputs.started != 'true' && (env.MODE == 'verify' || env.ROUND != '0')
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          sed -i -e 's/^LEAD_MODE=.*/LEAD_MODE=review/' -e 's/^LEAD_PR=.*/LEAD_PR=/' -e 's/^REF=.*/REF=main/' stashroo-run.env
+          sed -i -e 's/^LEAD_MODE=.*/LEAD_MODE=review/' -e 's/^LEAD_PR=.*/LEAD_PR=/' -e 's/^REF=.*/REF=main/' -e 's/^LEAD_ROUND=.*/LEAD_ROUND=0/' stashroo-run.env
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git diff --quiet || { git add stashroo-run.env && git commit -qm "Lead: verify done, next run tests main" && git pull -q --rebase origin main && git push -q origin HEAD:main; }
+          git diff --quiet || { git add stashroo-run.env && git commit -qm "Lead: loop finished after round $ROUND, next run tests main" && git pull -q --rebase origin main && git push -q origin HEAD:main; }
