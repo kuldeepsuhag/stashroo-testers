@@ -48,8 +48,8 @@ Focus this round (set by the lead): spend extra actions on these, as your person
 - On a phone with the largest text, start an expense, press Back, and see whether you can get back to what you typed
 - Save a backup, then cancel at the share screen, and check what Settings says; then save one properly and check again
 - From a fresh install, set up the app with a fortnightly pay and a payday in the last week, with the keyboard open, until you reach Home
-- At large text, scroll to the bottom of Welcome, Goals, Add bill, Add fund and the Payday plan and check you can read and tap the last item
-- Check safe-to-spend by hand after adding expenses, then close and reopen the app and confirm everything is still there
+- At large text, scroll to the bottom of Welcome, Goals, Add bill, Add fund, Activity and the Payday plan and check you can read and tap the last item
+- Check safe-to-spend by hand after adding expenses, try amounts like 0, 0.01 and a long name, look at the empty Activity and Bills screens, then close and reopen the app and confirm everything is still
 <!-- /lead:focus -->
 
 Also look at: empty states before you add things, long names and odd amounts
