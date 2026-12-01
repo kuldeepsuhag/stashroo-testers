@@ -21,7 +21,9 @@ D = json.loads((OUT / "decisions.json").read_text())
 TODAY = datetime.date.today().isoformat()
 RUN_URL = f"https://github.com/{HERE}/actions/runs/{RUN}" if HERE else ""
 LABELS = {"fix_now": ("lead: fix now", "d73a4a"), "next": ("lead: next", "fbca04"),
-          "real_phone": ("lead: check on a real phone", "1d76db"), "tester": ("tester finding", "c5def5")}
+          "real_phone": ("lead: check on a real phone", "1d76db"), "needs_kuldeep": ("lead: needs Kuldeep", "8250df"),
+          "tester": ("tester finding", "c5def5")}
+DECISION_LABELS = [v[0] for k, v in LABELS.items() if k != "tester"]
 
 
 def api(method, path, body=None):
@@ -56,13 +58,17 @@ for i in open_issues:
 fix = []
 for f in D.get("findings", []):
     dec, key = f.get("decision"), re.sub(r"[^\w-]", "", f.get("key", ""))[:60]
-    if dec not in ("fix_now", "next", "real_phone") or not key:
+    if dec not in ("fix_now", "next", "real_phone", "needs_kuldeep") or not key:
         continue
     num = f.get("existing_issue") or by_key.get(key)
     if num:
         api("POST", f"/issues/{num}/comments", {"body": clean(
             f"Seen again in [run {RUN}]({RUN_URL}) ({', '.join(f.get('personas', []))}). "
             f"Lead decision now: **{dec.replace('_', ' ')}**. {f.get('reason', '')}")})
+        # one decision label at a time: a backlog issue pulled back in loses "lead: next"
+        for old in DECISION_LABELS:
+            if old != LABELS[dec][0]:
+                api("DELETE", f"/issues/{num}/labels/{urllib.request.quote(old)}")
         api("POST", f"/issues/{num}/labels", {"labels": [LABELS[dec][0]]})
     else:
         body = clean(
@@ -75,9 +81,11 @@ for f in D.get("findings", []):
                                    "labels": [LABELS["tester"][0], LABELS[dec][0]]})
         num = r and r.get("number")
     if dec == "fix_now" and num:
-        fix.append({"issue": num, **{k: f.get(k) for k in ("title", "screen", "detail", "acceptance", "personas")}})
-(OUT / "fix.json").write_text(json.dumps(fix[:5], indent=2))
-print(f"fix_now issues: {[x['issue'] for x in fix[:5]]}")
+        fix.append({"issue": num, "key": key, **{k: f.get(k) for k in ("title", "screen", "detail", "acceptance", "personas", "priority")}})
+# No cap: the project manager splits these into work packages for the developer
+seen = set(); fix = [x for x in fix if not (x["issue"] in seen or seen.add(x["issue"]))]
+(OUT / "fix.json").write_text(json.dumps(fix, indent=2))
+print(f"fix_now issues: {[x['issue'] for x in fix]}")
 
 # ---- verify mode: report on the fix PR ----
 if MODE == "verify" and PR:
@@ -131,6 +139,6 @@ nxt = D.get("personas_next") or {}
 (OUT / "personas_next.json").write_text(json.dumps({"android": [p for p in nxt.get("android", []) if p in ("anna", "grace", "malik")],
                                                     "ios": [p for p in nxt.get("ios", []) if p in ("clara", "noah", "sven")]}))
 # score and counts for the office page (no findings: it's public)
-counts = {d: sum(1 for f in D.get("findings", []) if f.get("decision") == d) for d in ("fix_now", "next", "real_phone", "wont_fix")}
+counts = {d: sum(1 for f in D.get("findings", []) if f.get("decision") == d) for d in ("fix_now", "next", "real_phone", "wont_fix", "needs_kuldeep")}
 (OUT / "office.json").write_text(json.dumps({"score": D.get("score"), "reports": D.get("reports"), "mode": MODE, "counts": counts, "run": RUN}))
 print("applied", counts)

@@ -133,12 +133,40 @@ jobs:
       - name: Carry out the decisions (issues, log, next focus)
         env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
         run: python3 scripts/lead/apply.py "$RUN" "$MODE" "$PR"
+      - name: Project manager plans the work, then the lead signs it off
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PM_MODEL: ${{ vars.PM_MODEL || vars.LEAD_MODEL || 'sonnet' }}
+          LEAD_MODEL: ${{ vars.LEAD_MODEL || 'sonnet' }}
+          LIVE_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
+          LT="$LIVE_TOKEN"; unset LIVE_TOKEN
+          LIVE_TOKEN="$LT" PERSONA=pm bash scripts/live.sh say "report | Planning the fixes and the next tests" || true
+          # Same separate folder as the lead: they can write only there
+          W="$RUNNER_TEMP/lead-work"
+          cp -f lead/PM.md lead/SIGNOFF.md "$W/lead/"; cp -f lead/out/*.json "$W/lead/out/"; cp -f personas.json "$W/lead/context/personas.json"
+          run_agent() { ( cd "$W" && claude -p "$1" --model "$2" --max-turns 120 --output-format json --permission-mode acceptEdits \
+              --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "Bash,WebFetch,WebSearch" \
+              > "$GITHUB_WORKSPACE/$3-output.json" 2> "$GITHUB_WORKSPACE/$3-errors.txt" ) || true
+            echo "::notice::$3: $(python3 scripts/agent_status.py "$3-output.json" "$3-errors.txt" "$3" 2>&1 | tail -1 || true)"; }
+          run_agent "Read lead/PM.md and do it. RUN=$RUN ROUND=$ROUND. Write only lead/out/plan.json and lead/out/discussion.md." "$PM_MODEL" pm
+          LIVE_TOKEN="$LT" PERSONA=lead bash scripts/live.sh say "report | Discussing the plan with the project manager" || true
+          if [ -s "$W/lead/out/plan.json" ]; then
+            run_agent "Read lead/SIGNOFF.md and do it. Write only lead/out/plan.json and lead/out/discussion.md." "$LEAD_MODEL" signoff
+          fi
+          cp -f "$W/lead/out/plan.json" "$W/lead/out/discussion.md" lead/out/ 2>/dev/null || true
+          LIVE_TOKEN="$LT" PERSONA=pm bash scripts/live.sh say "report | Plan agreed with the lead" || true
+      - name: Carry out the plan (work packages, testers, scenarios)
+        env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
+        run: python3 scripts/lead/plan.py "$RUN"
       - name: Save the next focus and the office score
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if ! git diff --quiet briefs/; then git add briefs/ && git commit -qm "Lead: focus for the next run (after run $RUN)" && git pull -q --rebase origin main && git push -q origin HEAD:main; fi
+          if ! git diff --quiet briefs/; then git add briefs/ && git commit -qm "Lead and PM: test plan for the next run (after run $RUN)" && git pull -q --rebase origin main && git push -q origin HEAD:main; fi
           git fetch -q origin gh-pages && git worktree add -q ../pages origin/gh-pages && python3 - <<'EOF'
           import json, datetime
           o = json.load(open("lead/out/office.json")); p = "../pages/notes.json"
@@ -181,19 +209,35 @@ jobs:
           if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
           LT="$LIVE_TOKEN"; unset LIVE_TOKEN
           LIVE_TOKEN="$LT" PERSONA=dev bash scripts/live.sh say "report | Fixing ${{ steps.next.outputs.count }} problems from run $RUN" || true
-          cp lead/out/fix.json app/lead-fix.json; cp lead/DEV.md app/lead-DEV.md
+          cp lead/DEV.md app/lead-DEV.md
           cd app
           # A verify round keeps working on the fix branch; a review starts it fresh from main
           if [ "$MODE" = verify ] && git rev-parse -q --verify "origin/$FIX_BRANCH" >/dev/null; then git switch -q -C "$FIX_BRANCH" "origin/$FIX_BRANCH"
           else git switch -q -C "$FIX_BRANCH"; fi
+          echo "DEV_BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           npm ci --silent
-          claude -p "Read lead-DEV.md and do it for the problems in lead-fix.json." \
-            --model "$DEV_MODEL" --max-turns 250 --output-format json --permission-mode acceptEdits \
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx jest:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)" \
-            --disallowedTools "WebFetch,WebSearch" \
-            > ../dev-output.json 2> ../dev-errors.txt || true
-          python3 -c 'import json; d=json.load(open("../dev-output.json")); d=d[-1] if isinstance(d,list) else d; [print("::notice::Developer was not allowed:", x.get("tool_name"), str((x.get("tool_input") or {}).get("file_path") or (x.get("tool_input") or {}).get("command") or "")[:80]) for x in d.get("permission_denials",[])]' 2>/dev/null || true
-          cd .. && echo "::notice::Developer agent: $(python3 scripts/agent_status.py dev-output.json dev-errors.txt dev 2>&1 | tail -1 || true)"
+          git config user.name "Stashroo lead agent"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -s ../lead/out/batches.json ] || python3 -c 'import json; f=json.load(open("../lead/out/fix.json")); json.dump([{"name":"Fixes","why":"","items":f[i:i+6]} for i in range(0,len(f),6)], open("../lead/out/batches.json","w"))'
+          N=$(python3 -c 'import json; print(len(json.load(open("../lead/out/batches.json"))))')
+          : > ../dev-summary-all.md
+          for i in $(seq 0 $((N - 1))); do
+            NAME=$(python3 -c "import json; print(json.load(open('../lead/out/batches.json'))[$i]['name'])")
+            python3 -c "import json; json.dump(json.load(open('../lead/out/batches.json'))[$i]['items'], open('lead-fix.json','w'), indent=2)"
+            LIVE_TOKEN="$LT" PERSONA=dev bash ../scripts/live.sh say "report | Package $((i + 1)) of $N: $NAME" || true
+            claude -p "Read lead-DEV.md and do it for the problems in lead-fix.json (work package $((i + 1)) of $N: $NAME)." \
+              --model "$DEV_MODEL" --max-turns 200 --output-format json --permission-mode acceptEdits \
+              --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx jest:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)" \
+              --disallowedTools "WebFetch,WebSearch" \
+              > ../dev-output.json 2> ../dev-errors.txt || true
+            python3 -c 'import json; d=json.load(open("../dev-output.json")); d=d[-1] if isinstance(d,list) else d; [print("::notice::Developer was not allowed:", x.get("tool_name"), str((x.get("tool_input") or {}).get("file_path") or (x.get("tool_input") or {}).get("command") or "")[:80]) for x in d.get("permission_denials",[])]' 2>/dev/null || true
+            echo "::notice::Developer, package $((i + 1)) of $N ($NAME): $(cd .. && python3 scripts/agent_status.py dev-output.json dev-errors.txt dev 2>&1 | tail -1 || true)"
+            { echo "### Package $((i + 1)): $NAME"; cat lead-fix-summary.md 2>/dev/null || echo "No notes."; echo; } >> ../dev-summary-all.md
+            rm -f lead-fix.json lead-fix-summary.md
+            git add -A -- . ':!lead-DEV.md' && { git diff --cached --quiet || git commit -qm "Lead fixes, package $((i + 1)) of $N: $NAME (run $RUN)
+
+          Co-Authored-By: Claude <noreply@anthropic.com>"; }
+          done
+          cd ..
       - name: Check the fix again and open or update the PR
         id: pr
         if: steps.next.outputs.action == 'fix'
@@ -201,16 +245,14 @@ jobs:
           STASHROO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
         run: |
           cd app
-          SUMMARY=$(cat lead-fix-summary.md 2>/dev/null || echo "No summary written.")
+          SUMMARY=$(cat ../dev-summary-all.md 2>/dev/null || echo "No summary written.")
           rm -f lead-fix.json lead-DEV.md lead-fix-summary.md
-          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then echo "The developer changed nothing." | tee -a "$GITHUB_STEP_SUMMARY"; echo "checks=none" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if npx tsc --noEmit && npx eslint src && npx jest --silent; then CHECKS=pass; else CHECKS=fail; fi
           git config user.name "Stashroo lead agent"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Lead fixes from tester run $RUN (round $((ROUND + 1)))
+          git add -A && { git diff --cached --quiet || git commit -qm "Lead fixes from tester run $RUN (round $((ROUND + 1)))
 
-          $SUMMARY
-
-          Co-Authored-By: Claude <noreply@anthropic.com>"
+          Co-Authored-By: Claude <noreply@anthropic.com>"; }
+          if [ "$(git rev-list --count "$DEV_BASE"..HEAD)" = 0 ]; then echo "The developer changed nothing." | tee -a "$GITHUB_STEP_SUMMARY"; echo "checks=none" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if npx tsc --noEmit && npx eslint src && npx jest --silent; then CHECKS=pass; else CHECKS=fail; fi
           # Force: a re-run of the same review replaces the earlier fix built from main. In a verify
           # round this commit sits on top of the branch, so nothing is lost.
           git push -q --force "https://x-access-token:${STASHROO_TOKEN}@github.com/${SOURCE_REPO}.git" "HEAD:refs/heads/$FIX_BRANCH"
@@ -221,7 +263,8 @@ jobs:
           branch = os.environ["FIX_BRANCH"]; rnd = int(os.environ["ROUND"]) + 1
           body = (f"**Round {rnd}.** The lead agent decided these need fixing now, and the developer agent worked on them.\n\n"
                   + "\n".join(f"Fixes #{f['issue']}: {f['title']}" for f in fix)
-                  + f"\n\n**Developer's notes**\n\n{os.environ['SUMMARY'][:5000]}\n\n"
+                  + f"\n\n**Developer's notes**\n\n{os.environ['SUMMARY'][:20000]}\n\n"
+                  + (f"<details><summary>Lead and project manager: the plan</summary>\n\n{open('lead/out/discussion.md').read()[:30000]}\n</details>\n\n" if os.path.exists('lead/out/discussion.md') else "")
                   + f"**Checks:** tsc, eslint, jest {'all pass' if ok else 'FAIL: the loop stops here until this is fixed'}.\n\n"
                   + ("The testers run again on this branch; the lead keeps fixing and retesting until every bug is fixed and every flow works. " if ok else "")
                   + "Nothing merges without you.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")

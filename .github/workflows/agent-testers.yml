@@ -246,7 +246,7 @@ jobs:
   android:
     needs: [plan, build-android]
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 10   # model usage: see "Costs and limits" in the README
@@ -385,7 +385,7 @@ jobs:
   ios:
     needs: [plan, build-ios]
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 5   # free plan: 5 macOS jobs at once
