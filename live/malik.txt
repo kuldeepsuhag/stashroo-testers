@@ -1,1 +1,1 @@
-malik|1796157365|add / Step 3  Logging a yesterday expense
+malik|1796157486|add / Step 3  Backing out of a half-typed expense
