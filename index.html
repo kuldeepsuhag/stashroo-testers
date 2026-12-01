@@ -50,9 +50,20 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;padding:14p
 .mapTop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px Manrope,sans-serif;cursor:pointer}
 .btn:focus-visible{outline:3px solid var(--run);outline-offset:2px}
-#map{width:100%;flex:1;min-height:0;display:block}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(22,33,61,.92);color:var(--ink);font:800 22px Manrope,sans-serif;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px Manrope,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--run);background:#1d3157}.chip i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#0b1224}
+.chip.plain{padding:0 14px}
+.zb:focus-visible,.chip:focus-visible{outline:3px solid var(--run);outline-offset:2px}
+.mbar{display:none}
 .foot{font-size:12px;color:var(--muted)}.foot a{color:#9fd0ff}
-@media(max-width:900px){main{order:-1;height:calc(62vw + 100px);min-height:320px;position:relative}aside{max-width:none;border-right:0;border-top:1px solid #26345a}}
+@media(max-width:900px){main{order:-1;height:calc(100svh - 24px);min-height:460px;max-height:860px;position:relative;padding:10px 10px 8px}aside{max-width:none;border-right:0;border-top:1px solid #26345a}
+ .mbar{display:flex;align-items:center;gap:8px;font-size:13px}.mtitle{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mbar b{white-space:nowrap;color:var(--muted);font-weight:700}
+ .mapTop{display:none}.stage{background:rgba(15,22,42,.45)}}
 </style>
 </head>
 <body>
@@ -76,11 +87,14 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;padding:14p
     <div class="foot">Testers post one line per step: the part of the app and what they're doing. What they find stays sealed until the end. Data: <a href="https://github.com/kuldeepsuhag/stashroo-testers/actions">GitHub Actions</a> and the <a href="https://github.com/kuldeepsuhag/stashroo-testers/commits/live">live branch</a>.</div>
   </aside>
   <main>
-    <div class="mapTop"><div class="small" id="followLine">Whole office</div><button class="btn" id="whole">Whole office</button></div>
-    <svg id="map" viewBox="-585 -70 1020 600" role="img" aria-label="3D map of the Stashroo app, with each tester standing in the part of the app they are testing">
+    <div class="mbar" aria-live="polite"><span class="dot" id="mdot"></span><span class="mtitle" id="mTitle">Stashroo test office</span><b id="mEta"></b></div>
+    <div class="mapTop"><div class="small" id="followLine">Whole office</div></div>
+    <div class="stage"><svg id="map" viewBox="-585 -70 1020 600" role="img" aria-label="3D map of the Stashroo app, with each tester standing in the part of the app they are testing">
       <g id="floor"></g><g id="rooms"></g><g id="props"></g><g id="ppl"></g><g id="labels"></g>
     </svg>
-    <div class="foot" id="hint">Tap anyone to follow them. Testers walk to the part of the app they're testing; anyone free heads to the lobby.</div>
+      <div class="zoom"><button class="zb" id="zin" aria-label="Zoom in">+</button><button class="zb" id="zout" aria-label="Zoom out">−</button></div></div>
+    <div class="chips" id="chips" role="group" aria-label="Camera"></div>
+    <div class="foot" id="hint">Drag to move, pinch or use + and − to zoom, tap anyone to follow them.</div>
   </main>
 </div>
 <script>
@@ -255,6 +269,49 @@ function drawPerson(p,now){
   return g;
 }
 
+/* ---------- camera ---------- */
+let cam='auto',manual=null,dragging=false;
+const WHOLE=[-585,-70,1020,600];
+function aspect(){const r=$('map').getBoundingClientRect();return r.width&&r.height?r.width/r.height:1.7}
+function fit(cx,cy,w,h){const a=aspect();if(w/h<a)w=h*a;else h=w/a;return[cx-w/2,cy-h/2,w,h]}
+function camTarget(){
+  const small=innerWidth<700;
+  if(cam==='manual'&&manual)return manual;
+  if(cam==='whole')return fit(WHOLE[0]+WHOLE[2]/2,WHOLE[1]+WHOLE[3]/2,WHOLE[2],WHOLE[3]);
+  const f=people.find(p=>p.id===follow);
+  if(f){const c=iso(f.x,f.y);return fit(c[0],c[1]-40,small?300:520,small?300:320)}
+  // auto: frame whoever is working; with nobody working, the lobby
+  const busy=people.filter(p=>p.state==='test'||p.state==='prep'||p.state==='busy');
+  const set=busy.length?busy:people.filter(p=>p.zone==='lobby'||p.zone==='coffee');
+  const xs=[],ys=[];for(const p of set.length?set:people){const c=iso(p.x,p.y);xs.push(c[0]);ys.push(c[1]-50)}
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const w=Math.max(small?320:560,maxx-minx+(small?160:260)),h=Math.max(small?300:340,maxy-miny+(small?170:220));
+  return fit((minx+maxx)/2,(miny+maxy)/2,Math.min(w,1100),Math.min(h,720));
+}
+function setCam(mode){cam=mode;if(mode!=='follow')follow=null;renderChips();renderPanel()}
+const svg=$('map'),ptrs=new Map();let moved=0,pinch0=null;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;svg.setPointerCapture(e.pointerId);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),v:[...view]}}});
+svg.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
+  const r=svg.getBoundingClientRect(),k=view[2]/r.width;
+  if(ptrs.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;
+    dragging=true;manual=[view[0]-dx*k,view[1]-dy*k,view[2],view[3]];cam='manual';follow=null;view=[...manual]}
+  p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];const s=pinch0.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y));
+    const v=pinch0.v,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,w=Math.max(220,Math.min(1400,v[2]*s)),h=w*v[3]/v[2];
+    manual=[cx-w/2,cy-h/2,w,h];cam='manual';follow=null;view=[...manual];dragging=true;moved=99}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;if(!ptrs.size){if(dragging){dragging=false;renderChips()}}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
+function zoom(s){const v=view,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2,w=Math.max(220,Math.min(1400,v[2]*s)),h=w*v[3]/v[2];manual=[cx-w/2,cy-h/2,w,h];cam='manual';follow=null;renderChips()}
+$('zin').addEventListener('click',()=>zoom(1/1.35));$('zout').addEventListener('click',()=>zoom(1.35));
+function renderChips(){
+  const order=[...people].sort((a,b)=>(b.state==='test'||b.state==='busy')-(a.state==='test'||a.state==='busy'));
+  $('chips').innerHTML=`<button class="chip plain${cam==='auto'&&!follow?' on':''}" data-cam="auto">Auto</button><button class="chip plain${cam==='whole'?' on':''}" data-cam="whole">Whole office</button>`
+    +order.map(p=>`<button class="chip${follow===p.id?' on':''}" data-id="${p.id}"><i style="background:${p.shirt}">${esc(p.name[0])}</i>${esc(p.name)}</button>`).join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cam)setCam(b.dataset.cam);else{follow=b.dataset.id;cam='follow';renderChips();renderPanel()}});
+
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -271,9 +328,7 @@ function frame(now){
           if(p.state==='done'&&p.justDone){p.pose='cheer';p.justDone=false;setTimeout(()=>{if(p.pose==='cheer')p.pose='stand'},2500)}}}
       else{p.x+=(tg[0]-p.x)/d*sp;p.y+=(tg[1]-p.y)/d*sp}}
   }
-  const f=people.find(p=>p.id===follow);
-  const target=f?(c=>[c[0]-260,c[1]-210,520,320])(iso(f.x,f.y)):[-585,-70,1020,600];
-  view=view.map((v,k)=>v+(target[k]-v)*(reduce?1:.08));
+  view=view.map((v,k)=>v+(camTarget()[k]-v)*(reduce||dragging?1:.08));
   $('map').setAttribute('viewBox',view.map(v=>v.toFixed(1)).join(' '));
   drawRooms(now);
   $('ppl').innerHTML=[...people].sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(p=>drawPerson(p,now)).join('');
@@ -393,19 +448,19 @@ function renderPanel(){
   $('etaSub').textContent=!jobs.length?'no run yet':all?'':'left (estimate)';
   $('todo').innerHTML=notes.waiting.map(w=>`<div><b>!</b><span>${esc(w.title)}</span></div>`).join('')||'<div><span>Nothing right now.</span></div>';
   $('hist').innerHTML=notes.history.map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span></span><em>${esc(h.score??'')}</em></div>`).join('');
+  $('mTitle').textContent=env.RUN_NOTE||'Stashroo test office';$('mEta').textContent=$('eta').textContent==='–'?'':$('eta').textContent;$('mdot').className=$('dot').className;
   const f=people.find(p=>p.id===follow);
   $('followLine').textContent=f?`Following ${f.name} · ${f.device}`:`Whole office · ${tp.length} testing, ${free.length} in the lobby`;
 }
 
 /* ---------- controls ---------- */
-const pick=id=>{follow=id;renderPanel()};
-$('ppl').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)pick(g.dataset.id)});
+const pick=id=>{follow=id;cam=id?'follow':'auto';renderChips();renderPanel()};
+$('ppl').addEventListener('click',e=>{if(moved>=6)return;const g=e.target.closest('[data-id]');if(g)pick(g.dataset.id)});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
 $('leadRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
-$('whole').addEventListener('click',()=>pick(null));
 setInterval(()=>{if(Date.now()>=nextPoll){nextPoll=Date.now()+60000;poll()}else renderPanel()},5000);
 
-drawFloor();drawStaticProps();requestAnimationFrame(frame);
+drawFloor();drawStaticProps();renderChips();requestAnimationFrame(frame);
 fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n}).catch(()=>{}).finally(()=>poll());
 }
 </script>
