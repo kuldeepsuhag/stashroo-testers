@@ -28,6 +28,12 @@
   ],
   "history": [
     {
+      "when": "2 Dec, 00:20",
+      "title": "Lead check of fixes \u00b7 24 fix now, 0 next",
+      "score": 6.5,
+      "reports": 39
+    },
+    {
       "when": "1 Dec, 23:14",
       "title": "Lead check of fixes \u00b7 5 fix now, 1 next",
       "score": 6.4,
@@ -68,12 +74,6 @@
       "title": "All six phones \u00b7 calendar picker",
       "score": 6.1,
       "reports": 56
-    },
-    {
-      "when": "1 Dec, 16:25",
-      "title": "All six phones \u00b7 date strip",
-      "score": 5.2,
-      "reports": 57
     }
   ]
 }
