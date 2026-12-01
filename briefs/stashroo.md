@@ -1,7 +1,10 @@
 # Brief: Stashroo (pay-cycle budgeting, works offline, no account)
 
 Read AGENT_BRIEF.md first: its tools, rules and final report all apply.
-Only the goal changes, because Stashroo needs no account.
+Only the goal and the budget change, because Stashroo needs no account.
+
+Budget for this app: about 70 actions, not 30, so you can finish all seven steps below.
+Work through them in order, and keep a few actions for the relaunch check (step 7).
 
 About the app: Stashroo tells people how much is safe to spend until their next
 payday, after bills, buy now pay later (BNPL) payments and savings are set aside.
