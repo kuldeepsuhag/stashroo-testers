@@ -1,1 +1,1 @@
-dev|1796131551|report / Package 4 of 5: Accessibility: clipped ends, touch size, contrast, screen reader
+dev|1796131642|report / Package 5 of 5: Polish: thousands separators, tour box, setup Back
