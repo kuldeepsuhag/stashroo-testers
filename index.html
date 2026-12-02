@@ -141,15 +141,18 @@ const LOOK={anna:['#ff8fab','#334155','#f1c7a6','#5b3a29','long'],grace:['#ffd16
   clara:['#c77dff','#3f3f46','#f3cfb3','#a0522d','bob'],noah:['#4cc9f0','#1f2937','#c68a62','#3b2a20','curly'],sven:['#f8961e','#374151','#f6d7c3','#f1d36b','short'],yuki:['#a3e635','#1f2937','#f1d1b5','#111111','bob'],
   jonas:['#60a5fa','#334155','#f2cfb6','#7c4a2a','short'],amira:['#f0abfc','#3f3f46','#b9805a','#111111','long'],mateo:['#fdba74','#1f2937','#d39b72','#2b1a12','curly'],giulia:['#86efac','#334155','#f3cfb3','#5b3a29','long'],
   minjun:['#c4b5fd','#1f2937','#f1d1b5','#111111','short'],wei:['#fca5a5','#1e293b','#ecc8a8','#111111','bob'],
-  lead:['#e2e8f0','#0f172a','#d8a47f','#2d2d2d','short'],pm:['#c79bff','#1f2937','#f0c4a0','#6b3b1f','bun'],dev:['#64748b','#111827','#b07a55','#1c1917','curly'],you:['#ff9f6b','#1e293b','#c99572','#1a1a1a','short']};
+  liam:['#fb923c','#1e293b','#e8b996','#b45309','short'],priya:['#f472b6','#334155','#a86b45','#111111','long'],jack:['#38bdf8','#1f2937','#f1c7a6','#3b2416','curly'],
+  olivia:['#c77dff','#3f3f46','#f3cfb3','#e5c07b','bob'],harry:['#60a5fa','#334155','#f2cfb6','#7c4a2a','short'],margaret:['#f8961e','#374151','#f6d7c3','#e5e5e5','bun'],
+  chloe:['#a3e635','#1f2937','#f1d1b5','#5b3a29','long'],david:['#fca5a5','#1e293b','#8d5a3b','#111111','short'],ruby:['#fdba74','#1f2937','#e8b996','#b91c1c','long'],
+  lead:['#e2e8f0','#0f172a','#d8a47f','#2d2d2d','short'],pm:['#c79bff','#1f2937','#f0c4a0','#6b3b1f','bun'],dev:['#64748b','#111827','#b07a55','#1c1917','curly'],design:['#f9a8d4','#312e81','#e9c39f','#4a2a1a','bob'],you:['#ff9f6b','#1e293b','#c99572','#1a1a1a','short']};
 const ANDROID=['anna','grace','malik','layla','kenji','lucia','ravi','olga','felipe','mehmet'],IOS=['clara','noah','sven','yuki','jonas','amira','mateo','giulia','minjun','wei'];
 const people=[],byId={};
 function person(id){if(byId[id])return byId[id];const l=LOOK[id]||['#a3e635','#334155','#e8b996','#3b2a20','short'];
-  const dept=id==='lead'?'Leadership':id==='pm'?'Product':id==='dev'?'Engineering':id==='you'?'CEO':'QA';
-  const p={id,name:id==='pm'?'PM':id[0].toUpperCase()+id.slice(1),dept,shirt:l[0],pants:l[1],skin:l[2],hair:l[3],style:l[4],
+  const dept=id==='lead'?'Leadership':id==='pm'||id==='design'?'Product':id==='dev'?'Engineering':id==='you'?'CEO':'QA';
+  const p={id,name:id==='pm'?'PM':id==='design'?'Designer':id[0].toUpperCase()+id.slice(1),dept,shirt:l[0],pants:l[1],skin:l[2],hair:l[3],style:l[4],
     x:0,y:0,path:[],task:'idle',say:'',sayUntil:0,carry:'',t:people.length*1.31,dir:1,next:0,slot:null,state:'free',text:'',ts:0,room:null,desk:null};
   const s=lobbySpot();p.x=s[0];p.y=s[1];people.push(p);byId[id]=p;return p}
-['anna','grace','malik','layla','clara','noah','sven','yuki','lead','pm','dev','you'].forEach(person);
+['grace','anna','liam','noah','olivia','margaret','lead','pm','design','dev','you'].forEach(person);
 function lobbySpot(){const o=org('lobby');return[o[0]+rnd(.8,4.2),o[1]+rnd(1.6,4.2)]}
 const L0=org('lobby');
 const slots=[{act:'pong',at:[L0[0]+.9,L0[1]+2.7],face:1},{act:'pong',at:[L0[0]+4.2,L0[1]+2.7],face:-1},{act:'sofa',at:[L0[0]+1,L0[1]+1.05]},{act:'sofa',at:[L0[0]+2,L0[1]+1.05]},{act:'sofa',at:[L0[0]+3,L0[1]+1.05]},
@@ -206,7 +209,7 @@ function applyState(){
   const builds=jobs.filter(j=>/^build-/.test(j.name)&&j.conclusion!=='skipped'),testers=[...inRun.values()];
   const work=id=>byId[id]&&byId[id].state==='work';
   phaseText=builds.some(b=>b.status!=='completed')?'Building the app for the testers':testers.some(t=>t.status!=='completed')?`QA is testing on ${testers.filter(t=>t.status!=='completed').length} phones and taking findings to One Mind`
-    :work('dev')?'Engineering is fixing, package by package':work('pm')||/discuss/i.test(byId.lead.text)?'Lead and PM are agreeing the plan':work('lead')?'Leadership is deciding on every finding':'Everyone is on a break; the next round starts when the loop picks up';
+    :work('dev')?'Engineering is fixing, package by package':work('design')?'The designer is working out the UI fixes':work('pm')||/discuss/i.test(byId.lead.text)?'Lead and PM are agreeing the plan':work('lead')?'Leadership is deciding on every finding':'Everyone is on a break; the next round starts when the loop picks up';
   $('phase').textContent=phaseText;
   const m=String(env.RUN_NOTE||'').match(/round\s*(\d+)/i);$('round').textContent=m?'Round '+m[1]:'';
   renderPanel();
@@ -230,15 +233,16 @@ function plan(p,now){
     if(!s){walk(p,'lobby',lobbySpot());p.task='idle';return}
     s.who=p.id;p.slot=s;p.task='walk';p.onArrive=()=>{p.task=s.act;if(s.face)p.dir=s.face;fun(p)};walk(p,'lobby',s.at);return}
   if(p.id==='you'){const [x,y]=org('ceo');walk(p,'ceo',[x+2,y+1.8]);p.task=Math.random()<.7?'read':'coffee';return}
-  const home={lead:'lead',pm:'product',dev:'eng'}[p.id],[hx,hy]=org(home);
+  const home={lead:'lead',pm:'product',design:'product',dev:'eng'}[p.id],[hx,hy]=org(home);
   if(p.state==='work'){
     if(p.id!=='dev'&&(/discuss|plan/i.test(p.text)||(p.id==='pm'&&byId.lead.state==='work'&&/discuss/i.test(byId.lead.text)))){const c=ctr('meet');walk(p,'meet',[c[0]+(p.id==='lead'?-.9:.9),c[1]+(p.id==='lead'?.2:.4)]);p.task='talk';p.dir=p.id==='lead'?1:-1;if(Math.random()<.5)say(p,p.text.slice(0,34));return}
+    if(p.id==='design'){walk(p,'product',[hx+3.4,hy+2.4]);p.task='code';if(Math.random()<.4)say(p,p.text.slice(0,34));return}
     if(p.id==='pm'){walk(p,'product',[hx+1.2,hy+.9]);p.task='board';if(Math.random()<.4)say(p,p.text.slice(0,34));return}
     if(p.id==='dev'){walk(p,'eng',[hx+2.1,hy+1.8]);p.task='code';if(Math.random()<.4)say(p,p.text.slice(0,34));return}
     walk(p,'lead',[hx+2.1,hy+1.8]);p.task='read';if(Math.random()<.4)say(p,p.text.slice(0,34));return}
   // idle: mostly at their desk, sometimes a coffee or a chat in the lobby
   const r=Math.random();
-  if(r<.6){walk(p,home,p.id==='pm'?[hx+1.2,hy+.9]:[hx+2.1,hy+1.8]);p.task=p.id==='dev'?'code':p.id==='pm'?'board':'read'}
+  if(r<.6){walk(p,home,p.id==='pm'?[hx+1.2,hy+.9]:p.id==='design'?[hx+3.4,hy+2.4]:[hx+2.1,hy+1.8]);p.task=p.id==='dev'||p.id==='design'?'code':p.id==='pm'?'board':'read'}
   else if(r<.8){freeSlot(p);const s=slots.find(s=>s.act==='coffee'&&!s.who);if(s){s.who=p.id;p.slot=s;p.task='walk';p.onArrive=()=>{p.task='coffee';say(p,'Coffee break')};walk(p,'lobby',s.at)}}
   else{walk(p,home,[hx+rnd(1,4),hy+rnd(1.5,4)]);p.task='stretch'}
 }
