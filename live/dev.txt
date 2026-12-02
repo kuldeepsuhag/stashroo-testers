@@ -1,1 +1,1 @@
-dev|1796238406|report / Package 3 of 8: One money format everywhere, centred chips, Bills wording
+dev|1796238522|report / Package 4 of 8: Tab shell: tab bar in the column, Funds and More reachable at lar
