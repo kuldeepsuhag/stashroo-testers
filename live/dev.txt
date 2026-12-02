@@ -1,1 +1,1 @@
-dev|1796238271|report / Package 2 of 8: Back always on screen, Discard question, Activity title and empty
+dev|1796238406|report / Package 3 of 8: One money format everywhere, centred chips, Bills wording
