@@ -277,7 +277,7 @@ jobs:
       - name: What next? (fix, test again, or done)
         id: next
         env:
-          MAX_ROUNDS: ${{ vars.LEAD_MAX_ROUNDS || '10' }}
+          MAX_ROUNDS: ${{ vars.LEAD_MAX_ROUNDS || '20' }}
         run: |
           n=$(python3 -c 'import json; print(len(json.load(open("lead/out/fix.json"))))' 2>/dev/null || echo 0)
           # Missing flows_done counts as done, so a lead that forgets it can't loop forever
