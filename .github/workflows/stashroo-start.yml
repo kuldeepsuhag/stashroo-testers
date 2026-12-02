@@ -9,6 +9,8 @@ on:
     branches: [main]
     paths: [stashroo-run.env]
   workflow_dispatch:
+    inputs:
+      adopt_run: { description: "Don't start testers: save and hand over this finished tester run (its id)", default: "" }
 permissions:
   actions: write
   contents: write
@@ -51,16 +53,22 @@ jobs:
             IOS_PERSONAS=$(printf '%s' ",${IOS_PERSONAS}," | sed "s/,$p,/,/g; s/^,//; s/,$//")
           done
           [ -n "${KEEP:-}" ] && echo "Kept from before the pause: $KEEP" | tee -a "$GITHUB_STEP_SUMMARY"
-          gh workflow run agent-testers.yml --ref main \
+          ADOPT="${{ inputs.adopt_run }}"
+          case "$ADOPT" in *[!0-9]*) echo "::error::adopt_run must be a run id"; exit 1 ;; esac
+          if [ -n "$ADOPT" ]; then echo "id=$ADOPT" >> "$GITHUB_OUTPUT"; echo "Handing over run $ADOPT" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          OUT=$(gh workflow run agent-testers.yml --ref main \
             -f source_repo="$SOURCE_REPO" -f ref="$REF" -f app_dir="$APP_DIR" -f app_id="$APP_ID" -f brief="$BRIEF" \
-            -f android_personas="${ANDROID_PERSONAS:-none}" -f ios_personas="${IOS_PERSONAS:-none}" -f model="$MODEL"
-          for i in $(seq 1 30); do
+            -f android_personas="${ANDROID_PERSONAS:-none}" -f ios_personas="${IOS_PERSONAS:-none}" -f model="$MODEL" 2>&1); echo "$OUT"
+          # gh prints the new run's link: use it; otherwise look for the run (GitHub can be slow to list it)
+          ID=$(printf '%s' "$OUT" | grep -oE 'actions/runs/[0-9]+' | head -1 | cut -d/ -f3)
+          for i in $(seq 1 60); do
+            [ -n "$ID" ] && break
             sleep 5
             ID=$(gh run list --workflow agent-testers.yml --event workflow_dispatch --limit 5 \
               --json databaseId,createdAt -q "[.[] | select(.createdAt >= \"$SINCE\")][0].databaseId")
             [ -n "$ID" ] && break
           done
-          [ -n "$ID" ] || { echo "::error::the run did not appear"; exit 1; }
+          [ -n "$ID" ] || { echo "::error::the run did not appear in 5 minutes"; exit 1; }
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           echo "Started run $ID: $RUN_NOTE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Wait for it
