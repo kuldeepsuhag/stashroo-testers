@@ -109,9 +109,12 @@ jobs:
           if gh run view "$ID" --log 2>/dev/null | grep -q "usage limit was reached"; then
             # Which testers finished anyway: their results are kept, only the others run again
             KEEP_ADD=""
-            for row in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID/jobs" --paginate -q '.jobs[] | select(.name|test("^(android|ios) \\(")) | select(.conclusion=="success") | "\(.id)=\(.name)"' | sed 's/ (\([a-z]*\),.*/:\1/; s/=\(android\|ios\)//'); do
-              jid=${row%%:*}; who=${row#*:}
-              gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$jid/logs" 2>/dev/null | grep -q "usage limit was reached" || KEEP_ADD="$KEEP_ADD,$ID:$who"
+            # (the run log names each line's job: "android (anna, ...)<TAB>step<TAB>line")
+            gh run view "$ID" --log > "$RUNNER_TEMP/run.log" 2>/dev/null || true
+            LIMITED=$(grep "usage limit was reached" "$RUNNER_TEMP/run.log" | sed -n 's/^\(android\|ios\) (\([a-z]*\),.*/\2/p' | sort -u | tr '\n' ' ')
+            echo "Stopped on the limit: ${LIMITED:-none}"
+            for who in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID/jobs" --paginate -q '.jobs[] | select(.name|test("^(android|ios) \\(")) | select(.conclusion=="success") | .name' | sed -n 's/^\(android\|ios\) (\([a-z]*\),.*/\2/p'); do
+              case " $LIMITED " in *" $who "*) ;; *) [ -n "$LIMITED" ] && KEEP_ADD="$KEEP_ADD,$ID:$who" ;; esac
             done
             git fetch -q origin main && git switch -q -f main && git reset -q --hard origin/main
             KEEP_ADD="${KEEP_ADD#,}" bash scripts/pause.sh testers
