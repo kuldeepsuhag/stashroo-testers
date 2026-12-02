@@ -1,1 +1,1 @@
-lead|1796211545|report / Paused: Claude usage limit. Starts again by itself after the reset
+lead|1796219166|report / Limit reset: starting the testers again
