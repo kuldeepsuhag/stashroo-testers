@@ -22,11 +22,6 @@
           "tokens": 372339,
           "cache_read": 18928178
         },
-        "other": {
-          "cost": 3.838,
-          "tokens": 372339,
-          "cache_read": 18928178
-        },
         "lead": {
           "cost": 0.853,
           "tokens": 141494,
