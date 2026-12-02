@@ -29,7 +29,8 @@ def read(path):
 
 
 def main(tester_file, lead_file, notes_path, run):
-    rows = [("testers", d) for d in read(tester_file)] + [(ROLE.get(d.get("who"), "other"), d) for d in read(lead_file)]
+    testers = {str(d.get("who")): d for d in read(tester_file)}          # one line per tester, even if logged twice
+    rows = [("testers", d) for d in testers.values()] + [(ROLE.get(d.get("who")), d) for d in read(lead_file)]
     use = {}
     for role, d in rows:
         if not role:
@@ -52,6 +53,7 @@ def main(tester_file, lead_file, notes_path, run):
             for k in u:
                 u[k] += old[role].get(k, 0)
         old[role] = {k: round(v, 3) if isinstance(v, float) else v for k, v in u.items()}
+    old.pop("other", None)
     entry["usage"] = old
     json.dump(n, open(notes_path, "w"), indent=2)
     total = sum(v["cost"] for v in old.values()) or 1
