@@ -1,65 +1,67 @@
 {
- "updated": "2026-12-01T19:05:00+11:00",
- "waiting": [
-  {
-   "title": "Phone check (one sitting, about 15 min)",
-   "tag": "Device",
-   "detail": "Rebuild the dev build on your phone (new date picker), then check: the reminders permission prompt (#17), the date picker at large text (#54) and the high-contrast text setting (#46). Everything else is decided by the agents.",
-   "action": "Check"
-  }
- ],
- "history": [
-  {
-   "when": "2 Dec, 16:06",
-   "title": "Lead check of fixes · 11 fixes held, 0 broke again · 0 blockers · 29 to fix",
-   "score": 6.8,
-   "panel": 7.5,
-   "reports": 39
-  },
-  {
-   "when": "2 Dec, 14:53",
-   "title": "Lead check of fixes · 8 fixes held, 0 broke again · 1 blockers · 20 to fix",
-   "score": 6.0,
-   "panel": 6.5,
-   "reports": 37
-  },
-  {
-   "when": "2 Dec, 14:05",
-   "title": "Lead check of fixes · 8 fixes held, 0 broke again · 1 blockers · 20 to fix",
-   "score": 6.0,
-   "panel": 6.5,
-   "reports": 37
-  },
-  {
-   "when": "2 Dec, 12:35",
-   "title": "Lead check of fixes · 2 fixes held, 0 broke again · 1 blockers · 22 to fix",
-   "score": 5.7,
-   "panel": 6.5,
-   "reports": 62
-  },
-  {
-   "when": "2 Dec, 08:32",
-   "title": "Lead check of fixes · 20 fix now, 1 next",
-   "score": 5.2,
-   "reports": 59
-  },
-  {
-   "when": "2 Dec, 03:21",
-   "title": "Lead check of fixes · 25 fix now, 1 next",
-   "score": 6.0,
-   "reports": 71
-  },
-  {
-   "when": "2 Dec, 00:20",
-   "title": "Lead check of fixes · 24 fix now, 0 next",
-   "score": 6.5,
-   "reports": 39
-  },
-  {
-   "when": "1 Dec, 23:14",
-   "title": "Lead check of fixes · 5 fix now, 1 next",
-   "score": 6.4,
-   "reports": 43
-  }
- ]
+  "updated": "2026-12-01T19:05:00+11:00",
+  "waiting": [
+    {
+      "title": "Phone check (one sitting, about 15 min)",
+      "tag": "Device",
+      "detail": "Rebuild the dev build on your phone (new date picker), then check: the reminders permission prompt (#17), the date picker at large text (#54) and the high-contrast text setting (#46). Everything else is decided by the agents.",
+      "action": "Check"
+    }
+  ],
+  "history": [
+    {
+      "when": "2 Dec, 22:06",
+      "title": "Lead check of fixes \u00b7 2 fixes held, 0 broke again \u00b7 1 blockers \u00b7 22 to fix",
+      "score": 5.5,
+      "panel": 6.5,
+      "reports": 36,
+      "run": "46860525670"
+    },
+    {
+      "when": "2 Dec, 16:06",
+      "title": "Lead check of fixes \u00b7 11 fixes held, 0 broke again \u00b7 0 blockers \u00b7 29 to fix",
+      "score": 6.8,
+      "panel": 7.5,
+      "reports": 39
+    },
+    {
+      "when": "2 Dec, 14:53",
+      "title": "Lead check of fixes \u00b7 8 fixes held, 0 broke again \u00b7 1 blockers \u00b7 20 to fix",
+      "score": 6.0,
+      "panel": 6.5,
+      "reports": 37
+    },
+    {
+      "when": "2 Dec, 14:05",
+      "title": "Lead check of fixes \u00b7 8 fixes held, 0 broke again \u00b7 1 blockers \u00b7 20 to fix",
+      "score": 6.0,
+      "panel": 6.5,
+      "reports": 37
+    },
+    {
+      "when": "2 Dec, 12:35",
+      "title": "Lead check of fixes \u00b7 2 fixes held, 0 broke again \u00b7 1 blockers \u00b7 22 to fix",
+      "score": 5.7,
+      "panel": 6.5,
+      "reports": 62
+    },
+    {
+      "when": "2 Dec, 08:32",
+      "title": "Lead check of fixes \u00b7 20 fix now, 1 next",
+      "score": 5.2,
+      "reports": 59
+    },
+    {
+      "when": "2 Dec, 03:21",
+      "title": "Lead check of fixes \u00b7 25 fix now, 1 next",
+      "score": 6.0,
+      "reports": 71
+    },
+    {
+      "when": "2 Dec, 00:20",
+      "title": "Lead check of fixes \u00b7 24 fix now, 0 next",
+      "score": 6.5,
+      "reports": 39
+    }
+  ]
 }
