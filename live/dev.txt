@@ -1,1 +1,1 @@
-dev|1796204337|report / Package 1 of 7: Add expense: money rules, blocked Save and safe leaving (builds t
+dev|1796204643|report / Package 2 of 7: Add expense: category line, 48 dp amount, 80-char note, screen re
