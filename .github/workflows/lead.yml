@@ -128,21 +128,25 @@ jobs:
       # After a usage-limit pause in the developer step: the decisions, design notes, plan and the
       # packages already done were saved (encrypted), so the lead, designer and PM don't run again
       - uses: actions/cache/restore@v4
-        if: inputs.stage == 'dev'
+        if: inputs.stage != ''
         with: { path: resume.enc, key: "lead-resume-${{ env.RUN }}-none", restore-keys: "lead-resume-${{ env.RUN }}-${{ env.ROUND }}-" }
-      - name: Pick up where the developer stopped
-        if: inputs.stage == 'dev'
+      - name: Pick up where the review stopped
+        if: inputs.stage != ''
         env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }
         run: |
           [ -f resume.enc ] || { echo "::warning::nothing saved to pick up from: the whole review runs again"; exit 0; }
           openssl enc -d -aes-256-cbc -pbkdf2 -in resume.enc -pass env:ARTIFACT_PASSPHRASE | tar xzf -
           START_PKG=$(sed -n 's/^START_PKG=\([0-9]*\)$/\1/p' resume.env); BASE=$(sed -n 's/^DEV_BASE=\([0-9a-f]*\)$/\1/p' resume.env)
-          { echo "RESUME_DEV=true"; echo "START_PKG=${START_PKG:-0}"; echo "RESUME_BASE=$BASE"; } >> "$GITHUB_ENV"
-          echo "Picking up at package $(( ${START_PKG:-0} + 1 )): the lead's decisions and plan are kept" | tee -a "$GITHUB_STEP_SUMMARY"
+          STG=$(sed -n 's/^STAGE=\([a-z]*\)$/\1/p' resume.env); STG=${STG:-dev}
+          echo "RESUME_STAGE=$STG" >> "$GITHUB_ENV"
+          if [ "$STG" = dev ]; then
+            { echo "RESUME_DEV=true"; echo "START_PKG=${START_PKG:-0}"; echo "RESUME_BASE=$BASE"; } >> "$GITHUB_ENV"
+            echo "Picking up at package $(( ${START_PKG:-0} + 1 )): the lead's decisions and plan are kept" | tee -a "$GITHUB_STEP_SUMMARY"
+          else echo "Picking up at the $STG step: the work before it is kept" | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Lead decides (senior developer + business analyst)
-        if: env.RESUME_DEV != 'true'
+        if: env.RESUME_STAGE == ''
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -171,11 +175,11 @@ jobs:
           python3 -c 'import json; d=json.load(open("lead/out/decisions.json")); print(len(d.get("findings",[])), "findings decided")' \
             || { echo "::error::the lead wrote no valid lead/out/decisions.json ($STATUS)"; exit 1; }
       - name: Carry out the decisions (issues, log, next focus)
-        if: env.RESUME_DEV != 'true'
+        if: env.RESUME_STAGE == ''
         env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
         run: python3 scripts/lead/apply.py "$RUN" "$MODE" "$PR"
       - name: UI designer says how to fix the UI problems
-        if: env.RESUME_DEV != 'true'
+        if: env.RESUME_STAGE == '' || env.RESUME_STAGE == 'design'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -187,6 +191,10 @@ jobs:
           LT="$LIVE_TOKEN"; unset LIVE_TOKEN
           LIVE_TOKEN="$LT" PERSONA=design bash scripts/live.sh say "report | Designing the UI fixes" || true
           W="$RUNNER_TEMP/lead-work"
+          if [ ! -d "$W/lead/context" ]; then   # a resumed run skipped the lead's step that sets this up
+            mkdir -p "$W/lead"; cp -r lead/context lead/out "$W/lead/"; rsync -a --exclude .git --exclude node_modules app/ "$W/app/"
+          fi
+          command -v claude >/dev/null || npm install -g --silent @anthropic-ai/claude-code
           cp -f lead/DESIGN.md "$W/lead/"; cp -f lead/out/*.json "$W/lead/out/"; cp -f personas.json "$W/lead/context/personas.json"
           cp -r lead/context/shots "$W/lead/context/" 2>/dev/null || true
           ( cd "$W" && claude -p "Read lead/DESIGN.md and do it. RUN=$RUN ROUND=$ROUND. Write only lead/out/design.json and lead/out/design-rules.md." \
@@ -194,11 +202,13 @@ jobs:
               --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "Bash,WebFetch,WebSearch" \
               > "$GITHUB_WORKSPACE/design-output.json" 2> "$GITHUB_WORKSPACE/design-errors.txt" ) || true
           echo "::notice::design: $(AGENT_STATUS_FILE=/tmp/design-status python3 scripts/agent_status.py design-output.json design-errors.txt design 2>&1 | tail -1 || true)"
-          if [ "$(cat /tmp/design-status 2>/dev/null)" = usage_limit ]; then GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR"; exit 1; fi
+          if [ "$(cat /tmp/design-status 2>/dev/null)" = usage_limit ]; then
+            printf 'STAGE=design\n' > resume.env; tar czf "$RUNNER_TEMP/resume.tgz" lead/out resume.env   # the lead's work is kept
+            GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR" design; exit 1; fi
           cp -f "$W/lead/out/design.json" "$W/lead/out/design-rules.md" lead/out/ 2>/dev/null || true
           LIVE_TOKEN="$LT" PERSONA=design bash scripts/live.sh say "report | Design notes ready for the project manager" || true
       - name: Attach the design notes to the fixes and save the design rules
-        if: env.RESUME_DEV != 'true'
+        if: env.RESUME_STAGE == '' || env.RESUME_STAGE == 'design'
         env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
         run: python3 scripts/lead/design.py || echo "::warning::design notes not merged"
       - name: Project manager plans the work, then the lead signs it off
@@ -215,12 +225,18 @@ jobs:
           LIVE_TOKEN="$LT" PERSONA=pm bash scripts/live.sh say "report | Planning the fixes and the next tests" || true
           # Same separate folder as the lead: they can write only there
           W="$RUNNER_TEMP/lead-work"
+          if [ ! -d "$W/lead/context" ]; then   # a resumed run skipped the lead's step that sets this up
+            mkdir -p "$W/lead"; cp -r lead/context lead/out "$W/lead/"; rsync -a --exclude .git --exclude node_modules app/ "$W/app/"
+          fi
+          command -v claude >/dev/null || npm install -g --silent @anthropic-ai/claude-code
           cp -f lead/PM.md lead/SIGNOFF.md "$W/lead/"; cp -f lead/out/*.json "$W/lead/out/"; cp -f personas.json "$W/lead/context/personas.json"
           run_agent() { ( cd "$W" && claude -p "$1" --model "$2" --max-turns 120 --output-format json --permission-mode acceptEdits \
               --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "Bash,WebFetch,WebSearch" \
               > "$GITHUB_WORKSPACE/$3-output.json" 2> "$GITHUB_WORKSPACE/$3-errors.txt" ) || true
             echo "::notice::$3: $(AGENT_STATUS_FILE=/tmp/$3-status python3 scripts/agent_status.py "$3-output.json" "$3-errors.txt" "$3" 2>&1 | tail -1 || true)"
-            if [ "$(cat /tmp/$3-status 2>/dev/null)" = usage_limit ]; then GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR"; exit 1; fi; }
+            if [ "$(cat /tmp/$3-status 2>/dev/null)" = usage_limit ]; then
+              printf 'STAGE=plan\n' > resume.env; tar czf "$RUNNER_TEMP/resume.tgz" lead/out resume.env   # the lead's and designer's work is kept
+              GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR" plan; exit 1; fi; }
           run_agent "Read lead/PM.md and do it. RUN=$RUN ROUND=$ROUND. Write only lead/out/plan.json and lead/out/discussion.md." "$PM_MODEL" pm
           LIVE_TOKEN="$LT" PERSONA=lead bash scripts/live.sh say "report | Discussing the plan with the project manager" || true
           if [ -s "$W/lead/out/plan.json" ]; then
@@ -325,7 +341,7 @@ jobs:
               # them), so after the reset only the developer picks up again, from this package
               git reset -q --hard HEAD; git clean -qfd -e node_modules
               [ "$(git rev-parse HEAD)" != "$DEV_BASE_NOW" ] && git bundle create -q ../dev.bundle "$DEV_BASE_NOW..HEAD" || rm -f ../dev.bundle
-              printf 'START_PKG=%s\nDEV_BASE=%s\n' "$i" "$DEV_BASE_NOW" > ../resume.env
+              printf 'STAGE=dev\nSTART_PKG=%s\nDEV_BASE=%s\n' "$i" "$DEV_BASE_NOW" > ../resume.env
               (cd .. && tar czf "$RUNNER_TEMP/resume.tgz" lead/out dev-summary-all.md resume.env $( [ -f dev.bundle ] && echo dev.bundle ))
               (cd .. && GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR" dev); exit 1
             fi
@@ -338,7 +354,7 @@ jobs:
           cd ..
       - name: Keep the work for after the pause (encrypted)
         id: keepwork
-        if: failure() && steps.next.outputs.action == 'fix'
+        if: failure()
         env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }
         run: |
           [ -s "$RUNNER_TEMP/resume.tgz" ] || exit 1
