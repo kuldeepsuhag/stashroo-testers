@@ -1,1 +1,1 @@
-lead|1796165556|report / Paused: Claude usage limit. Starts again by itself after the reset
+lead|1796174915|report / Limit reset: starting the lead again
