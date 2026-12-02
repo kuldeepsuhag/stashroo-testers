@@ -1,1 +1,1 @@
-grace|1796207287|report / Starting the app
+grace|1796207319|setup / Step 1  Starting setup
