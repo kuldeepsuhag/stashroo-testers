@@ -1,1 +1,1 @@
-dev|1796204831|report / Package 3 of 7: Home tour card and spotlight
+dev|1796204964|report / Package 4 of 7: Setup at large text: footer, goals, Pay, Almost done, hints, bill
