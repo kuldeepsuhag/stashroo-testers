@@ -1,1 +1,1 @@
-dev|1796180806|report / Package 1 of 5: Home tour card: bottom sheet, buttons, tap outside, last-step Bac
+dev|1796181110|report / Package 2 of 5: Add expense and Edit expense: layout, split typing, Save, amount 
