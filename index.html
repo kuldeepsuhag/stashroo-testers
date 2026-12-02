@@ -65,7 +65,7 @@ h2{margin:0;font-size:17px}
         <radialGradient id="mg"><stop offset="0" stop-color="#d6ccff" stop-opacity=".95"/><stop offset=".5" stop-color="#7a6af0" stop-opacity=".45"/><stop offset="1" stop-color="#7a6af0" stop-opacity="0"/></radialGradient>
         <linearGradient id="beam2" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8b7cff" stop-opacity="0"/><stop offset=".5" stop-color="#cbbfff" stop-opacity=".85"/><stop offset="1" stop-color="#8b7cff" stop-opacity="0"/></linearGradient>
       </defs>
-      <g id="sky"></g><g id="building"></g><g id="lights"></g><g id="people"></g><g id="orb"></g><g id="over"></g><g id="labels"></g>
+      <g id="sky"></g><g id="building"></g><g id="lights"></g><g id="fx"></g><g id="people"></g><g id="orb"></g><g id="over"></g><g id="labels"></g>
     </svg>
     <div class="zoom"><button class="zb" id="zin" aria-label="Zoom in">+</button><button class="zb" id="zout" aria-label="Zoom out">−</button><button class="zb" id="zfit" aria-label="Whole office" style="font-size:14px">⤢</button></div></div>
     <div class="hint">Tap anyone to see what they're doing. Drag to move, pinch or + and − to zoom. People ride the One Mind core between floors. The old 3D office is at <a href="office-3d.html" style="color:#9fd0ff">office-3d.html</a>.</div>
@@ -103,18 +103,22 @@ const ROOMS=[
   {id:'rest',name:'Sleeping pods',color:'#a5b4fc',f:6,x0:X0,x1:X1,wall:'#161b33'}];
 const BR=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
 const DCOL={QA:'#5ce1ff',Leadership:'#ffcf5c',Product:'#c79bff',Engineering:'#7dffb5',CEO:'#ff9f6b'};
-const QADESK=k=>58+k*56;   // offset in a QA lab
+const QADESK=k=>58+k*56;
+// next door: a park with a stage (concerts at night, football in the day) and a gym
+const PARK0=-470,PARK1=0,STAGE0=-460,STAGE1=-250,GYM0=920,GYM1=1250;   // offset in a QA lab
 // sleeping pods: 5 per side, two high
 const PODS=[];for(const side of[[X0+18,0],[XC1+18,1]])for(let k=0;k<5;k++)for(let row=0;row<2;row++)PODS.push({x:side[0]+k*72,row,who:null});
 const podY=row=>FY(6)-6-row*58;
 
 let SKY={top:'#1c3d7a',bot:'#6aa7e0',night:false};
 function sky(){
-  const h=new Date().getHours()+new Date().getMinutes()/60,night=REST||h<6||h>=19.5,dusk=!night&&(h<7.5||h>=18);
+  const h=FORCE==='night'?23:FORCE==='day'?11:new Date().getHours()+new Date().getMinutes()/60,night=h<6||h>=19,dusk=!night&&(h<7.5||h>=18);
   SKY=night?{top:'#040714',bot:'#18214a',night:true}:dusk?{top:'#2a2f6b',bot:'#f59e7b',night:false}:{top:'#2f6fd6',bot:'#a9d4ff',night:false}}
 let REST=/[?&]rest=1/.test(location.search);
+const FORCE=(location.search.match(/[?&]time=(day|night)/)||[])[1];
+const isNight=()=>FORCE?FORCE==='night':(h=>h<6||h>=19)(new Date().getHours());
 const STARS=Array.from({length:70},()=>[rnd(-500,1400),rnd(-60,820),rnd(.6,1.8)]);
-const CITY=(()=>{const out=[];let x=-560;while(x<1460){const w=rnd(50,120),h=rnd(160,520);if(x+w<X0-30||x>X1+30)out.push([x,w,h]);x+=w+rnd(4,16)}return out})();
+const CITY=(()=>{const out=[];let x=-560;while(x<1460){const w=rnd(50,120),h=rnd(160,520);if(x+w<PARK0-20||x>GYM1+20)out.push([x,w,h]);x+=w+rnd(4,16)}return out})();
 const CITYWIN=CITY.map(([x,w,h])=>Array.from({length:Math.floor(h/26)*Math.floor(w/20)},(_,i)=>Math.random()<.35?i:-1).filter(i=>i>=0));
 
 function drawSky(){sky();
@@ -127,7 +131,30 @@ function drawSky(){sky();
     const cols=Math.floor(w/20);for(const k of CITYWIN[i]){const cx=x+6+(k%cols)*20,cy=GROUND-h+12+Math.floor(k/cols)*26;s+=rect(cx,cy,9,12,SKY.night?'#fde68a':'#c7d8f5',{opacity:SKY.night?.85:.55})}});
   // ground, street and the dirt around the basement
   s+=rect(-700,GROUND,2300,500,'#2d2318')+rect(-700,GROUND,2300,14,'#6b7280')+rect(-700,GROUND+14,2300,8,'#374151');
+  s+=park()+gym();
   $('sky').innerHTML=s}
+function park(){const g=GROUND,n=SKY.night;let s='';
+  s+=rect(PARK0,g-6,PARK1-PARK0,8,n?'#14532d':'#22c55e');
+  // trees
+  for(const x of[PARK0+10,-30])s+=rect(x-4,g-60,8,56,'#5b3a1e')+`<circle cx="${x}" cy="${g-74}" r="26" fill="${n?'#14532d':'#16a34a'}"/><circle cx="${x-14}" cy="${g-62}" r="16" fill="${n?'#166534':'#22c55e'}"/>`;
+  // the stage: deck, roof truss, speakers
+  s+=rect(STAGE0,g-46,STAGE1-STAGE0,40,'#1f2937')+rect(STAGE0,g-50,STAGE1-STAGE0,6,'#374151')+rect(STAGE0+6,g-210,8,164,'#4b5563')+rect(STAGE1-14,g-210,8,164,'#4b5563')+rect(STAGE0,g-220,STAGE1-STAGE0,14,'#4b5563')
+    +rect(STAGE0+20,g-120,36,72,'#111827',{rx:3})+`<circle cx="${STAGE0+38}" cy="${g-100}" r="10" fill="#374151"/><circle cx="${STAGE0+38}" cy="${g-68}" r="13" fill="#374151"/>`
+    +rect(STAGE1-56,g-120,36,72,'#111827',{rx:3})+`<circle cx="${STAGE1-38}" cy="${g-100}" r="10" fill="#374151"/><circle cx="${STAGE1-38}" cy="${g-68}" r="13" fill="#374151"/>`;
+  // football goals for the daytime
+  s+=rect(-200,g-40,4,36,'#f8fafc')+rect(-200,g-40,22,4,'#f8fafc')+rect(-30,g-40,4,36,'#f8fafc')+rect(-48,g-40,22,4,'#f8fafc');
+  return s}
+function gym(){const g=GROUND,t=g-170,n=SKY.night;let s='';
+  s+=rect(GYM0,t,GYM1-GYM0,170,'#334155')+rect(GYM0+10,t+30,GYM1-GYM0-20,130,n?'#1e293b':'#cfe8ff',{opacity:.9})+rect(GYM0,t,GYM1-GYM0,26,'#0f172a')
+    +`<text x="${(GYM0+GYM1)/2}" y="${t+18}" text-anchor="middle" font-size="15" font-weight="800" fill="#34d399" letter-spacing="2">FLEX GYM</text>`;
+  // treadmills, bikes, a bench with weights
+  for(const x of GYMSPOT.slice(0,3).map(q=>q.x))s+=rect(x-24,g-14,48,8,'#111827',{rx:3})+rect(x+18,g-52,4,40,'#475569')+rect(x+10,g-56,16,6,'#0f172a',{rx:2});
+  for(const x of GYMSPOT.slice(3,4).map(q=>q.x))s+=rect(x-20,g-30,40,8,'#7f1d1d',{rx:3})+rect(x-3,g-22,6,16,'#374151');
+  for(const x of GYMSPOT.slice(4,6).map(q=>q.x))s+=`<circle cx="${x-10}" cy="${g-14}" r="9" fill="none" stroke="#111827" stroke-width="3"/><circle cx="${x+12}" cy="${g-14}" r="9" fill="none" stroke="#111827" stroke-width="3"/>`+rect(x-4,g-36,6,22,'#475569');
+  return s}
+const GYMSPOT=[{x:GYM0+50,act:'run'},{x:GYM0+105,act:'run'},{x:GYM0+160,act:'run'},{x:GYM0+215,act:'lift'},{x:GYM0+265,act:'bike'},{x:GYM1-30,act:'bike'}].map(q=>({...q,who:null}));
+const CROWD=[-226,-192,-158,-124,-90,-56,-209,-175,-141,-107,-73,-39].map(x=>({x,who:null}));
+const FIELD=[-185,-60,-150,-95,-125,-170,-75,-140,-110,-45].map(x=>({x,who:null}));
 
 function drawBuilding(){
   let s='';
@@ -240,17 +267,24 @@ function applyState(){
   const m=String(env.RUN_NOTE||'').match(/round\s*(\d+)/i);$('round').textContent=m?'Round '+m[1]:'';
   renderPanel()}
 function phase(jobs,inRun){const builds=jobs.filter(j=>/^build-/.test(j.name)&&j.conclusion!=='skipped'),testers=[...inRun.values()],work=id=>byId[id]&&byId[id].state==='work';
-  $('phase').textContent=REST?'Everyone is asleep: resting until the Claude limit resets':builds.some(b=>b.status!=='completed')?'Building the app for the testers':testers.some(t=>t.status!=='completed')?`QA is testing on ${testers.filter(t=>t.status!=='completed').length} phones`
+  $('phase').textContent=REST?(isNight()?'Claude limit reached: half the office is at the concert, half asleep':'Claude limit reached: half the office is at the gym, half playing football'):builds.some(b=>b.status!=='completed')?'Building the app for the testers':testers.some(t=>t.status!=='completed')?`QA is testing on ${testers.filter(t=>t.status!=='completed').length} phones`
     :work('dev')?'Engineering is fixing, package by package':work('design')?'The designer is working out the UI fixes':work('pm')||/discuss/i.test(byId.lead.text)?'Lead and PM are agreeing the plan':work('lead')?'Leadership is deciding on every finding':'Break time: the next round starts when the loop picks up'}
 
 /* ---------- behaviour ---------- */
 const HOME={lead:['lead',BR.lead.x0+150],pm:['product',BR.product.x0+100],design:['product',BR.product.x0+290],dev:['eng',BR.eng.x0+130],you:['ceo',BR.ceo.x0+210]};
 function to(p,room,x,task,then){const r=BR[room];go(p,r.f,x,()=>{p.task=task;if(then)then()})}
 function plan(p,now){
-  if(REST){if(p.task==='sleep'&&!p.path.length)return;freeSlot(p);p.deliver=null;
-    if(!p.pod){p.pod=PODS.find(q=>!q.who);if(!p.pod){to(p,'rest',rnd(X0+40,X1-40),'idle');return}p.pod.who=p.id}
-    const q=p.pod;to(p,'rest',q.x+32,'sleep');return}
-  if(p.pod){p.pod.who=null;p.pod=null;say(p,'Morning!');p.jump=now+900}
+  if(REST){const night=isNight(),half=people.indexOf(p)%2,mode=night?(half?'concert':'sleep'):(half?'football':'gym');
+    if(p.restMode&&p.restMode!==mode)leaveRest(p);p.restMode=mode;freeSlot(p);p.deliver=null;
+    if(mode==='sleep'){if(p.task==='sleep'&&!p.path.length)return;
+      if(!p.pod){p.pod=PODS.find(q=>!q.who);if(!p.pod){p.restMode=null;return}p.pod.who=p.id}
+      const q=p.pod;to(p,'rest',q.x+32,'sleep');return}
+    const pool=mode==='concert'?CROWD:mode==='football'?FIELD:GYMSPOT;
+    if(!p.outSpot){p.outSpot=pool.find(q=>!q.who);if(!p.outSpot)p.outSpot=pool[Math.floor(Math.random()*pool.length)];else p.outSpot.who=p.id}
+    const task=mode==='gym'?p.outSpot.act:mode;
+    if(p.task===task&&!p.path.length){if(Math.random()<.35)say(p,{concert:['🎶 Encore!','Best night ever','Woo!','🤘'],football:['Goal!','Pass it!','Offside!'],run:['5 km done','Cardio…'],lift:['Leg day','One more rep'],bike:['Spin class!','Burn!']}[task][Math.floor(Math.random()*3)]);return}
+    go(p,5,p.outSpot.x,()=>{p.task=task;p.dir=mode==='concert'?-1:mode==='football'?(p.outSpot.x<-115?1:-1):1});return}
+  if(p.restMode){leaveRest(p);say(p,'Back to work!');p.jump=now+900}
   if(p.deliver){const msg=p.deliver;p.deliver=null;freeSlot(p);p.carry=DCOL[p.dept];
     go(p,p.f,XC+(p.x<XC?-30:30),()=>{pulses.push({x:p.x,y:p.y-40,k:0});say(p,msg.length>34?msg.slice(0,33)+'…':msg);p.carry='';p.task='idle';p.next=Date.now()+2200});return}
   if(p.dept==='QA'){
@@ -273,6 +307,7 @@ function plan(p,now){
   if(r<.6)to(p,hr,hx,p.id==='pm'?'board':p.id==='lead'||p.id==='you'?'read':'code');
   else if(r<.85){freeSlot(p);const s=slots.find(s=>(s.act==='coffee'||s.act==='snack')&&!s.who);if(s){s.who=p.id;p.slot=s;go(p,s.at[1],s.at[0],()=>{p.task=s.act;say(p,s.act==='coffee'?'Coffee break':'Snack time')})}}
   else to(p,hr,hx+rnd(-60,60),'stretch')}
+function leaveRest(p){if(p.pod){p.pod.who=null;p.pod=null}if(p.outSpot){p.outSpot.who=null;p.outSpot=null}p.restMode=null}
 function fun(p){const lines={pong:['Point!','Ha, missed','Rematch?','11 to 9'],sofa:['Nice lobby','Phone break','lol'],coffee:['Flat white','Coffee break','Ahh'],dance:['Payday dance','Woo!'],stretch:['Stretch time','My back…'],
   ps5:['GG!','One more match','Clutch!','Who paused it?','Boss fight!'],snack:['Tim Tams!','Vegemite toast','Lunch time']}[p.task]||['Break!'];
   if(Math.random()<.7)say(p,lines[Math.floor(Math.random()*lines.length)])}
@@ -285,6 +320,11 @@ function pose(p,now){
   if(task==='phone'){a2=[10,-25];a1=[-4,-22];held=[6,-33,8,12,'#0b0f1c','#6fd3ff'];scr=[7.5,-31,5,8,Math.sin(ph*6)>.2?'#9be7ff':'#ffffff']}
   if(task==='sofa'||task==='ps5'){legs=[[-9,-11],[-5,-11]];up=-6;a1=[-3,-22];a2=[5,-22];held=task==='ps5'?[-5,-26,11,5,'#111827','#3b82f6']:[-4,-26,8,6,'#0b0f1c','#c79bff'];if(task==='ps5'){const s=Math.sin(ph*12);a1=[-3,-22+s];a2=[5,-22-s];bob=Math.abs(Math.sin(ph*1.7))*1.2}}
   if(task==='pong'){const s=Math.sin(ph*9);a2=[11+s*3,-24-s*4];held=[10+s*3,-30-s*4,6,6,'#e11d48','#9f1239'];bob=Math.abs(Math.sin(ph*4.5))*2}
+  if(task==='concert'){const s=Math.sin(ph*7+p.t);a1=[-11,-40+s*4];a2=[11,-40-s*4];bob=Math.abs(Math.sin(ph*3.5+p.t))*7}
+  if(task==='football'){const s=Math.sin(ph*4+p.t);legs=[[-3,0],[3+Math.max(0,s)*9,-Math.max(0,s)*6]];a1=[-10,-20];a2=[10,-22];bob=Math.abs(Math.sin(ph*4))*1.5}
+  if(task==='run'){const s=Math.sin(ph*14);legs=[[-3+s*7,0],[3-s*7,0]];a1=[-8-s*5,-22];a2=[8+s*5,-22];bob=Math.abs(Math.sin(ph*14))*2.5}
+  if(task==='lift'){const s=(Math.sin(ph*2.4)+1)/2;a1=[-10,-30-s*16];a2=[10,-30-s*16];held=[-18,-34-s*16,36,4,'#1f2937','#111827']}
+  if(task==='bike'){const s=Math.sin(ph*10);legs=[[-6,-6+s*5],[-2,-6-s*5]];up=-4;a1=[8,-26];a2=[12,-26]}
   if(task==='coffee'){a2=[8,-24];held=[6,-29,6,7,'#ffffff','#cbd5e1'];bob=Math.sin(ph*2)*.6}
   if(task==='snack'){a2=[8,-26+Math.abs(Math.sin(ph*3))*4];held=[5,-31,7,5,'#f59e0b','#b45309']}
   if(task==='dance'){const s=Math.sin(ph*6);a1=[-12,-36+s*4];a2=[12,-36-s*4];legs=[[-5+s*3,0],[5+s*3,0]];bob=Math.abs(s)*4}
@@ -327,7 +367,7 @@ function drawOver(p,now){
 /* ---------- frame ---------- */
 const ORB=[XC,TOP(1)-130];
 function homeView(){const r=$('map').getBoundingClientRect(),a=r.width&&r.height?r.height/r.width:.7;
-  if(REST){const c=[XC,FY(6)-60],w=innerWidth<700?460:900,h=w*a;return[c[0]-w/2,c[1]-h/2,w,h]}
+  if(REST){if(innerWidth<700){const w=900,h=w*a;return[-420,FY(6)+40-h,w,h]}const w=1800,h=w*a;return[-520,Math.min(FY(6)+60-h,TOP(1)-232),w,Math.max(h,FY(6)+60-TOP(1)+232)]}
   const top=TOP(1)-232,bot=FY(6)+40,H=bot-top,W=X1-X0+60;
   if(a>H/W){const w=W,h=w*a;return[X0-30,top+H/2-h/2,w,h]}
   const h=H,w=h/a;return[XC-w/2,top,w,h]}
@@ -345,6 +385,17 @@ function frame(t){
   document.querySelectorAll('.scr').forEach((e,i)=>e.setAttribute('fill',REST?'#111827':['#1e3a8a','#0e7490','#4c1d95'][(Math.floor(now/900)+i)%3]));
   const tv=$('tv'),on=slots.some(s=>s.act==='ps5'&&s.who&&byId[s.who]&&byId[s.who].task==='ps5'&&!byId[s.who].path.length);if(tv)tv.setAttribute('fill',on&&!REST?['#22d3ee','#a855f7','#f43f5e','#facc15'][Math.floor(now/600)%4]:'#111827');
   const ne=$('neon');if(ne)ne.setAttribute('opacity',reduce?1:(Math.sin(now/300)>-.9?1:.35));
+  // outside: concert lights and music notes at night, the football in the day
+  let fx='';const goers=people.filter(p=>!p.path.length&&p.restMode),gig=goers.some(p=>p.task==='concert'),ball=goers.filter(p=>p.task==='football');
+  if(gig){const g=GROUND,cols=['#f43f5e','#a855f7','#22d3ee','#facc15'];
+    for(let i=0;i<4;i++){const x=STAGE0+30+i*55,sw=Math.sin(now/600+i*1.3)*60,c=cols[(i+Math.floor(now/900))%4];fx+=`<polygon points="${x},${g-206} ${x+sw-30},${g-40} ${x+sw+30},${g-40}" fill="${c}" opacity=".22"/>`}
+    // the band
+    for(const [k,c] of [[0,'#f43f5e'],[1,'#22d3ee'],[2,'#facc15']]){const x=STAGE0+80+k*50,b=Math.abs(Math.sin(now/220+k))*4;fx+=`<g transform="translate(${x},${g-50-b})"><rect x="-7" y="-30" width="14" height="20" rx="6" fill="${c}"/><circle cy="-38" r="7" fill="#f1c7a6"/><rect x="-4" y="-10" width="3" height="10" fill="#111827"/><rect x="1" y="-10" width="3" height="10" fill="#111827"/>${k===1?'<rect x="-2" y="-46" width="4" height="14" fill="#9ca3af"/>':`<rect x="-14" y="-24" width="22" height="6" rx="3" fill="#7c2d12" transform="rotate(-20)"/>`}</g>`}
+    // music notes rising from the speakers
+    for(let i=0;i<10;i++){const u=reduce?.5:((now/2600+i*.137)%1),sx=i%2?STAGE0+38:STAGE1-38,x=sx+Math.sin(u*9+i)*24+(i%3-1)*10,y=g-130-u*240;
+      fx+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${(16+(i%3)*5).toFixed(0)}" fill="${cols[i%4]}" opacity="${(1-u).toFixed(2)}">${'♪♫♬'[i%3]}</text>`}}
+  if(ball.length>1){const a=ball[Math.floor(now/1400)%ball.length],b=ball[(Math.floor(now/1400)+1)%ball.length],u=(now%1400)/1400,x=a.x+(b.x-a.x)*u,y=GROUND-8-Math.sin(u*Math.PI)*36;fx+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#fff" stroke="#111827"/>`}
+  $('fx').innerHTML=fx;
   // lights: rooms go dark while everyone sleeps
   $('lights').innerHTML=ROOMS.filter(r=>r.id!=='roof').map(r=>rect(r.x0,TOP(r.f),r.x1-r.x0,FY(r.f)-TOP(r.f),'#02040d',{opacity:REST?(r.id==='rest'?.25:.62):SKY.night?.18:0})).join('')
     +(REST?people.filter(p=>p.task==='sleep'&&p.pod&&!p.path.length).map(p=>rect(p.pod.x+4,podY(p.pod.row)-48,56,44,'#fde68a',{rx:8,opacity:.14})).join(''):'');
@@ -360,13 +411,16 @@ function drawLabels(busyRoom){
   $('labels').innerHTML=ROOMS.map(r=>{const here=people.filter(p=>!p.path.length&&p.f===r.f&&p.x>=r.x0&&p.x<=r.x1),asleep=here.filter(p=>p.task==='sleep').length,busy=!REST&&busyRoom(r.id);
     const sub=asleep?asleep+' asleep':r.id==='rest'?'lights off':busy?'busy · '+here.length+' here':['roof','kitchen','lobby'].includes(r.id)?(here.length?here.length+' on a break':'quiet'):here.length?here.length+' here':'quiet';
     const w=Math.max(120,r.name.length*7.2+44),x=r.x0+10,y=(r.id==='roof'?FY(0)-198:TOP(r.f)+10);
-    return`<g transform="translate(${x},${y})"><rect width="${w.toFixed(0)}" height="36" rx="9" fill="#0d1530" fill-opacity=".9" stroke="${busy?r.color:'#2a3757'}"/><rect x="8" y="9" width="18" height="18" rx="5" fill="${r.color}"/><text x="33" y="16" font-size="12" font-weight="800" fill="#fff">${esc(r.name)}</text><text x="33" y="29" font-size="10.5" fill="${busy?r.color:'#93a0c4'}">${sub}</text></g>`}).join('')}
+    return tag(x,y,w,r.name,sub,r.color,busy)}).join('')
+    +(()=>{const out=people.filter(p=>!p.path.length&&p.restMode&&p.restMode!=='sleep'),c=out.filter(p=>p.task==='concert').length,f=out.filter(p=>p.task==='football').length,gy=out.filter(p=>['run','lift','bike'].includes(p.task)).length;
+      return tag(PARK0+10,GROUND-290,190,c?'Concert in the park':'The park',c?c+' at the gig':f?f+' playing football':'quiet','#f472b6',c||f)+tag(GYM0+10,GROUND-214,150,'Flex Gym',gy?gy+' working out':'quiet','#34d399',gy)})()}
+function tag(x,y,w,name,sub,color,busy){return`<g transform="translate(${x},${y})"><rect width="${w.toFixed(0)}" height="36" rx="9" fill="#0d1530" fill-opacity=".9" stroke="${busy?color:'#2a3757'}"/><rect x="8" y="9" width="18" height="18" rx="5" fill="${color}"/><text x="33" y="16" font-size="12" font-weight="800" fill="#fff">${esc(name)}</text><text x="33" y="29" font-size="10.5" fill="${busy?color:'#93a0c4'}">${sub}</text></g>`}
 
 /* ---------- side panel ---------- */
 function renderPanel(){
   const order={test:0,prep:1,work:1,wait:2,done:3,idle:4,free:5};
   $('rows').innerHTML=[...people].sort((a,b)=>(order[a.state]??6)-(order[b.state]??6)).map(p=>{const col=REST?'#a5b4fc':p.state==='test'||p.state==='work'?DCOL[p.dept]:p.state==='done'?'#7dffb5':'#5b6782';
-    const chip=REST?'Asleep':p.state==='test'?'Testing':p.state==='prep'?'Getting ready':p.state==='work'?'Working':p.state==='wait'?'Waiting':p.state==='done'?'Done':p.dept==='QA'?'On a break':'Free';
+    const chip=REST?({sleep:'Asleep',concert:'At a gig',football:'Football',gym:'Gym'}[p.restMode]||'Off'):p.state==='test'?'Testing':p.state==='prep'?'Getting ready':p.state==='work'?'Working':p.state==='wait'?'Waiting':p.state==='done'?'Done':p.dept==='QA'?'On a break':'Free';
     return`<button class="row" data-id="${p.id}"><span class="av" style="background:${p.shirt}">${esc(p.name[0])}</span><span><b>${esc(p.name)} <span style="font-weight:500;color:#93a0c4">· ${esc(p.dept)}</span></b><span>${esc(p.text||'')}</span></span><span class="chip" style="background:${col}">${chip}</span></button>`}).join('');
   $('inbox').innerHTML=notes.waiting.map(w=>`<div><b style="color:${w.tag==='Dev'?'#7dffb5':w.tag==='Decision'?'#ffcf5c':'#5ce1ff'}">${esc(w.tag)}</b> · ${esc(w.title)}</div>`).join('')||'<div>Nothing right now.</div>';
   $('hist').innerHTML=notes.history.slice(0,6).map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span></span><em title="${h.panel!=null?'Grace and Noah (same testers every round)':'All testers this round'}">${esc(h.panel??h.score??'')}</em></div>`).join('');
@@ -375,7 +429,7 @@ function renderPanel(){
 function focus(){const p=selected&&byId[selected];if(!p)return;
   const lift=p.path.length&&p.path[0][0]===XC&&Math.abs(p.x-XC)<1;
   const doing=lift?'Riding the One Mind lift':({phone:'Testing on the phone',sofa:'Sitting in the lobby',pong:'On a break: ping-pong on the roof',coffee:'Having a coffee',dance:'Dancing on the roof',stretch:'Stretching',code:'Coding',read:'Reading',talk:'In the meeting',board:'At the whiteboard',
-    walk:'Walking',ps5:'On a break: PS5 on the roof',snack:'Having a snack',sleep:'Asleep in a pod: resting until the Claude limit resets',idle:'Around the office'})[p.path.length?'walk':p.task]||'Around the office';
+    walk:'Walking',ps5:'On a break: PS5 on the roof',snack:'Having a snack',sleep:'Asleep in a pod: resting until the Claude limit resets',concert:'At the concert next door until the Claude limit resets',football:'Playing football in the park until the limit resets',run:'On the treadmill at the gym',lift:'Lifting weights at the gym',bike:'On a bike at the gym',idle:'Around the office'})[p.path.length?'walk':p.task]||'Around the office';
   $('fAv').style.background=p.shirt;$('fAv').textContent=p.name[0];$('fName').innerHTML=esc(p.name)+' <span style="font-weight:500;color:#93a0c4;font-size:13px">· '+esc(p.dept)+'</span>';
   $('fNow').textContent=doing+(p.text?' · '+p.text:'')}
 const pick=id=>{selected=id;renderPanel();const p=byId[id];if(p){const a=$('map').getBoundingClientRect(),w=innerWidth<700?360:520,h=w*(a.height/a.width||.62);manual=[p.x-w/2,p.y-60-h/2,w,h]}};
@@ -403,7 +457,7 @@ async function pollPause(){try{const r=await fetch('https://raw.githubuserconten
   const was=REST;REST=(!!paused||/[?&]rest=1/.test(location.search))&&!/[?&]awake=1/.test(location.search);if(was!==REST){drawSky();drawBuilding();if(S)applyState();else renderPanel()}
   const b=$('pause');if(!paused){b.style.display='none';return}
   const at=paused.since?new Date(paused.since).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
-  b.innerHTML='<b>Paused: Claude usage limit reached</b>'+(at?' at '+at:'')+'. Everyone is asleep in the pods. The '+(paused.what==='lead'?'lead\'s review':'test round')+' starts again by itself once the limit resets (checked every 15 minutes).';
+  b.innerHTML='<b>Paused: Claude usage limit reached</b>'+(at?' at '+at:'')+'. Half the office is out (a concert at night, the gym or football in the day), the rest are asleep. The '+(paused.what==='lead'?'lead\'s review':'test round')+' starts again by itself once the limit resets (checked every 15 minutes).';
   b.style.display='block'}
 pollPause();setInterval(pollPause,60000);
 pollState();setInterval(pollState,5000);setInterval(()=>{fetch('notes.json',{cache:'no-store'}).then(r=>r.ok?r.json():notes).then(n=>{notes=n;renderPanel()}).catch(()=>{})},120000);
