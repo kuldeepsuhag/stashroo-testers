@@ -13,6 +13,9 @@ Rules:
 - Every screen you touch must still work at 200% text and on a small phone (iPhone SE,
   Nexus 5): no fixed heights, let content scroll, wrap rows, keep every button reachable.
   The last rounds broke the Home tour and the Goals step this way.
+- An item with `design` has the UI designer's note: build it as `change` says and check it
+  against `check`. `lead-design-rules.md` (if present) has Stashroo's design rules: follow them
+  on every screen you touch. If a note can't work in the code, do the closest thing and say why.
 - Add or update a Jest test for any logic you change (src/domain, src/lib, src/services).
 - Run and pass all three before you stop: `npx tsc --noEmit`, `npx eslint src`, `npx jest`.
 - If a problem can't be fixed safely, leave it, and say why.

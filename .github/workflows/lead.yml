@@ -93,8 +93,14 @@ jobs:
             p=$(basename "$d"); mkdir -p "$C/reports/$p"
             cp "$d"report.md "$d"findings.json "$C/reports/$p/" 2>/dev/null || true
           done
+          # Screenshots, for the UI designer (stay in this private runner, never published)
+          for d in runs/"$RUN"/*/results/*/; do
+            p=$(basename "$d"); mkdir -p "$C/shots/$p"
+            find "$d" -maxdepth 2 -name '*.png' | head -150 | xargs -r -I{} cp {} "$C/shots/$p/"
+          done
           for k in $(printf '%s' "$KEEP" | tr ',' ' '); do
             kr=${k%%:*}; kp=${k#*:}
+            mkdir -p "$C/shots/$kp"; find runs/"$kr"/*/results/"$kp"/ -maxdepth 2 -name '*.png' 2>/dev/null | head -150 | xargs -r -I{} cp {} "$C/shots/$kp/"
             for d in runs/"$kr"/*/results/"$kp"/; do
               [ -d "$d" ] || continue; mkdir -p "$C/reports/$kp"
               cp "$d"report.md "$d"findings.json "$C/reports/$kp/" 2>/dev/null || true
@@ -149,6 +155,31 @@ jobs:
       - name: Carry out the decisions (issues, log, next focus)
         env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
         run: python3 scripts/lead/apply.py "$RUN" "$MODE" "$PR"
+      - name: UI designer says how to fix the UI problems
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DESIGN_MODEL: ${{ vars.DESIGN_MODEL || 'sonnet' }}
+          LIVE_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c 'import json,sys; sys.exit(0 if json.load(open("lead/out/fix.json")) else 1)' 2>/dev/null || { echo "Nothing to fix: no designer"; exit 0; }
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
+          LT="$LIVE_TOKEN"; unset LIVE_TOKEN
+          LIVE_TOKEN="$LT" PERSONA=design bash scripts/live.sh say "report | Designing the UI fixes" || true
+          W="$RUNNER_TEMP/lead-work"
+          cp -f lead/DESIGN.md "$W/lead/"; cp -f lead/out/*.json "$W/lead/out/"; cp -f personas.json "$W/lead/context/personas.json"
+          cp -r lead/context/shots "$W/lead/context/" 2>/dev/null || true
+          ( cd "$W" && claude -p "Read lead/DESIGN.md and do it. RUN=$RUN ROUND=$ROUND. Write only lead/out/design.json and lead/out/design-rules.md." \
+              --model "$DESIGN_MODEL" --max-turns 150 --output-format json --permission-mode acceptEdits \
+              --allowedTools "Read,Glob,Grep,Write,Edit" --disallowedTools "Bash,WebFetch,WebSearch" \
+              > "$GITHUB_WORKSPACE/design-output.json" 2> "$GITHUB_WORKSPACE/design-errors.txt" ) || true
+          echo "::notice::design: $(AGENT_STATUS_FILE=/tmp/design-status python3 scripts/agent_status.py design-output.json design-errors.txt design 2>&1 | tail -1 || true)"
+          if [ "$(cat /tmp/design-status 2>/dev/null)" = usage_limit ]; then GH_TOKEN="$LT" bash scripts/pause.sh lead "$RUN" "$MODE" "$PR"; exit 1; fi
+          cp -f "$W/lead/out/design.json" "$W/lead/out/design-rules.md" lead/out/ 2>/dev/null || true
+          LIVE_TOKEN="$LT" PERSONA=design bash scripts/live.sh say "report | Design notes ready for the project manager" || true
+      - name: Attach the design notes to the fixes and save the design rules
+        env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
+        run: python3 scripts/lead/design.py || echo "::warning::design notes not merged"
       - name: Project manager plans the work, then the lead signs it off
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -229,6 +260,7 @@ jobs:
           LT="$LIVE_TOKEN"; unset LIVE_TOKEN
           LIVE_TOKEN="$LT" PERSONA=dev bash scripts/live.sh say "report | Fixing ${{ steps.next.outputs.count }} problems from run $RUN" || true
           cp lead/DEV.md app/lead-DEV.md
+          [ -s lead/out/design-rules.md ] && cp lead/out/design-rules.md app/lead-design-rules.md || true
           cd app
           # A verify round keeps working on the fix branch; a review starts it fresh from main
           if [ "$MODE" = verify ] && git rev-parse -q --verify "origin/$FIX_BRANCH" >/dev/null; then git switch -q -C "$FIX_BRANCH" "origin/$FIX_BRANCH"
@@ -257,7 +289,7 @@ jobs:
             fi
             { echo "### Package $((i + 1)): $NAME"; cat lead-fix-summary.md 2>/dev/null || echo "No notes."; echo; } >> ../dev-summary-all.md
             rm -f lead-fix.json lead-fix-summary.md
-            git add -A -- . ':!lead-DEV.md' && { git diff --cached --quiet || git commit -qm "Lead fixes, package $((i + 1)) of $N: $NAME (run $RUN)
+            git add -A -- . ':!lead-DEV.md' ':!lead-design-rules.md' && { git diff --cached --quiet || git commit -qm "Lead fixes, package $((i + 1)) of $N: $NAME (run $RUN)
 
           Co-Authored-By: Claude <noreply@anthropic.com>"; }
           done
@@ -270,7 +302,7 @@ jobs:
         run: |
           cd app
           SUMMARY=$(cat ../dev-summary-all.md 2>/dev/null || echo "No summary written.")
-          rm -f lead-fix.json lead-DEV.md lead-fix-summary.md
+          rm -f lead-fix.json lead-DEV.md lead-design-rules.md lead-fix-summary.md
           git config user.name "Stashroo lead agent"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && { git diff --cached --quiet || git commit -qm "Lead fixes from tester run $RUN (round $((ROUND + 1)))
 

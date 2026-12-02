@@ -88,6 +88,12 @@ if sc:
 
 # ---- the discussion, kept in the private repo ----
 disc = (OUT / "discussion.md").read_text()[:60000] if (OUT / "discussion.md").exists() else ""
+try:   # the UI designer's summary goes first, so the discussion shows who said what
+    dsum = json.loads((OUT / "design.json").read_text()).get("summary", "")
+except Exception:
+    dsum = ""
+if disc and dsum:
+    disc = f"**Designer:** {str(dsum)[:1500]}\n\n{disc}"
 token, repo = os.environ.get("STASHROO_TOKEN"), os.environ.get("SOURCE_REPO")
 if disc and token and repo:
     path = f"docs/testing/lead/{datetime.date.today().isoformat()}-run-{RUN}-discussion.md"
