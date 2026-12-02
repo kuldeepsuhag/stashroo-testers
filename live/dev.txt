@@ -1,1 +1,1 @@
-dev|1796176183|report / Package 5 of 6: Fund page, Settings, backup and Privacy
+dev|1796176408|report / Package 6 of 6: Shared accessibility: touch size, contrast, names, bottom bars
