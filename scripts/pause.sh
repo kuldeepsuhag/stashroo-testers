@@ -4,14 +4,16 @@
 # page. resume.yml checks every 30 minutes and starts it again once the limit has reset.
 #
 #   pause.sh testers                       start stashroo-start.yml again (same stashroo-run.env)
-#   pause.sh lead <run id> <mode> <pr>     start lead.yml again for that tester run
+#   pause.sh lead <run id> <mode> <pr> [dev]  start lead.yml again for that tester run
+#                                          (dev: only the developer picks up, from where it stopped)
 #
 # Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -eu
-WHAT="$1"; RUN="${2:-}"; MODE="${3:-review}"; PR="${4:-}"
+WHAT="$1"; RUN="${2:-}"; MODE="${3:-review}"; PR="${4:-}"; STAGE="${5:-}"
 case "$WHAT" in testers|lead) ;; *) echo "pause.sh: unknown '$WHAT'"; exit 1 ;; esac
 case "$RUN$PR" in *[!0-9]*) echo "pause.sh: run and PR must be numbers"; exit 1 ;; esac
 case "$MODE" in review|verify) ;; *) MODE=review ;; esac
+case "$STAGE" in ""|dev) ;; *) STAGE= ;; esac
 D=$(mktemp -d)
 git clone -q --depth 1 --branch main "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$D"
 cat > "$D/paused.env" <<EOF
@@ -21,6 +23,7 @@ WHAT=$WHAT
 RUN=$RUN
 MODE=$MODE
 PR=$PR
+STAGE=$STAGE
 SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 # Testers that finished before the limit: their results are kept (KEEP=<run>:<persona>,...)
