@@ -4,6 +4,11 @@ Read AGENT_BRIEF.md first: its tools, rules and final report all apply.
 Only the goal and the budget change, because Stashroo needs no account.
 Look at the PNG of every new screen and after each scroll on it: how the app fits your text size
 and phone is a main thing you check here. Between those, act from the element list.
+When a scenario says "From the ready-made setup", load it first with one command (it replaces
+any data in the app, then opens Home): Android
+`adb shell am start -W -a android.intent.action.VIEW -d stashroo://test-seed`, iPhone
+`bash scripts/ios/gesture.sh url stashroo://test-seed`. Do your own setup only when a scenario
+is about setup, or the link doesn't open Home (then say so in your report).
 
 Budget for this app: about 70 actions: run your scenarios, then stop.
 Work through them in order, and keep a few actions for the relaunch check (step 7).
