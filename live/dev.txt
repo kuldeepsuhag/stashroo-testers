@@ -1,1 +1,1 @@
-dev|1796201368|report / Fixing 27 problems from run 46808677248
+dev|1796201435|report / Package 1 of 7: Add expense: money rules, blocked Save and safe leaving (builds t
