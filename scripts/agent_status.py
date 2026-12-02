@@ -112,7 +112,7 @@ def main(argv):
     line = f"{persona}: {describe(status, details)}"
     # Token use, numbers only (safe in public logs): the lead workflow totals them per round
     use = {"who": persona, **{k: details[k] for k in ("in", "out", "cache_read", "cache_write", "num_turns", "total_cost_usd") if k in details}}
-    print("AGENT-USAGE " + json.dumps(use))
+    print("AGENT-USAGE " + json.dumps(use), file=sys.stderr)   # stderr: the status line stays the only output
     if os.environ.get("AGENT_USAGE_FILE"):
         try:
             with open(os.environ["AGENT_USAGE_FILE"], "a", encoding="utf-8") as f:
