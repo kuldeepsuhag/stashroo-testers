@@ -1,1 +1,1 @@
-dev|1796183953|report / Package 2 of 5: Add expense rebuild (phone keyboard)
+dev|1796184397|report / Package 3 of 5: Home and Activity wording and trust
