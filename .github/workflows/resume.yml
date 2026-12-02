@@ -38,6 +38,11 @@ jobs:
           AGENT_STATUS_FILE=status.txt python3 scripts/agent_status.py probe-output.json probe-errors.txt probe || true
           S=$(cat status.txt 2>/dev/null || echo unknown)
           echo "Probe: $S" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Claude's own words about the limit (when it resets); no secrets in it
+          python3 -c 'import json,sys
+          try: d=json.load(open("probe-output.json")); print("Claude says: "+str(d.get("result") or "")[:200])
+          except Exception: pass' | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -ioE "(limit|reset)[^\"]{0,120}" probe-errors.txt 2>/dev/null | head -2 | sed 's/^/Claude says: /' | tee -a "$GITHUB_STEP_SUMMARY" || true
           [ "$S" = finished ] && echo "ready=true" >> "$GITHUB_OUTPUT" || echo "ready=false" >> "$GITHUB_OUTPUT"
       - name: Start it again
         if: steps.probe.outputs.ready == 'true'
