@@ -81,7 +81,7 @@ if sc:
     t = re.sub(r"<!-- pm:plan -->.*?<!-- /pm:plan -->", lambda m: block, t, flags=re.S) if "<!-- pm:plan -->" in t \
         else t.replace("Also look at:", block + "\n\nAlso look at:", 1)
     # A retest round (a short plan) gets a smaller budget, so the round ends sooner and uses less of the plan
-    budget = "about 70 actions: run your scenarios, then stop" if len(sc) <= 15 else "about 120 actions, not 30, so you can run every scenario for you and the seven steps"
+    budget = "about 70 actions: load the ready-made setup (unless a scenario of yours is about setup), run your scenarios, then stop" if len(sc) <= 15 else "about 120 actions, not 30, so you can run every scenario for you and the seven steps"
     t = re.sub(r"Budget for this app: about \d+ actions[^\n]*", f"Budget for this app: {budget}.", t)
     brief.write_text(t)
     print(f"{len(sc)} scenarios written to the brief")

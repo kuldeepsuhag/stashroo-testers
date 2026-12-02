@@ -30,6 +30,9 @@ Ignore the account part of your persona's goal. Your goal instead, as your perso
 1. Set up the app from the start: pick goals, enter a fortnightly take-home pay of
    2,000 dollars with a payday in the last week, add two bills (rent 800 fortnightly,
    phone 45 monthly) and one Afterpay plan (shoes, 200 in 4 fortnightly payments).
+   In a retest round (your budget says "about 70 actions"), skip this step unless one of your
+   scenarios is about setup: load the ready-made setup with the link below instead (it is this
+   same setup, already done) and go straight to your scenarios.
 2. On Home, check the "safe to spend" number makes sense for what you entered, and
    say what you think it means.
 3. Add three expenses: one today, one yesterday, and one you split with a friend
