@@ -1,1 +1,1 @@
-grace|1796207533|add / Step 3  Opening Add expense, typing amounts
+grace|1796207939|activity / Step 3  Editing an expense from Activity
