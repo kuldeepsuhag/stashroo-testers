@@ -62,6 +62,11 @@ def classify(output_path, errors_path):
         for key in ("num_turns", "total_cost_usd"):
             if isinstance(data.get(key), (int, float)) and not isinstance(data.get(key), bool):
                 details[key] = data[key]
+        u = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+        for key, short in (("input_tokens", "in"), ("output_tokens", "out"),
+                           ("cache_read_input_tokens", "cache_read"), ("cache_creation_input_tokens", "cache_write")):
+            if isinstance(u.get(key), int):
+                details[short] = u[key]
         if data.get("subtype") == "success" and not data.get("is_error"):
             return "finished", details
         if data.get("subtype") == "error_max_turns":
@@ -105,6 +110,15 @@ def main(argv):
         except OSError:
             pass
     line = f"{persona}: {describe(status, details)}"
+    # Token use, numbers only (safe in public logs): the lead workflow totals them per round
+    use = {"who": persona, **{k: details[k] for k in ("in", "out", "cache_read", "cache_write", "num_turns", "total_cost_usd") if k in details}}
+    print("AGENT-USAGE " + json.dumps(use))
+    if os.environ.get("AGENT_USAGE_FILE"):
+        try:
+            with open(os.environ["AGENT_USAGE_FILE"], "a", encoding="utf-8") as f:
+                f.write(json.dumps(use) + "\n")
+        except OSError:
+            pass
     if os.environ.get("GITHUB_ACTIONS") != "true":
         print(("WARNING: " if status in PROBLEMS else "") + line)
         return status

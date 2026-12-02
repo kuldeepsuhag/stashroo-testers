@@ -133,6 +133,8 @@ jobs:
     outputs:
       app_commit: ${{ steps.app_source.outputs.commit || github.sha }}
       apk_sha256: ${{ steps.built.outputs.apk_sha256 }}
+    env:
+      EXPO_PUBLIC_TEST_SEED: '1'   # test builds only: stashroo://test-seed (a ready-made setup for retests)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -231,6 +233,8 @@ jobs:
     if: needs.plan.outputs.ios != '[]'
     runs-on: macos-26   # Stashroo (Expo SDK 58) needs a newer Xcode than macos-15 has
     timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_TEST_SEED: '1'   # test builds only: stashroo://test-seed (a ready-made setup for retests)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

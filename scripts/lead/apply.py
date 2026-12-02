@@ -83,7 +83,7 @@ for f in D.get("findings", []):
                                    "labels": [LABELS["tester"][0], LABELS[dec][0]]})
         num = r and r.get("number")
     if dec == "fix_now" and num:
-        fix.append({"issue": num, "key": key, **{k: f.get(k) for k in ("title", "screen", "detail", "acceptance", "personas", "priority")}})
+        fix.append({"issue": num, "key": key, **{k: f.get(k) for k in ("title", "screen", "detail", "acceptance", "personas", "priority", "severity")}})
 # No cap: the project manager splits these into work packages for the developer
 seen = set(); fix = [x for x in fix if not (x["issue"] in seen or seen.add(x["issue"]))]
 (OUT / "fix.json").write_text(json.dumps(fix, indent=2))

@@ -2,6 +2,8 @@
 
 Read AGENT_BRIEF.md first: its tools, rules and final report all apply.
 Only the goal and the budget change, because Stashroo needs no account.
+Look at the PNG of every new screen and after each scroll on it: how the app fits your text size
+and phone is a main thing you check here. Between those, act from the element list.
 
 Budget for this app: about 70 actions: run your scenarios, then stop.
 Work through them in order, and keep a few actions for the relaunch check (step 7).

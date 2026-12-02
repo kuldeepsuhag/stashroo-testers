@@ -10,7 +10,7 @@ verifiably. Play the persona honestly (patience, skills, goal), but stay a teste
 ## Tools (only these)
 Android
 - See the screen: `python3 scripts/android/screen.py results/<persona> <NN>` (NN = 01, 02...).
-  Read the PNG it writes, then the element list (centres in real pixels).
+  It saves a PNG and prints the element list (texts, labels, centres in real pixels).
 - Tap: `adb shell input tap X Y` - Swipe/scroll: `adb shell input swipe X1 Y1 X2 Y2 400`
 - Back: `adb shell input keyevent KEYCODE_BACK` - Type: `python3 scripts/android/type.py "text"`
 iOS
@@ -29,7 +29,11 @@ Web (the site in the phone's browser)
   opens a new tab brings it to the front; `back` closes it.
 
 ## Rules
-- Take a screenshot after EVERY action and look at it before the next one. Number them in order.
+- Run screen.py after EVERY action and read its element list before the next one. Number the
+  screenshots in order. Reading a PNG costs far more than the list, so open the PNG only when:
+  you reach a screen you haven't seen this run, the list doesn't tell you what you need, you
+  check how something looks (cut or overlapping text, layout, colours, your text size), or you
+  are about to report a finding (look at the evidence). Otherwise act from the list.
 - Never clear app data or reinstall. Never use a real e-mail: use the test address pattern
   given in your persona (`email`), or `success+<persona>@simulator.amazonses.com`.
 - A blocked step is a finding, not the end of the test. Write it down, then try what a

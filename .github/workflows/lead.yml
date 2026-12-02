@@ -30,6 +30,7 @@ jobs:
       RUN: ${{ inputs.run_id }}
       MODE: ${{ inputs.mode || 'review' }}
       PR: ${{ inputs.pr }}
+      AGENT_USAGE_FILE: /tmp/agent-usage.jsonl   # token use per agent, numbers only
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, persist-credentials: false }
@@ -114,6 +115,7 @@ jobs:
             "https://api.github.com/repos/$SOURCE_REPO/issues?state=open&per_page=100")
           [ "$code" = 200 ] || { echo "::error::SOURCE_REPO_TOKEN can't read issues in $SOURCE_REPO (HTTP $code): give it Issues: Read and write"; exit 1; }
           python3 -c 'import json,sys; print(json.dumps([{"number":i["number"],"title":i["title"],"labels":[l["name"] for l in i["labels"]],"body":(i.get("body") or "")[:600]} for i in json.load(open(sys.argv[1])) if "pull_request" not in i], indent=1))' "$RUNNER_TEMP/issues.json" > "$C/open_issues.json"
+          python3 scripts/lead/digest.py "$C/reports" "$C/digest.md" || true   # one compact read for the lead, designer and PM
           if [ "$MODE" = verify ] && [ -n "$PR" ]; then
             curl -fsS -H "Authorization: Bearer $STASHROO_TOKEN" "https://api.github.com/repos/$SOURCE_REPO/pulls/$PR" \
               > "$RUNNER_TEMP/pr.json"
@@ -246,7 +248,7 @@ jobs:
           fx = o.get("fixes") or {}
           title = ("Lead check of fixes" if o["mode"] == "verify" else "Lead review") + \
               f" · {fx.get('fixed', 0)} fixes held, {fx.get('regressed', 0)} broke again · {o.get('blockers', 0)} blockers · {c['fix_now']} to fix"
-          n["history"].insert(0, {"when": when, "title": title, "score": o.get("score"), "panel": o.get("panel"), "reports": o.get("reports")})
+          n["history"].insert(0, {"when": when, "title": title, "score": o.get("score"), "panel": o.get("panel"), "reports": o.get("reports"), "run": str(o.get("run") or "")})
           n["history"] = n["history"][:8]
           json.dump(n, open(p, "w"), indent=2)
           EOF
@@ -276,6 +278,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DEV_MODEL: ${{ vars.DEV_MODEL || 'claude-opus-5-5' }}
+          DEV_MODEL_LIGHT: ${{ vars.DEV_MODEL_LIGHT || 'sonnet' }}
           LIVE_TOKEN: ${{ github.token }}
         run: |
           if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"; export CLAUDE_CODE_OAUTH_TOKEN; fi
@@ -302,9 +305,15 @@ jobs:
           for i in $(seq "${START_PKG:-0}" $((N - 1))); do
             NAME=$(python3 -c "import json; print(json.load(open('../lead/out/batches.json'))[$i]['name'])")
             python3 -c "import json; json.dump(json.load(open('../lead/out/batches.json'))[$i]['items'], open('lead-fix.json','w'), indent=2)"
+            # Opus for the hard packages (a redesign, a blocker, several major problems), Sonnet for the rest
+            PKG_MODEL=$(python3 -c 'import json,sys
+          it=json.load(open("lead-fix.json")); sev=[str(x.get("severity") or "") for x in it]
+          hard=any((x.get("design") or {}).get("approach")=="redesign" for x in it) or "blocker" in sev or sev.count("major")>=2
+          print(sys.argv[1] if hard else sys.argv[2])' "$DEV_MODEL" "$DEV_MODEL_LIGHT")
+            echo "Package $((i + 1)): $PKG_MODEL"
             LIVE_TOKEN="$LT" PERSONA=dev bash ../scripts/live.sh say "report | Package $((i + 1)) of $N: $NAME" || true
             claude -p "Read lead-DEV.md and do it for the problems in lead-fix.json (work package $((i + 1)) of $N: $NAME)." \
-              --model "$DEV_MODEL" --max-turns 200 --output-format json --permission-mode acceptEdits \
+              --model "$PKG_MODEL" --max-turns 200 --output-format json --permission-mode acceptEdits \
               --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx jest:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)" \
               --disallowedTools "WebFetch,WebSearch" \
               > ../dev-output.json 2> ../dev-errors.txt || true
@@ -413,6 +422,14 @@ jobs:
           gh workflow run stashroo-start.yml --ref main
           echo "started=true" >> "$GITHUB_OUTPUT"
           echo "Round $NEXT started on $R" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Record where the tokens went this round (office page)
+        if: always() && env.RUN != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh run view "$RUN" --log 2>/dev/null | grep -o 'AGENT-USAGE {.*}' | sed 's/^AGENT-USAGE //' > /tmp/tester-usage.jsonl || true
+          git fetch -q origin gh-pages && git worktree add -q -f ../pages2 origin/gh-pages && python3 scripts/lead/usage.py /tmp/tester-usage.jsonl /tmp/agent-usage.jsonl ../pages2/notes.json "$RUN" || true
+          cd ../pages2 && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" \
+            && git add notes.json && git commit -qm "Office: token use for run $RUN" && git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" && git push -q origin HEAD:gh-pages || true
       - name: Final live state for the office page
         if: always() && env.RUN != ''
         env: { GH_TOKEN: "${{ github.token }}" }
