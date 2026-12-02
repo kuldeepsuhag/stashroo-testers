@@ -424,8 +424,8 @@ function renderPanel(){
     return`<button class="row" data-id="${p.id}"><span class="av" style="background:${p.shirt}">${esc(p.name[0])}</span><span><b>${esc(p.name)} <span style="font-weight:500;color:#93a0c4">· ${esc(p.dept)}</span></b><span>${esc(p.text||'')}</span></span><span class="chip" style="background:${col}">${chip}</span></button>`}).join('');
   $('inbox').innerHTML=notes.waiting.map(w=>`<div><b style="color:${w.tag==='Dev'?'#7dffb5':w.tag==='Decision'?'#ffcf5c':'#5ce1ff'}">${esc(w.tag)}</b> · ${esc(w.title)}</div>`).join('')||'<div>Nothing right now.</div>';
   const useLine=u=>{if(!u)return'';const t=Object.values(u).reduce((a,v)=>a+(v.cost||0),0)||1;return'<br><span class="small">Claude use: '+Object.entries(u).sort((a,b)=>b[1].cost-a[1].cost).map(([k,v])=>esc(k)+' '+Math.round(100*v.cost/t)+'%').join(' · ')+'</span>'};
-  $('hist').innerHTML=notes.history.slice(0,6).map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span>${useLine(h.usage)}</span><em title="${h.panel!=null?'Grace and Noah (same testers every round)':'All testers this round'}">${esc(h.panel??h.score??'')}</em></div>`).join('');
-  const sc=notes.history.find(h=>h.score!=null);$('score').textContent=sc?(sc.panel!=null?'Score (same testers) '+sc.panel:'Last score '+sc.score):'';
+  $('hist').innerHTML=notes.history.slice(0,6).map(h=>`<div><span>${esc(h.title)} <span class="small">· ${esc(h.when)}</span>${useLine(h.usage)}</span><em title="${h.panel!=null?'Grace and Noah (same testers every round)':'All testers this round'}${h.typical!=null?' · typical users '+h.typical:''}">${esc(h.panel??h.score??'')}${h.typical!=null?' <span class=small>· '+esc(h.typical)+'</span>':''}</em></div>`).join('');
+  const sc=notes.history.find(h=>h.score!=null);$('score').textContent=sc?(sc.panel!=null?'Score (same testers) '+sc.panel:'Last score '+sc.score)+(sc.typical!=null?' · typical users '+sc.typical:''):'';
   focus()}
 function focus(){const p=selected&&byId[selected];if(!p)return;
   const lift=p.path.length&&p.path[0][0]===XC&&Math.abs(p.x-XC)<1;
