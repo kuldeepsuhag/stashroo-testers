@@ -63,5 +63,9 @@ Write both files with the Write tool (writing through the shell is blocked).
      actual result, expected result, severity (blocker / major / minor / cosmetic).
    - Device-specific layout problems (same format, shorter).
    - The persona's opinion in their own words: would they keep the app? score /10.
+   - What would make it a 9 or 10 for this persona: up to 3 concrete wishes (a missing feature,
+     something that felt slow or confusing even though it worked, something that would make
+     them trust it or tell a friend). Not bugs: those are already above.
 2. `results/<persona>/findings.json`:
-   `{"score": 7, "issues": [{"title": "...", "severity": "major", "screen": "Sign-up", "screens": ["05", "06"]}]}`
+   `{"score": 7, "issues": [{"title": "...", "severity": "major", "screen": "Sign-up", "screens": ["05", "06"]}],
+     "to_ten": ["Show how much I can spend today on the home screen", "..."]}`

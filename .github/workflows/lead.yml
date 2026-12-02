@@ -264,7 +264,7 @@ jobs:
           fx = o.get("fixes") or {}
           title = ("Lead check of fixes" if o["mode"] == "verify" else "Lead review") + \
               f" · {fx.get('fixed', 0)} fixes held, {fx.get('regressed', 0)} broke again · {o.get('blockers', 0)} blockers · {c['fix_now']} to fix"
-          n["history"].insert(0, {"when": when, "title": title, "score": o.get("score"), "panel": o.get("panel"), "reports": o.get("reports"), "run": str(o.get("run") or "")})
+          n["history"].insert(0, {"when": when, "title": title, "score": o.get("score"), "panel": o.get("panel"), "typical": o.get("typical"), "reports": o.get("reports"), "run": str(o.get("run") or "")})
           n["history"] = n["history"][:8]
           json.dump(n, open(p, "w"), indent=2)
           EOF

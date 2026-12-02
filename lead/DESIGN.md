@@ -36,6 +36,11 @@ For each UI problem:
   targets, no fixed heights around text, numberOfLines only where truncation is acceptable),
   which shared component to use or add. Use existing components and theme tokens (colors,
   space, radius in the code) and say which.
+Already decided (see LEAD.md): Add expense is a step-by-step redesign, the Home tour uses
+full-screen cards at the accessibility text sizes, and tablets get a real wide layout. When
+those items come up, write the `redesign` note for them in full (screens, components, how the
+steps or columns work) and add the patterns to `design-rules.md`. Lead "Improvement: " items
+are new features: give them a `redesign`-level note too, so they look native to the app.
 - `check`: how it must look at 100% and 200% text, on an iPhone SE / Nexus 5 and on a tablet,
   in dark mode, and what a screen reader says.
 - When several problems have one cause (for example a shared Row or Chip), give the same

@@ -147,7 +147,16 @@ fixes = {r: sum(1 for v in V if v.get("result") == r) for r in ("fixed", "not_fi
 blockers = sum(1 for f in D.get("findings", []) if f.get("severity") == "blocker")
 sc = D.get("scores") or {}
 panel = [sc[k] for k in ("grace", "noah") if isinstance(sc.get(k), (int, float))]
+# typical users: everyone except the most extreme text sizes (200% on Android, the iOS accessibility sizes)
+def _extreme(pid):
+    try:
+        d = next(p for p in json.loads(Path("personas.json").read_text()) if p["id"] == pid)["device"]
+    except Exception:
+        return False
+    return (d.get("font_scale") or 1) >= 2 or str(d.get("text_size", "")).startswith("accessibility")
+typical = [v for k, v in sc.items() if isinstance(v, (int, float)) and not _extreme(k)]
 (OUT / "office.json").write_text(json.dumps({"score": D.get("score"), "panel": round(sum(panel) / len(panel), 1) if panel else None,
+                                             "typical": round(sum(typical) / len(typical), 1) if typical else None,
                                              "reports": D.get("reports"), "mode": MODE, "counts": counts, "fixes": fixes,
                                              "blockers": blockers, "run": RUN}))
 print("applied", counts)

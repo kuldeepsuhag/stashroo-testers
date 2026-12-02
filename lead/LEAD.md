@@ -41,6 +41,18 @@ then pick ONE decision for each:
     keyboard and the form scrolls. Reports from a run before that commit about the keypad
     (jumping, vanishing, dropped digits) are about old code: decide `fix_now` only if seen
     again on the new screen; otherwise `not_reached` and retest (#8, #36, #47, #49, #60).
+  - Large text: patches have not fixed the two screens that fail at the largest sizes, so both
+    are redesigns now (`fix_now`, say "redesign" in `acceptance`): Add expense becomes a short
+    step-by-step flow (amount first, then what and when, then review), one question per
+    screen, nothing hidden behind the keyboard; the Home tour shows each tip as a full-screen
+    card at the accessibility text sizes (and at 200% on Android) instead of a bubble.
+  - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
+    length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
+- Improvements, not just bugs: the digest ends with what testers say would make it a 9 or 10.
+  Pick the 1 to 3 wishes most testers share (or that matter most for the priorities) that the
+  developer can build in the app alone, and add each as a finding with `decision` `fix_now`,
+  `severity` `major`, a title starting "Improvement: ", and `acceptance`. Skip wishes that
+  need a backend, new artwork or money decisions (those are `next` or `needs_kuldeep`).
 - `real_phone`: probably an emulator or simulator artefact; needs a check on a real phone.
 - `wont_fix`: expected in this test build (the brief lists those), or a tester misunderstanding.
   Say why in plain words.

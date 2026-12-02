@@ -20,7 +20,7 @@ def words(t):
 
 
 def main(rdir, out):
-    groups, scores = [], {}
+    groups, scores, wishes = [], {}, []
     for f in sorted(Path(rdir).glob("*/findings.json")):
         who = f.parent.name
         try:
@@ -29,6 +29,9 @@ def main(rdir, out):
             continue
         if isinstance(d, dict) and isinstance(d.get("score"), (int, float)):
             scores[who] = d["score"]
+        if isinstance(d, dict):
+            for x in (d.get("to_ten") or [])[:3]:
+                wishes.append((who, str(x)[:200]))
         for it in (d.get("issues") if isinstance(d, dict) else d) or []:
             if not isinstance(it, dict):
                 continue
@@ -55,6 +58,15 @@ def main(rdir, out):
         for a in g["alts"]:
             lines.append(f"   also worded: {a}")
         lines.append(f"   seen by {len(g['who'])}: {seen}")
+    if wishes:
+        lines += ["", "## What would make it a 9 or 10 (testers' wishes, not bugs)"]
+        wg = []
+        for who, x in wishes:
+            w = words(x)
+            g = next((g for g in wg if len(w & g["words"]) >= max(2, 0.5 * min(len(w), len(g["words"])))), None)
+            (g["who"].append(who) if g else wg.append({"text": x, "words": w, "who": [who]}))
+        wg.sort(key=lambda g: -len(g["who"]))
+        lines += [f"- ({len(g['who'])}: {', '.join(g['who'])}) {g['text']}" for g in wg]
     Path(out).write_text("\n".join(lines) + "\n")
     print(f"digest: {len(groups)} issues")
 
