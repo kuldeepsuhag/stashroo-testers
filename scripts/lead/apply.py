@@ -120,6 +120,9 @@ put_file(f"docs/testing/lead/{TODAY}-run-{RUN}.json", json.dumps(D, indent=2), m
 log = clean((OUT / "log.md").read_text() if (OUT / "log.md").exists() else "", 20000).strip()
 testing = get_file("docs/TESTING.md")
 if log and testing:
+    # a review that ran again (after a pause or a re-run) replaces its old section, never doubles it
+    testing = re.sub(rf"### [^\n]*· run {re.escape(RUN)} · lead review\n.*?(?=\n### |\n## |\Z)", "", testing, flags=re.S)
+    testing = re.sub(r"\n{3,}", "\n\n", testing)
     head = "## Lead decisions\n\nWritten by the lead agent after each tester run (newest first). Full decisions: docs/testing/lead/.\n"
     if "## Lead decisions" in testing:
         testing = testing.replace(head, head + "\n" + log + "\n", 1) if head in testing else testing.replace("## Lead decisions\n", "## Lead decisions\n\n" + log + "\n", 1)
