@@ -1,1 +1,1 @@
-dev|1796239026|report / Package 7 of 8: Add bill: long names and errors that point at the field
+dev|1796239091|report / Package 8 of 8: Settings: Reminders off by default and one tap target, calm backu
