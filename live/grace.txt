@@ -1,1 +1,1 @@
-grace|1796223460|add / Step 3  Logging an expense today
+grace|1796223612|activity / Step 3  Opening an expense from Activity
