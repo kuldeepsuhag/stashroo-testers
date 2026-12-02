@@ -298,6 +298,7 @@ jobs:
           fi
           echo "DEV_BASE=$DEV_BASE_NOW" >> "$GITHUB_ENV"
           npm ci --silent
+          command -v claude >/dev/null || npm install -g --silent @anthropic-ai/claude-code   # a resumed run skips the lead's step that installs it
           git config user.name "Stashroo lead agent"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -s ../lead/out/batches.json ] || python3 -c 'import json; f=json.load(open("../lead/out/fix.json")); json.dump([{"name":"Fixes","why":"","items":f[i:i+6]} for i in range(0,len(f),6)], open("../lead/out/batches.json","w"))'
           N=$(python3 -c 'import json; print(len(json.load(open("../lead/out/batches.json"))))')
