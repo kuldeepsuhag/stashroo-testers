@@ -42,9 +42,17 @@ personas = json.loads(Path("personas.json").read_text())
 if isinstance(personas, dict) and "personas" in personas:
     personas = personas["personas"]
 plat = {p["id"]: p.get("platform") for p in personas} if isinstance(personas, list) else {k: v.get("platform") for k, v in personas.items()}
+# Stashroo is for English-speaking countries: only testers with an English phone (en-*).
+# grace and noah are the fixed panel; the second tester per platform is the PM's pick.
+english = {p["id"] for p in personas if str(p.get("locale", "")).startswith("en-")} if isinstance(personas, list) else set()
 pn = plan.get("personas_next") or {}
-nxt = {"android": [p for p in pn.get("android", []) if plat.get(p) == "android"][:2],   # Pro plan: 2 + 2 per round
-       "ios": [p for p in pn.get("ios", []) if plat.get(p) == "ios"][:2]}
+nxt = {}
+for pf, anchor, spare in (("android", "grace", "liam"), ("ios", "noah", "olivia")):
+    picks = [p for p in pn.get(pf, []) if plat.get(p) == pf and p in english]
+    for extra in (anchor, spare):
+        if len(picks) < 2 and extra not in picks and extra in english:
+            picks.append(extra)
+    nxt[pf] = picks[:2]   # Pro plan: 2 + 2 per round
 if nxt["android"] or nxt["ios"]:
     (OUT / "personas_next.json").write_text(json.dumps(nxt))
 print("next testers:", nxt)

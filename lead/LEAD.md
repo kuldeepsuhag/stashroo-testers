@@ -29,8 +29,9 @@ then pick ONE decision for each:
   fits the priorities (money correctness, accessibility, launch readiness, trust and privacy;
   privacy-first when in doubt), decide `fix_now` and write the decision in `reason`.
   Decisions already made (don't raise them again):
-  - English only at launch (Australia first, A$). Translations and the phone's date format
-    come after launch; English text on a non-English phone is expected (issue #27).
+  - English only (Australia first, A$), for English-speaking countries. Testers use English
+    phones only (en-AU, en-GB, en-US, en-NZ, en-CA, en-IE). Don't raise translations or other
+    languages (issue #27).
   - Contact support: the Privacy page must match what Settings shows; the real email is set
     for the store build (issue #19).
   - Add expense has no in-app keypad since commit f7cfeef: the amount uses the phone's number

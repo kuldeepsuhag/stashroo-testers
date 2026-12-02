@@ -214,5 +214,86 @@
     "locale": "en-IN",
     "geo": [12.9716, 77.5946],
     "device": {"name": "Galaxy S24, Chrome (Chromium)", "emulate": "Galaxy S24", "theme": "light", "increase_contrast": true}
+  },
+  {
+    "id": "liam",
+    "platform": "android",
+    "profile": "Tradie, 29, red-green colour blind, cheap phone, taps fast between jobs.",
+    "goal": "Get to the main feature as fast as possible and use it twice in a row.",
+    "locale": "en-AU",
+    "geo": [-27.4698, 153.0251],
+    "device": {"name": "Pixel 3a, Android 12", "profile": "pixel_3a", "android_api": 31, "font_scale": 1.15, "theme": "light", "color_filter": "deuteranopia"}
+  },
+  {
+    "id": "priya",
+    "platform": "android",
+    "profile": "Teacher, 47, uses the family tablet on the couch, reads carefully.",
+    "goal": "Use the main feature on the big screen and judge whether the layout uses the space.",
+    "locale": "en-AU",
+    "geo": [-33.8688, 151.2093],
+    "device": {"name": "Pixel Tablet, Android 14", "profile": "pixel_tablet", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "jack",
+    "platform": "android",
+    "profile": "Office worker, 29, uses the app one-handed on the train, flaky connection, dark mode.",
+    "goal": "Finish the main task in short sessions, leaving the app and coming back.",
+    "locale": "en-NZ",
+    "geo": [-36.8485, 174.7633],
+    "device": {"name": "Pixel 4, Android 11", "profile": "pixel_4", "android_api": 30, "font_scale": 1.0, "theme": "dark", "network": "flaky"}
+  },
+  {
+    "id": "olivia",
+    "platform": "ios",
+    "profile": "Designer, 34, notices every misaligned pixel, refuses location access.",
+    "goal": "Explore the app and judge whether it is worth paying for.",
+    "locale": "en-AU",
+    "geo": [-37.8136, 144.9631],
+    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "harry",
+    "platform": "ios",
+    "profile": "Engineer, 45, uses an iPad with a large accessibility text size.",
+    "goal": "Complete the main task, then try to break it with odd inputs.",
+    "locale": "en-GB",
+    "geo": [51.5072, -0.1276],
+    "device": {"simulator": "iPad Air 11-inch (M2)", "ios": 18, "text_size": "accessibility-extra-large", "theme": "dark"}
+  },
+  {
+    "id": "margaret",
+    "platform": "ios",
+    "profile": "Retired bookkeeper, 80, the largest accessibility text on a small iPhone, increased contrast.",
+    "goal": "Complete one task: every button must stay readable and reachable.",
+    "locale": "en-AU",
+    "geo": [-34.9285, 138.6007],
+    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "accessibility-extra-extra-extra-large", "theme": "dark", "increase_contrast": true, "reduce_motion": true}
+  },
+  {
+    "id": "chloe",
+    "platform": "ios",
+    "profile": "Uni student, 20, dark mode, expects a polished app, first budget of her life.",
+    "goal": "Explore everything and decide whether she would recommend it to a friend.",
+    "locale": "en-AU",
+    "geo": [-31.9523, 115.8613],
+    "device": {"simulator": "iPhone 16", "ios": 18, "text_size": "medium", "theme": "dark"}
+  },
+  {
+    "id": "david",
+    "platform": "ios",
+    "profile": "Accountant, 45, careful, checks every number and total.",
+    "goal": "Complete the main task and check translations, dates and number formats.",
+    "locale": "en-CA",
+    "geo": [43.6532, -79.3832],
+    "device": {"simulator": "iPhone 16e", "ios": 18, "text_size": "extra-large", "theme": "light"}
+  },
+  {
+    "id": "ruby",
+    "platform": "ios",
+    "profile": "Hospo worker, 26, holds an iPad mini in one hand, leaves the app mid-task.",
+    "goal": "Use the main feature, leave the app in the middle of it, then come back.",
+    "locale": "en-NZ",
+    "geo": [-41.2865, 174.7762],
+    "device": {"simulator": "iPad mini (A17 Pro)", "ios": 18, "text_size": "large", "theme": "light"}
   }
 ]
