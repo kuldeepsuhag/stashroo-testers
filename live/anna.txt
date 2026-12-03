@@ -1,1 +1,1 @@
-anna|1796256245|add / Step 3  Zero amount check
+anna|1796256276|add / Step 3  Logging a split dinner
