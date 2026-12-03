@@ -48,8 +48,16 @@ then pick ONE decision for each:
     card at the accessibility text sizes (and at 200% on Android) instead of a bubble.
   - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
     length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
+- What counts as a bug (Kuldeep wants zero bugs, so the bar must be clear and the same every
+  round): something that stops or misleads a task, shows a wrong or unclear amount, breaks the
+  layout (cut, overlapping, hidden or unreachable controls) at any supported text size or
+  device, fails accessibility basics (contrast, touch size, screen reader names), loses data,
+  or contradicts what the app promises. A tester's taste ("I'd prefer blue", "could be
+  friendlier") is not a bug: `wont_fix` with the reason. Report each bug once, however many
+  testers saw it.
 - Improvements, not just bugs: the digest ends with what testers say would make it a 9 or 10.
-  Pick the 1 to 3 wishes most testers share (or that matter most for the priorities) that the
+  Only when this round already has at least one bug to fix (never turn a clean round into one
+  with work), pick at most 2 wishes most testers share (or that matter most for the priorities) that the
   developer can build in the app alone, and add each as a finding with `decision` `fix_now`,
   `severity` `major`, a title starting "Improvement: ", and `acceptance`. Skip wishes that
   need a backend, new artwork or money decisions (those are `next` or `needs_kuldeep`).

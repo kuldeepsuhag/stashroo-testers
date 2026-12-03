@@ -277,15 +277,29 @@ jobs:
       - name: What next? (fix, test again, or done)
         id: next
         env:
-          MAX_ROUNDS: ${{ vars.LEAD_MAX_ROUNDS || '20' }}
+          MAX_ROUNDS: ${{ vars.LEAD_MAX_ROUNDS || '40' }}
+          STASHROO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
         run: |
+          # bugs the previous review found (its saved decisions in Stashroo's docs/testing/lead/)
+          prev=$(python3 - <<'PY' 2>/dev/null || echo 1
+          import json, os, urllib.request
+          h = {"Authorization": "Bearer " + os.environ["STASHROO_TOKEN"], "Accept": "application/vnd.github+json"}
+          api = f"https://api.github.com/repos/{os.environ['SOURCE_REPO']}/contents/docs/testing/lead"
+          ls = json.load(urllib.request.urlopen(urllib.request.Request(api, headers=h)))
+          fs = sorted(f["name"] for f in ls if f["name"].endswith(".json") and os.environ["RUN"] not in f["name"])
+          raw = urllib.request.Request(f"{api}/{fs[-1]}", headers={**h, "Accept": "application/vnd.github.raw"})
+          d = json.load(urllib.request.urlopen(raw))
+          print(sum(1 for x in d.get("findings", []) if x.get("decision") == "fix_now"))
+          PY
+          )
           n=$(python3 -c 'import json; print(len(json.load(open("lead/out/fix.json"))))' 2>/dev/null || echo 0)
           # Missing flows_done counts as done, so a lead that forgets it can't loop forever
           flows=$(python3 -c 'import json; print(str(json.load(open("lead/out/decisions.json")).get("flows_done", True)).lower())' 2>/dev/null || echo true)
           if [ "$ROUND" -ge "$MAX_ROUNDS" ]; then action=done; why="stopped at the safety limit of $MAX_ROUNDS rounds (repo variable LEAD_MAX_ROUNDS)"
           elif [ "$n" != 0 ]; then action=fix; why="$n problem(s) to fix"
           elif [ "$flows" != true ]; then action=retest; why="nothing to fix, but some flows weren't reached or didn't work yet"
-          else action=done; why="no bugs left to fix and every flow worked"; fi
+          elif [ "$prev" != 0 ]; then action=retest; why="no bugs this round: one more full sweep to confirm zero"
+          else action=done; why="zero bugs in two rounds in a row (the last a full sweep) and every flow worked"; fi
           echo "count=$n" >> "$GITHUB_OUTPUT"; echo "action=$action" >> "$GITHUB_OUTPUT"
           echo "Round $ROUND: **$action**: $why" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Developer fixes them
