@@ -274,6 +274,37 @@ jobs:
         run: bash scripts/live.sh say "report | Decisions written for run $RUN" || true
 
       # ---------- the loop: test -> lead -> developer -> test again, until the lead says done ----------
+      - name: Merge the retested fixes into main (Kuldeep asked for this)
+        # Only code the testers just retested: the PR head must still be the tested commit,
+        # with nothing that broke again, no blocker, and every check on it green.
+        if: env.MODE == 'verify' && env.PR != '' && env.RESUME_STAGE == ''
+        env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
+        run: |
+          python3 - <<'PY' || echo "::warning::auto-merge skipped (see above)"
+          import json, os, urllib.request, urllib.error
+          o = json.load(open("lead/out/office.json"))
+          api = f"https://api.github.com/repos/{os.environ['SOURCE_REPO']}"
+          h = {"Authorization": "Bearer " + os.environ["STASHROO_TOKEN"], "Accept": "application/vnd.github+json"}
+          def call(url, method="GET", data=None):
+              r = urllib.request.Request(url, method=method, headers=h, data=json.dumps(data).encode() if data is not None else None)
+              return json.load(urllib.request.urlopen(r))
+          pr = call(f"{api}/pulls/{os.environ['PR']}")
+          why = []
+          if pr["state"] != "open": why.append("the PR is not open")
+          if pr.get("draft"): why.append("the PR is a draft (checks failed)")
+          if (o.get("fixes") or {}).get("regressed"): why.append(f"{o['fixes']['regressed']} fix(es) broke again")
+          if o.get("blockers"): why.append(f"{o['blockers']} blocker(s)")
+          sha = pr["head"]["sha"]
+          runs = call(f"{api}/commits/{sha}/check-runs")["check_runs"]
+          if any(c.get("conclusion") not in ("success", "skipped", "neutral") for c in runs): why.append("a check is not green")
+          if why:
+              print("Not merging: " + "; ".join(why)); raise SystemExit(0)
+          # sha pins the merge to the tested commit: if anything newer was pushed, GitHub refuses
+          r = call(f"{api}/pulls/{os.environ['PR']}/merge", "PUT", {"sha": sha, "merge_method": "merge",
+                   "commit_title": f"Merge PR #{os.environ['PR']}: fixes retested by the AI testers (run {os.environ['RUN']})"})
+          print(f"Merged PR #{os.environ['PR']} into main ({r.get('sha', '')[:7]})")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write(f"Merged PR #{os.environ['PR']} into main after the retest\n")
+          PY
       - name: What next? (fix, test again, or done)
         id: next
         env:
@@ -407,7 +438,7 @@ jobs:
                   + (f"<details><summary>Lead and project manager: the plan</summary>\n\n{open('lead/out/discussion.md').read()[:30000]}\n</details>\n\n" if os.path.exists('lead/out/discussion.md') else "")
                   + f"**Checks:** tsc, eslint, jest {'all pass' if ok else 'FAIL: the loop stops here until this is fixed'}.\n\n"
                   + ("The testers run again on this branch; the lead keeps fixing and retesting until every bug is fixed and every flow works. " if ok else "")
-                  + "Nothing merges without you.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+                  + "This PR merges into main by itself only after the testers retest it: nothing broke again, no blocker, every check green. Close it to stop that.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
           repo = os.environ["SOURCE_REPO"]; api = f"https://api.github.com/repos/{repo}"
           hdr = {"Authorization": f"Bearer {os.environ['STASHROO_TOKEN']}", "Accept": "application/vnd.github+json"}
           def call(url, method="GET", data=None):
