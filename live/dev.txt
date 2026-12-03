@@ -1,1 +1,1 @@
-dev|1796259331|report / Package 5 of 6: Home: plain-words safe-to-spend, first screen at big text, steady
+dev|1796259655|report / Package 6 of 6: Polish: Bills segmented control, Reminders permission, Payday pla
