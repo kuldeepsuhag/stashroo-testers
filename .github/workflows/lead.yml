@@ -295,8 +295,14 @@ jobs:
           if (o.get("fixes") or {}).get("regressed"): why.append(f"{o['fixes']['regressed']} fix(es) broke again")
           if o.get("blockers"): why.append(f"{o['blockers']} blocker(s)")
           sha = pr["head"]["sha"]
-          runs = call(f"{api}/commits/{sha}/check-runs")["check_runs"]
-          if any(c.get("conclusion") not in ("success", "skipped", "neutral") for c in runs): why.append("a check is not green")
+          # mergeable_state says whether checks are green without needing the Checks permission
+          # ("unstable" = a check failed or is still running, "dirty" = conflicts, "blocked" = rules)
+          import time
+          for _ in range(6):
+              st = call(f"{api}/pulls/{os.environ['PR']}").get("mergeable_state")
+              if st not in (None, "unknown"): break
+              time.sleep(10)
+          if st not in ("clean", "has_hooks"): why.append(f"GitHub says the PR is not ready to merge ({st})")
           if why:
               print("Not merging: " + "; ".join(why)); raise SystemExit(0)
           # sha pins the merge to the tested commit: if anything newer was pushed, GitHub refuses
