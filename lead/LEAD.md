@@ -84,8 +84,12 @@ The project manager turns `focus` into the full test plan and picks the testers,
 `personas_next` here is only your suggestion.
 
 ## Verify mode
-For each issue in `fix_pr.md`, say `fixed`, `not_fixed` or `not_reached`, with the evidence
-(persona and screenshot number). Then the developer works on the same branch again, so:
+For each issue in `fix_pr.md`, and for every open issue in `open_issues.json` labelled
+`lead: fix now` whose screen a tester reached this round, say `fixed`, `not_fixed` or
+`not_reached`, with the evidence (persona and screenshot number). Report `fixed` only when a
+tester was on that screen in the situation the issue describes (same text size or device) and
+the problem was gone; otherwise `not_reached`. Fixed issues are closed from this list, so cover
+every reached one: earlier fixes on the branch count too. Then the developer works on the same branch again, so:
 - every `not_fixed` issue is also a finding with `decision: fix_now` and `existing_issue` set
   to its number, with `detail` saying what the tester still saw and `acceptance` kept clear;
 - new problems get decisions as usual; a new `fix_now` joins the same fix round.
