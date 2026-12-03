@@ -1,1 +1,1 @@
-grace|1796260979|settings / Step 6  Switching to dark mode and back
+grace|1796260995|home / Step 7  Checking data after relaunch
