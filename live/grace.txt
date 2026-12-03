@@ -1,1 +1,1 @@
-grace|1796311440|setup / Step 1  Starting setup
+grace|1796311607|home / Step 2  Reading Home after setup
