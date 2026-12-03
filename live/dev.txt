@@ -1,1 +1,1 @@
-dev|1796293607|report / Package 7 of 9: Onboarding footer and headings
+dev|1796293856|report / Package 8 of 9: Settings: Reminders line and end of page
