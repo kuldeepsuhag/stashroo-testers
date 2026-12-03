@@ -10,6 +10,15 @@
   ],
   "history": [
     {
+      "when": "3 Dec, 11:35",
+      "title": "Lead check of fixes \u00b7 10 fixes held, 0 broke again \u00b7 0 blockers \u00b7 18 to fix",
+      "score": 6.4,
+      "panel": 7.2,
+      "typical": 6.8,
+      "reports": 28,
+      "run": "46998901630"
+    },
+    {
       "when": "3 Dec, 08:06",
       "title": "Lead check of fixes \u00b7 11 fixes held, 0 broke again \u00b7 0 blockers \u00b7 14 to fix",
       "score": 6.25,
@@ -190,13 +199,6 @@
     },
     {
       "when": "2 Dec, 14:53",
-      "title": "Lead check of fixes \u00b7 8 fixes held, 0 broke again \u00b7 1 blockers \u00b7 20 to fix",
-      "score": 6.0,
-      "panel": 6.5,
-      "reports": 37
-    },
-    {
-      "when": "2 Dec, 14:05",
       "title": "Lead check of fixes \u00b7 8 fixes held, 0 broke again \u00b7 1 blockers \u00b7 20 to fix",
       "score": 6.0,
       "panel": 6.5,
