@@ -1,1 +1,1 @@
-grace|1796260656|activity / Step 3  Opening an expense from Activity
+grace|1796260717|bills / Step 4  Adding a bill with a long name
