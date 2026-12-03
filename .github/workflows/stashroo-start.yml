@@ -76,7 +76,13 @@ jobs:
         run: |
           # Live state for the office page every few seconds while the testers work
           python3 scripts/live_state.py "${{ steps.start.outputs.id }}" > /dev/null 2>&1 &
-          gh run watch "${{ steps.start.outputs.id }}" --interval 60 > /dev/null || true
+          # gh run watch can fail at once (a new run is briefly "not found"), so loop until the run says completed
+          ID="${{ steps.start.outputs.id }}"
+          while :; do
+            gh run watch "$ID" --interval 60 > /dev/null 2>&1 || sleep 30
+            S=$(gh run view "$ID" --json status -q .status 2>/dev/null || echo unknown)
+            [ "$S" = completed ] && break
+          done
           kill %1 2>/dev/null || true
           python3 scripts/live_state.py "${{ steps.start.outputs.id }}" --once > /dev/null 2>&1 || true
       - name: Copy encrypted results and build logs to the results branch
