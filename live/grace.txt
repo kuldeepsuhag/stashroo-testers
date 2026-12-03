@@ -1,1 +1,1 @@
-grace|1796329532|setup / Step 1  Loading ready-made setup
+grace|1796329548|bills / Step 2  Opening Bills to add a bill
