@@ -1,1 +1,1 @@
-dev|1796259105|report / Package 4 of 6: Typing with the keyboard open: Split fields, category line, Add b
+dev|1796259331|report / Package 5 of 6: Home: plain-words safe-to-spend, first screen at big text, steady
