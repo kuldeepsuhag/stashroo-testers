@@ -1,1 +1,1 @@
-noah|1796329864|report / Starting the app
+noah|1796329881|setup / Step 1 · Loading the ready-made setup
