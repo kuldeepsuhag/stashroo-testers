@@ -39,9 +39,9 @@
           "cache_read": 302333
         },
         "developer": {
-          "cost": 4.039,
-          "tokens": 310567,
-          "cache_read": 5782010
+          "cost": 11.626,
+          "tokens": 870843,
+          "cache_read": 17995018
         }
       }
     },
