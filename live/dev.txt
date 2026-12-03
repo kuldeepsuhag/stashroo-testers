@@ -1,1 +1,1 @@
-dev|1796277386|report / Package 3 of 8: Add expense: amount, split and layout
+dev|1796277723|report / Package 4 of 8: Home at large text: first screen, Rent and the paid message
