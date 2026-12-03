@@ -1,1 +1,1 @@
-grace|1796329838|add / Step 3  Logging an expense for yesterday
+grace|1796329930|home / Step 7  Relaunching the app to check my data
