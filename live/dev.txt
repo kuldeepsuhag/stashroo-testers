@@ -1,1 +1,1 @@
-dev|1796404475|report / Package 3 of 8: Add expense: headings, first view, amount display and messages
+dev|1796404707|report / Package 4 of 8: Setup steps at the largest text
