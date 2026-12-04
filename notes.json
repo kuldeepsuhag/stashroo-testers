@@ -10,6 +10,15 @@
   ],
   "history": [
     {
+      "when": "4 Dec, 23:38",
+      "title": "Lead check of fixes \u00b7 9 fixes held, 0 broke again \u00b7 0 blockers \u00b7 13 to fix",
+      "score": 7.0,
+      "panel": 7.0,
+      "typical": 7.5,
+      "reports": 28,
+      "run": "47324636619"
+    },
+    {
       "when": "4 Dec, 21:57",
       "title": "Lead check of fixes \u00b7 12 fixes held, 0 broke again \u00b7 0 blockers \u00b7 14 to fix",
       "score": 6.9,
@@ -248,42 +257,6 @@
           "cost": 10.445,
           "tokens": 769415,
           "cache_read": 12517137
-        }
-      }
-    },
-    {
-      "when": "3 Dec, 16:48",
-      "title": "Lead check of fixes \u00b7 4 fixes held, 0 broke again \u00b7 1 blockers \u00b7 22 to fix",
-      "score": 6.4,
-      "panel": 7.0,
-      "typical": 6.8,
-      "reports": 34,
-      "run": "47039078553",
-      "usage": {
-        "testers": {
-          "cost": 3.097,
-          "tokens": 252928,
-          "cache_read": 17335943
-        },
-        "lead": {
-          "cost": 1.205,
-          "tokens": 210831,
-          "cache_read": 1505456
-        },
-        "designer": {
-          "cost": 0.573,
-          "tokens": 91563,
-          "cache_read": 389695
-        },
-        "pm": {
-          "cost": 0.389,
-          "tokens": 74744,
-          "cache_read": 227511
-        },
-        "developer": {
-          "cost": 10.083,
-          "tokens": 739673,
-          "cache_read": 13133823
         }
       }
     }
