@@ -1,1 +1,1 @@
-dev|1796421804|report / Package 1 of 8: Regressions and blockers
+dev|1796422086|report / Package 2 of 8: Add expense: money figures and dialogs
