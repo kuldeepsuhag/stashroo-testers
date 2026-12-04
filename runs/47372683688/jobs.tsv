@@ -1,0 +1,8 @@
+plan	success	
+build-android	success	
+build-ios	success	
+web	skipped	
+android (priya, light, en-AU, -33.8688,151.2093, false, pixel_tablet, 34, 1.0, Pixel Tablet, Andr...	success	
+android (grace, light, en-US, 41.8781,-87.6298, true, pixel_7, 34, 2.0, Pixel 7, Android 14, 200%...	success	
+ios (margaret, dark, en-AU, -34.9285,138.6007, true, iPhone SE (3rd generation), 18, accessibilit...	success	
+ios (noah, light, en-US, 30.2672,-97.7431, false, iPhone 16 Pro Max, 18, extra-extra-extra-large,...	success	
