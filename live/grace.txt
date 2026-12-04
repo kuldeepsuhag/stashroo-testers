@@ -1,1 +1,1 @@
-grace|1796400983|setup / Step 1  Entering pay of 2,000 fortnightly
+grace|1796401014|setup / Step 1  Adding the Rent bill
