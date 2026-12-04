@@ -1,1 +1,1 @@
-grace|1796418941|report / Starting the app
+grace|1796418972|add / Step 3  Add expense odd amounts
