@@ -148,6 +148,8 @@ counts = {d: sum(1 for f in D.get("findings", []) if f.get("decision") == d) for
 V = D.get("verify") or []
 fixes = {r: sum(1 for v in V if v.get("result") == r) for r in ("fixed", "not_fixed", "regressed")}
 blockers = sum(1 for f in D.get("findings", []) if f.get("severity") == "blocker")
+# blockers the PR itself caused (hold the merge); a blocker that was already in main does not
+pr_blockers = sum(1 for f in D.get("findings", []) if f.get("severity") == "blocker" and f.get("from_pr"))
 sc = D.get("scores") or {}
 panel = [sc[k] for k in ("grace", "noah") if isinstance(sc.get(k), (int, float))]
 # typical users: everyone except the most extreme text sizes (200% on Android, the iOS accessibility sizes)
@@ -161,5 +163,5 @@ typical = [v for k, v in sc.items() if isinstance(v, (int, float)) and not _extr
 (OUT / "office.json").write_text(json.dumps({"score": D.get("score"), "panel": round(sum(panel) / len(panel), 1) if panel else None,
                                              "typical": round(sum(typical) / len(typical), 1) if typical else None,
                                              "reports": D.get("reports"), "mode": MODE, "counts": counts, "fixes": fixes,
-                                             "blockers": blockers, "run": RUN}))
+                                             "blockers": blockers, "pr_blockers": pr_blockers, "run": RUN}))
 print("applied", counts)

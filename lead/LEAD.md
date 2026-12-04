@@ -111,6 +111,12 @@ An issue that was `not_fixed` in two earlier rounds (see `decisions/`) is not re
   blockers are always `fix_now` with priority first: the developer does them in package 1.
 
 ## Write (only these files, nothing else)
+In verify mode, set `"from_pr": true` on a blocker or major finding when the PR's own changes
+caused it (a screen or flow the PR changed now breaks in a way main did not). A problem that
+was already in main and only now found stays `false`. The PR merges by itself when nothing
+regressed and no blocker is `from_pr`, so get this right: when unsure, check `fix_pr.md` for
+what the PR touched.
+
 1. `lead/out/decisions.json`:
 ```json
 {"mode":"review","score":6.3,"reports":42,"scores":{"grace":5,"noah":7},
@@ -119,7 +125,8 @@ An issue that was `not_fixed` in two earlier rounds (see `decisions/`) is not re
    "screen":"Add expense","severity":"blocker|major|minor|cosmetic","personas":["anna"],
    "decision":"fix_now|needs_kuldeep|real_phone|wont_fix|duplicate|next","priority":"money|accessibility|launch|trust|other",
    "reason":"One line: why this decision.","detail":"What happens, where, on which settings, and the evidence (persona, screenshot numbers).",
-   "acceptance":"What a tester must see for it to be fixed.","existing_issue":null}],
+   "acceptance":"What a tester must see for it to be fixed.","existing_issue":null,
+   "from_pr":false}],
  "verify":[{"issue":12,"result":"fixed|not_fixed|not_reached|regressed","note":"evidence"}],
  "focus":["task", "task"], "flows_done":false,
  "personas_next":{"android":["anna"],"ios":["clara"]}}

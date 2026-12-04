@@ -295,7 +295,8 @@ jobs:
           if pr["state"] != "open": why.append("the PR is not open")
           if pr.get("draft"): why.append("the PR is a draft (checks failed)")
           if (o.get("fixes") or {}).get("regressed"): why.append(f"{o['fixes']['regressed']} fix(es) broke again")
-          if o.get("blockers"): why.append(f"{o['blockers']} blocker(s)")
+          # a blocker the PR caused holds it; one already in main does not (main is no worse after the merge)
+          if o.get("pr_blockers", o.get("blockers")): why.append(f"{o.get('pr_blockers', o.get('blockers'))} blocker(s) caused by this PR")
           sha = pr["head"]["sha"]
           # mergeable_state says whether checks are green without needing the Checks permission
           # ("unstable" = a check failed or is still running, "dirty" = conflicts, "blocked" = rules)
@@ -446,7 +447,7 @@ jobs:
                   + (f"<details><summary>Lead and project manager: the plan</summary>\n\n{open('lead/out/discussion.md').read()[:30000]}\n</details>\n\n" if os.path.exists('lead/out/discussion.md') else "")
                   + f"**Checks:** tsc, eslint, jest {'all pass' if ok else 'FAIL: the loop stops here until this is fixed'}.\n\n"
                   + ("The testers run again on this branch; the lead keeps fixing and retesting until every bug is fixed and every flow works. " if ok else "")
-                  + "This PR merges into main by itself only after the testers retest it: nothing broke again, no blocker, every check green. Close it to stop that.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+                  + "This PR merges into main by itself only after the testers retest it: nothing broke again, nothing it changed blocks, every check green. Close it to stop that.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
           repo = os.environ["SOURCE_REPO"]; api = f"https://api.github.com/repos/{repo}"
           hdr = {"Authorization": f"Bearer {os.environ['STASHROO_TOKEN']}", "Accept": "application/vnd.github+json"}
           def call(url, method="GET", data=None):
