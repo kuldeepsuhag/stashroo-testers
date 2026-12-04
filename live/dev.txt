@@ -1,1 +1,1 @@
-dev|1796382959|report / Package 5 of 6: Tablet wide layout and Settings amounts
+dev|1796383259|report / Package 6 of 6: Paywall links spacing
