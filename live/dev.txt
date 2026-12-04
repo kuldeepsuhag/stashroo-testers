@@ -1,1 +1,1 @@
-dev|1796366277|report / Package 1 of 10: Setup blockers: 'No thanks' and bars over the first option
+dev|1796366453|report / Package 2 of 10: Add expense: amount input and step layout
