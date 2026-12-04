@@ -1,1 +1,1 @@
-grace|1796368982|bills / Step 4  Add bill form and calendar
+grace|1796369029|settings / Step 6  Settings, paywall and backup
