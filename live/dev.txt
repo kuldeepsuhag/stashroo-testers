@@ -1,1 +1,1 @@
-dev|1796388024|report / Package 1 of 6: Add expense: step-by-step flow, footer guard, keyboard and tablet
+dev|1796388391|report / Package 2 of 6: Add expense: money field (two decimals, removed-letter message)
