@@ -1,1 +1,1 @@
-grace|1796419048|add / Step 3  Logging 40 Groceries
+grace|1796419064|add / Step 3  Back and Discard check
