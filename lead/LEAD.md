@@ -46,6 +46,19 @@ then pick ONE decision for each:
     step-by-step flow (amount first, then what and when, then review), one question per
     screen, nothing hidden behind the keyboard; the Home tour shows each tip as a full-screen
     card at the accessibility text sizes (and at 200% on Android) instead of a bubble.
+  - Bottom bars and messages (decided by Claude after rounds 16 to 22, where most large-text
+    bugs that came back were the same cause): STOP patching the footer heuristics in
+    `src/components/ui.tsx` (Screen), `src/lib/scrollRoom.ts` (footerGoesInline, footerTooTall)
+    and `src/app/add.tsx`. Plan ONE package, first in the next plan, that replaces them with a
+    single rule decided by text size only: from fontScale 1.3 the footer (Next, Save, Continue,
+    Done, Join and finish) is ALWAYS the last item of the scroll on every screen, setup steps
+    included (no `pinFooter` / `keepPinned` exception); below 1.3 it is pinned and lifts above the
+    keyboard. The layout never switches on keyboard open or close or on a measured height (that
+    switch is what moves a field under the finger, the "first tap does nothing" bugs). Toasts and
+    Saved messages never cover content: they are an inline row at the top of the page (like
+    Home's banner), not an overlay. Remove the code that this makes dead. Cover the rule with unit
+    tests. Issues this closes: every open "under the bar", "behind Next/Save/Done", "first tap does
+    nothing" and "message covers" issue; list them in the package.
   - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
     length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
 - What counts as a bug (Kuldeep wants zero bugs, so the bar must be clear and the same every

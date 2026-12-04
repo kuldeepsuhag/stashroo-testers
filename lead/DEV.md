@@ -25,3 +25,10 @@ Rules:
 
 Finally write `lead-fix-summary.md`: one line per issue, `#<n> fixed: what changed` or
 `#<n> not fixed: why`, then the checks you ran and their result.
+
+## Large text: simplify, don't add cases
+When a fix touches how a footer, bar or message is placed, make the rule simpler, never add another
+special case. The rule is in LEAD.md ("Bottom bars and messages"): from fontScale 1.3 the footer
+scrolls with the page on every screen; below it the footer is pinned; nothing switches on keyboard
+state or measured heights; messages are inline rows, never overlays. If the code you are changing has
+a condition that contradicts this, remove the condition.
