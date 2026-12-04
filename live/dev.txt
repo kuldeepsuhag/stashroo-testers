@@ -1,1 +1,1 @@
-dev|1796366453|report / Package 2 of 10: Add expense: amount input and step layout
+dev|1796366910|report / Package 3 of 10: Setup: shorter steps at the largest text
