@@ -1,1 +1,1 @@
-grace|1796346851|add / Step 3  Logging an expense for yesterday
+grace|1796347002|report / Step 7  Writing the report
