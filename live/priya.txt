@@ -1,1 +1,1 @@
-priya|1796368760|add / Step 3  Logging an expense for yesterday
+priya|1796368852|bills / Step 4  Opening Bills, Add bill
