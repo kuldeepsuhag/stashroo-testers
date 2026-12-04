@@ -277,7 +277,9 @@ jobs:
       - name: Merge the retested fixes into main (Kuldeep asked for this)
         # Only code the testers just retested: the PR head must still be the tested commit,
         # with nothing that broke again, no blocker, and every check on it green.
-        if: env.MODE == 'verify' && env.PR != '' && env.RESUME_STAGE == ''
+        # also after a pause at design or plan (office.json comes back with the cached outputs);
+        # a pause at dev means this step already ran before the developer started
+        if: env.MODE == 'verify' && env.PR != '' && env.RESUME_DEV != 'true'
         env: { STASHROO_TOKEN: "${{ secrets.SOURCE_REPO_TOKEN }}" }
         run: |
           python3 - <<'PY' || echo "::warning::auto-merge skipped (see above)"
