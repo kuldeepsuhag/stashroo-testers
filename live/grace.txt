@@ -1,1 +1,1 @@
-grace|1796368633|setup / Step 1  Looking at the first screen
+grace|1796368815|add / Step 3  Add expense amount field checks
