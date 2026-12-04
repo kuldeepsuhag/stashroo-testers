@@ -1,1 +1,1 @@
-dev|1796367450|report / Package 5 of 10: Add bill form at large text
+dev|1796367507|report / Package 6 of 10: Paywall at 200% and the largest text
