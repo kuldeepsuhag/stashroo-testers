@@ -1,1 +1,1 @@
-dev|1796403893|report / Package 1 of 8: Blockers: fields that lose taps or move under the finger
+dev|1796404218|report / Package 2 of 8: Messages that cover rows, Rent paid wording, Mark paid button
