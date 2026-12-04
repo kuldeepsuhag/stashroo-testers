@@ -1,1 +1,1 @@
-grace|1796418972|add / Step 3  Add expense odd amounts
+grace|1796419048|add / Step 3  Logging 40 Groceries
