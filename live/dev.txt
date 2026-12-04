@@ -1,1 +1,1 @@
-dev|1796405011|report / Package 5 of 8: New fund and the discard dialog
+dev|1796405090|report / Package 6 of 8: Tablet layouts: Welcome, Funds, Activity, Settings, More
