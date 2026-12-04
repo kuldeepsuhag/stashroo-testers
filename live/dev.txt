@@ -1,1 +1,1 @@
-dev|1796367617|report / Package 7 of 10: Settings: backup message and row descriptions
+dev|1796367672|report / Package 8 of 10: Date calendar: last row and side margins
