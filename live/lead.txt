@@ -1,1 +1,1 @@
-lead|1796387941|report / Decisions written for run 47324636619
+lead|1796388427|report / Paused: Claude usage limit. Starts again by itself after the reset
