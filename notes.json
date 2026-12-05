@@ -16,7 +16,34 @@
       "panel": 6.5,
       "typical": 7.0,
       "reports": 29,
-      "run": "47491338432"
+      "run": "47491338432",
+      "usage": {
+        "testers": {
+          "cost": 2.706,
+          "tokens": 214341,
+          "cache_read": 15670875
+        },
+        "lead": {
+          "cost": 1.412,
+          "tokens": 246548,
+          "cache_read": 1441219
+        },
+        "designer": {
+          "cost": 0.669,
+          "tokens": 100647,
+          "cache_read": 754079
+        },
+        "pm": {
+          "cost": 0.325,
+          "tokens": 61463,
+          "cache_read": 214261
+        },
+        "developer": {
+          "cost": 8.043,
+          "tokens": 557010,
+          "cache_read": 12561410
+        }
+      }
     },
     {
       "when": "5 Dec, 14:00",
