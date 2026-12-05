@@ -1,1 +1,1 @@
-grace|1796436720|setup / Step 1  Loading ready-made setup
+grace|1796436737|add / Step 3  Add expense amounts
