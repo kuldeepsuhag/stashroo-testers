@@ -1,1 +1,1 @@
-grace|1796441385|add / Step 3  Adding a Groceries expense
+grace|1796441492|report / Step 7  Writing the report
