@@ -1,1 +1,1 @@
-dev|1796440225|report / Package 3 of 7: Messages never move the list
+dev|1796440425|report / Package 4 of 7: Setup, tour and paywall wording at the largest text
