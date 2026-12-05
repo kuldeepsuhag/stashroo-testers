@@ -1,1 +1,1 @@
-dev|1796439725|report / Package 1 of 7: One footer rule for every form (Add expense, Edit expense, setup)
+dev|1796440079|report / Package 2 of 7: Add expense step 1 and 2: money line, refocus scroll, Discard que
