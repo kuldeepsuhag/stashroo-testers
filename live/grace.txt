@@ -1,1 +1,1 @@
-grace|1796436860|add / Step 3  Logging 25 Groceries
+grace|1796436936|report / Step 7  Writing the report
