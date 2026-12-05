@@ -1,1 +1,1 @@
-dev|1796456577|report / Package 1 of 8: Regressions from this PR: message strip, form footer rule, Edit e
+dev|1796456905|report / Package 2 of 8: Add expense: keyboard, scroll and end-of-scroll gap
