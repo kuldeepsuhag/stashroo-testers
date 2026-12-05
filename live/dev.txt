@@ -1,1 +1,1 @@
-dev|1796457223|report / Package 3 of 8: Bills: stable rows, a total that ties to Home, 'Payment 1 of 4' k
+dev|1796457365|report / Package 4 of 8: Home tour: Skip tour at the top and tablet where lines and rings
