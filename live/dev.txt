@@ -1,1 +1,1 @@
-dev|1796440425|report / Package 4 of 7: Setup, tour and paywall wording at the largest text
+dev|1796440535|report / Package 5 of 7: More and sheet padding
