@@ -1,0 +1,7 @@
+plan	success	
+build-ios	success	
+build-android	skipped	
+android	skipped	
+web	skipped	
+ios (margaret, dark, en-AU, -34.9285,138.6007, true, iPhone SE (3rd generation), 18, accessibilit...	success	
+ios (noah, light, en-US, 30.2672,-97.7431, false, iPhone 16 Pro Max, 18, extra-extra-extra-large,...	success	
