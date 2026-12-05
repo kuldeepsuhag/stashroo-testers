@@ -1,1 +1,1 @@
-grace|1796441324|setup / Step 1  Loading ready-made setup
+grace|1796441385|add / Step 3  Adding a Groceries expense
