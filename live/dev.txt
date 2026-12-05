@@ -1,1 +1,1 @@
-dev|1796440535|report / Package 5 of 7: More and sheet padding
+dev|1796440605|report / Package 6 of 7: Tablet Add expense: two-column frame and live safe-to-spend card
