@@ -59,6 +59,20 @@ then pick ONE decision for each:
     Home's banner), not an overlay. Remove the code that this makes dead. Cover the rule with unit
     tests. Issues this closes: every open "under the bar", "behind Next/Save/Done", "first tap does
     nothing" and "message covers" issue; list them in the package.
+  - The message slot (decided by Claude after rounds 25 to 27 reported "the message covers the page and
+    moves it" three times; Claude read the screenshots and the code): the slot (`ToastSlot` in
+    `src/components/ui.tsx`, sized by `messageSlot` in `src/lib/toast.ts`) is sized from an ESTIMATE of the
+    message's lines, but the Toast only has `minHeight`, so when the real text wraps more than the estimate
+    (Grace at 200%, Margaret on the SE) the toast grows, the slot grows, the page moves and the banner sits
+    on the header and the gear. Fix it in one package, first in the plan: (1) the toast and the slot get a
+    fixed `height` (not minHeight) equal to `messageSlot(...).height`; (2) the drawn text gets
+    `numberOfLines={slot.lines}` so it can never be taller than the slot (the short text is drawn when the
+    whole one does not fit, as now; the whole one is always spoken); (3) Undo and Dismiss are centred in that
+    height and capped like the text, so they cannot make the row taller; (4) space.md (not space.sm) between
+    the slot and the first row of the page (`MESSAGES_CONTENT_TOP`), so the banner never looks like it sits
+    on the card; (5) a unit test that for fontScale 1, 1.3, 2, 3.1 and widths 320, 375, 412, 800 the slot
+    height is the same with and without a message. Do not move the message into the scroll and do not
+    make it an overlay.
   - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
     length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
 - What counts as a bug (Kuldeep wants zero bugs, so the bar must be clear and the same every
