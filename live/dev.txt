@@ -1,1 +1,1 @@
-dev|1796891191|report / Package 7 of 8: Largest text: shorter Home, Bills and Settings
+dev|1796891441|report / Package 8 of 8: Tablet layouts: Welcome, Funds and Settings use their width
