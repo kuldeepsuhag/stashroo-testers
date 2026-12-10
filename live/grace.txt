@@ -1,1 +1,1 @@
-grace|1796910586|add / Step 3  Logging a 100 Groceries expense
+grace|1796910648|bills / Step 4  Reading Bills
