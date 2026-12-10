@@ -1,1 +1,1 @@
-dev|1796896671|report / Package 7 of 8: Form polish: Add bill review, New fund card, Android backup hint
+dev|1796896774|report / Package 8 of 8: Tablet portrait: Funds, Edit expense, Settings and the Add expens
