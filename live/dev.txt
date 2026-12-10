@@ -1,1 +1,1 @@
-dev|1796895401|report / Package 1 of 8: Message strip: no shifting, no covering (regression from #310)
+dev|1796895634|report / Package 2 of 8: Bills: total at the top and one due date
