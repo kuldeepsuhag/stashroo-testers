@@ -32,3 +32,9 @@ special case. The rule is in LEAD.md ("Bottom bars and messages"): from fontScal
 scrolls with the page on every screen; below it the footer is pinned; nothing switches on keyboard
 state or measured heights; messages are inline rows, never overlays. If the code you are changing has
 a condition that contradicts this, remove the condition.
+
+## The message slot ("Saved", "Rent paid", "Backup saved")
+When any fix in your packages is about a message covering the page, moving the page or showing only part
+of its text, apply the exact fix in LEAD.md ("The message slot"): fixed `height` (not minHeight) for the
+Toast and the slot from `messageSlot()`, `numberOfLines={slot.lines}` on the drawn text, Undo and Dismiss
+centred and capped, `MESSAGES_CONTENT_TOP` = space.md, and the unit test. Do not invent another approach.
