@@ -1,1 +1,1 @@
-dev|1796895333|report / Fixing 17 problems from run 48505898995
+dev|1796895401|report / Package 1 of 8: Message strip: no shifting, no covering (regression from #310)
