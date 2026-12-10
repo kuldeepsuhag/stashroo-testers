@@ -1,1 +1,1 @@
-dev|1796895829|report / Package 4 of 8: Home at the largest text: compact mode, next bill first, labels
+dev|1796896279|report / Package 5 of 8: Add expense: one step frame for every device and orientation
