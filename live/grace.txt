@@ -1,1 +1,1 @@
-grace|1797020825|setup / Step 1  Starting setup
+grace|1797021097|add / Step 3  Opening Add expense
