@@ -105,6 +105,14 @@ then pick ONE decision for each:
     fields hold. The keyboard's return key moves to the next field, and on the last field closes the keyboard.
     Next is shown even when the amount is empty; tapping it then shows "Enter an amount" under the field.
     Same for Add bill. Unit tests: no function decides Next's visibility from the keyboard any more.
+  - Messages, FINAL (decided by Claude after round 32; the message has been moved top -> top slot -> bottom
+    and testers object to every place, because any message takes room): the current design stays as it is
+    in main (the slot at the bottom edge above the tab bar, fixed height, short text, Undo without a timer).
+    Do NOT move or restyle it again. A report about where the message sits or that it "cuts the page" is
+    `wont_fix` ("message placement is final") UNLESS the screenshot shows one of these real bugs: a control
+    that cannot be reached or tapped while the message shows (no scrolling reaches it), text in the message
+    cut off, the page jumping when the message appears or goes, or the message hiding the only copy of
+    information the person needs right then. Those are fixed inside the current design.
   - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
     length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
 - What counts as a bug (Kuldeep wants zero bugs, so the bar must be clear and the same every
