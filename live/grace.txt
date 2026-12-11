@@ -1,1 +1,1 @@
-grace|1797021114|add / Step 3  Logging an expense with keyboard open
+grace|1797021355|home / Step 4  Marking Rent paid from Home
