@@ -1,1 +1,1 @@
-dev|1796987285|report / Package 7 of 8: Dialog and Activity wording
+dev|1796987367|report / Package 8 of 8: Tablet layouts: setup, New fund, Terms
