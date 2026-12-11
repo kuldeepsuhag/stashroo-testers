@@ -1,1 +1,1 @@
-grace|1797004426|home / Step 4  Scrolling Home to the tab bar
+grace|1797004442|bills / Step 4  Adding a bill and picking its date
