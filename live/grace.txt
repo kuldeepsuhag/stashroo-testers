@@ -1,1 +1,1 @@
-grace|1797004000|report / Starting the app
+grace|1797004016|setup / Step 1  Checking the first screen
