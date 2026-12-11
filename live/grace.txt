@@ -1,1 +1,1 @@
-grace|1796968589|add / Step 3  Adding expenses
+grace|1796968846|settings / Step 6  Reminders, backup, dark mode
