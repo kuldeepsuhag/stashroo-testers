@@ -1,1 +1,1 @@
-dev|1796987182|report / Package 6 of 8: Setup and Settings: clearance, email label, Reminders title
+dev|1796987285|report / Package 7 of 8: Dialog and Activity wording
