@@ -1,1 +1,1 @@
-grace|1796947341|home / Step 2  Checking safe to spend, how it is worked out
+grace|1796947433|funds / Step 5  Adding a sinking fund
