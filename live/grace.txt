@@ -1,1 +1,1 @@
-grace|1797000348|add / Step 3  Adding an expense
+grace|1797000545|activity / Step 3  Reading Activity
