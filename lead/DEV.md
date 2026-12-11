@@ -42,3 +42,5 @@ Messages, round 2 (LEAD.md): messages are at most 4 words plus Undo, details go 
 looks like a light card row, not a dark bar.
 Undo (LEAD.md): a message with Undo has no timer; it stays until Dismiss, Undo, the next message or
 leaving the screen.
+Add expense / Add bill (LEAD.md): remove the keyboard Next bar (InputAccessoryView, nextOwner); one Next,
+always drawn and tappable, placed by the footer rule; the header (Back / Close) never hides or goes inert.

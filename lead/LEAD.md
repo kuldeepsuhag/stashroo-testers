@@ -92,6 +92,19 @@ then pick ONE decision for each:
     adjustable). Fix: a message with an action (Undo) has NO timer; it stays until Dismiss, Undo, the next
     message, or leaving the screen (`useHideToastOnBlur`). Messages without an action keep TOAST_MS. Add a
     unit test that `toastTimeout` gives no timeout for an Undo message.
+  - Add expense / Add bill Next and header (decided by Claude after round 30, reading the screenshots and
+    `src/app/add.tsx`): the keyboard Next bar (`KeyboardNextBar`, the iPhone `InputAccessoryView`,
+    `nextOwner` / `showsKeyboardNextBar` / `usesKeyboardNextBar`) makes the page's own Next transparent and
+    untouchable whenever the app thinks a keyboard is open; when no on-screen keyboard shows (simulator, a
+    hardware keyboard, some Android keyboards) the person gets no usable Next and a stray "Next" bar on the
+    home indicator, screen readers hear two Nexts, and the pinned header goes blank and inert. Fix in one
+    package, first in the plan: REMOVE the keyboard Next bar and everything that decides between two Nexts.
+    There is ONE Next per step, always drawn and always tappable, placed only by the footer rule (inline at
+    the end of the scroll from 130% text or in landscape, pinned above the keyboard below that). The pinned
+    header (Back / Close and 'Step n of m') is always drawn and always works, whatever the keyboard or the
+    fields hold. The keyboard's return key moves to the next field, and on the last field closes the keyboard.
+    Next is shown even when the amount is empty; tapping it then shows "Enter an amount" under the field.
+    Same for Add bill. Unit tests: no function decides Next's visibility from the keyboard any more.
   - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
     length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
 - What counts as a bug (Kuldeep wants zero bugs, so the bar must be clear and the same every
