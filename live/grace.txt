@@ -1,1 +1,1 @@
-grace|1797000210|report / Starting the app
+grace|1797000226|home / Step 1  Loading the ready-made setup
