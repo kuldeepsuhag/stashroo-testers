@@ -40,3 +40,5 @@ Toast and the slot from `messageSlot()`, `numberOfLines={slot.lines}` on the dra
 centred and capped, `MESSAGES_CONTENT_TOP` = space.md, and the unit test. Do not invent another approach.
 Messages, round 2 (LEAD.md): messages are at most 4 words plus Undo, details go on the page; the slot
 looks like a light card row, not a dark bar.
+Undo (LEAD.md): a message with Undo has no timer; it stays until Dismiss, Undo, the next message or
+leaving the screen.

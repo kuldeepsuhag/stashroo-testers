@@ -84,6 +84,14 @@ then pick ONE decision for each:
     below, not a dark floating bar; (3) with short messages the slot is one line up to 200% and two lines
     above, so nothing is ever cut; keep the fixed height and the unit test. Reports of "message floats
     / covers" after this are only bugs if a screenshot shows page content hidden behind it.
+  - Undo (decided by Claude after rounds 28 and 29 reported "Undo on Rent paid did not revert Rent" on
+    Home): the Undo code in `src/components/markPaid.ts` is correct (it works on Bills), but a message
+    with Undo disappears after TOAST_UNDO_MS = 10 s (`src/lib/toast.ts`, timer in
+    `src/components/ToastHost.tsx`), and at the largest text a person (and our tester) needs longer to
+    read it and reach Undo, so the tap lands after it is gone. That also fails WCAG 2.2.1 (timing
+    adjustable). Fix: a message with an action (Undo) has NO timer; it stays until Dismiss, Undo, the next
+    message, or leaving the screen (`useHideToastOnBlur`). Messages without an action keep TOAST_MS. Add a
+    unit test that `toastTimeout` gives no timeout for an Undo message.
   - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
     length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
 - What counts as a bug (Kuldeep wants zero bugs, so the bar must be clear and the same every
