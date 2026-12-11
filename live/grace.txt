@@ -1,1 +1,1 @@
-grace|1797021858|bills / Step 4  Adding a bill with a long name
+grace|1797021979|funds / Step 5  Adding a sinking fund
