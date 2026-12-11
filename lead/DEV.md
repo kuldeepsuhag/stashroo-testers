@@ -38,3 +38,5 @@ When any fix in your packages is about a message covering the page, moving the p
 of its text, apply the exact fix in LEAD.md ("The message slot"): fixed `height` (not minHeight) for the
 Toast and the slot from `messageSlot()`, `numberOfLines={slot.lines}` on the drawn text, Undo and Dismiss
 centred and capped, `MESSAGES_CONTENT_TOP` = space.md, and the unit test. Do not invent another approach.
+Messages, round 2 (LEAD.md): messages are at most 4 words plus Undo, details go on the page; the slot
+looks like a light card row, not a dark bar.

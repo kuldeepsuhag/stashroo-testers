@@ -73,6 +73,17 @@ then pick ONE decision for each:
     on the card; (5) a unit test that for fontScale 1, 1.3, 2, 3.1 and widths 320, 375, 412, 800 the slot
     height is the same with and without a message. Do not move the message into the scroll and do not
     make it an overlay.
+  - Messages, round 2 (decided by Claude after reading round 28's screenshots): the fixed-height slot
+    works (nothing moves now), but testers still report "floats over the page" and "cut off" because
+    (a) it is a dark bar pinned at the top with the page scrolling right under it, and (b) the messages
+    are long sentences ("Phone paid. Safe to spend is still A$1,129.23, it was already set aside").
+    Fix: (1) every message is at most 4 words plus Undo: "Rent paid", "Expense saved", "Backup saved",
+    "Bill added"; the explanation (safe to spend, file name) goes on the page itself, e.g. Home's
+    why-it-changed line and the Settings backup row, not in the message; (2) the slot is styled as part
+    of the page: the same light tint and rounded border as a card, dark text, with space.md above and
+    below, not a dark floating bar; (3) with short messages the slot is one line up to 200% and two lines
+    above, so nothing is ever cut; keep the fixed height and the unit test. Reports of "message floats
+    / covers" after this are only bugs if a screenshot shows page content hidden behind it.
   - Tablets: the app must use the width of a tablet (wider cards or two columns, readable line
     length), not a phone-width column in the middle. This is `fix_now`, not `wont_fix`.
 - What counts as a bug (Kuldeep wants zero bugs, so the bar must be clear and the same every
