@@ -1,1 +1,1 @@
-grace|1797040886|add / Step 3  Logging a split dinner
+grace|1797040947|activity / Step 3  Changing the dinner amount
