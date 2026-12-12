@@ -1,1 +1,1 @@
-dev|1797039622|report / Package 6 of 7: Paywall
+dev|1797039805|report / Package 7 of 7: Setup copy and tablet wide layouts
