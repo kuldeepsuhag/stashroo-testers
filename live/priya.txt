@@ -1,1 +1,1 @@
-priya|1797058571|report / Starting the app
+priya|1797058603|setup / Step 1  Setting up from a fresh install
